@@ -25,3 +25,24 @@
 /* keep page content above the meteor layer */
 .VPContent, .VPFooter { position: relative; z-index: 1; }
 .VPHome { background: transparent; }
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  /* tables scroll sideways instead of being cut off or squashed */
+  .vp-doc table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 13.5px; }
+  .vp-doc th, .vp-doc td { padding: 8px 10px; }
+  .vp-doc td code, .vp-doc th code { white-space: normal; word-break: break-all; font-size: 12.5px; }
+  .vp-doc td { min-width: 130px; }
+  /* code blocks: smaller text, edge to edge, still scrollable */
+  .vp-doc div[class*="language-"] pre { font-size: 13px; }
+  .vp-doc div[class*="language-"] code { padding: 0 16px; }
+  /* long inline code (URLs, flags) may wrap instead of pushing the page wider */
+  .vp-doc p code, .vp-doc li code { word-break: break-word; }
+  .vp-doc h1 { font-size: 28px; }
+  .vp-doc h2 { font-size: 22px; margin-top: 32px; padding-top: 20px; }
+  /* home: hero buttons side by side, tighter text */
+  .VPHero .actions { gap: 10px; }
+  .VPHero .tagline { font-size: 17px; line-height: 1.5; }
+  .VPFeature .box { padding: 18px; }
+  .VPFeatures .item { padding: 6px 0; }
+}
