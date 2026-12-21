@@ -44,9 +44,32 @@
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "gateway",
-    "proxy",
+    "mcp-server",
+    "mcp-gateway",
+    "mcp-proxy",
+    "mcp-client",
+    "ai-agents",
     "llm",
-    "ai-agents"
-  ]
+    "llm-tools",
+    "claude",
+    "claude-code",
+    "cursor",
+    "ai-tools",
+    "tool-calling",
+    "agentic-ai",
+    "context-window",
+    "self-hosted",
+    "typescript",
+    "developer-tools",
+    "ai-gateway",
+    "mcp-registry",
+    "mcp-hub",
+    "tool-discovery",
+    "semantic-tool-search"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sujay2306/mcp-orbit.git"
+  },
+  "homepage": "https://github.com/sujay2306/mcp-orbit#readme"
 }
