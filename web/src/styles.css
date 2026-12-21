@@ -1,18 +1,18 @@
 /* mcp-orbit — calm, neutral UI. One accent, thin borders, no effects. */
 :root {
   /* light: white + purple (default) */
-  --bg: #fafafc;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-2: #f4f2fa;
-  --hover: #f5f3fc;
+  --surface-2: #f4f4f5;
+  --hover: #f4f4f5;
   --side: #ffffff;
-  --line: #e9e6f2;
-  --line-2: #dbd6ea;
-  --text: #17141f;
-  --muted: #5d586b;
-  --faint: #918ba0;
+  --line: #e4e4e7;
+  --line-2: #d4d4d8;
+  --text: #18181b;
+  --muted: #52525b;
+  --faint: #8b8b94;
   --accent: #7c3aed;
-  --accent-soft: #f2ecfe;
+  --accent-soft: #f3effd;
   --accent-text: #6d28d9;
   --green: #059669;
   --green-soft: #e8f7f0;
@@ -26,7 +26,7 @@
   --violet-soft: #f5edfe;
   --btn-bg: #7c3aed;
   --btn-fg: #ffffff;
-  --shadow: 0 1px 2px rgba(40, 20, 80, 0.05);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   --radius: 12px;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -35,15 +35,15 @@
 :root[data-theme="dark"] {
   /* dark: black + purple */
   --bg: #09090b;
-  --surface: #111014;
-  --surface-2: #19171e;
-  --hover: #1a1820;
-  --side: #0b0a0d;
-  --line: #24212b;
-  --line-2: #322e3b;
-  --text: #f1eff6;
-  --muted: #aaa5b8;
-  --faint: #716c80;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --hover: #1c1c1f;
+  --side: #0b0b0d;
+  --line: #26262a;
+  --line-2: #3a3a40;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --faint: #71717a;
   --accent: #a78bfa;
   --accent-soft: rgba(139, 92, 246, 0.14);
   --accent-text: #c4b5fd;
@@ -57,7 +57,7 @@
   --blue-soft: rgba(96, 165, 250, 0.12);
   --violet: #c084fc;
   --violet-soft: rgba(192, 132, 252, 0.12);
-  --btn-bg: #8b5cf6;
+  --btn-bg: #7c3aed;
   --btn-fg: #ffffff;
   --shadow: none;
   color-scheme: dark;
@@ -255,3 +255,17 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .step-num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; background: var(--accent-soft); color: var(--accent-text); }
 .step-body { flex: 1; min-width: 0; }
 .step-body h3 { margin: 5px 0 14px; }
+
+/* ---------- colour discipline ----------
+   Neutral greys everywhere; purple only marks what you can act on or where you are.
+   Green / amber / red are kept for status. */
+.nav-link.active { background: var(--surface-2); color: var(--text); border-color: transparent; font-weight: 600; }
+.nav-link.active svg { color: var(--accent); }
+.banner { background: var(--surface); border-color: var(--line); box-shadow: inset 3px 0 0 var(--accent); }
+.banner .tint-accent, .tint-accent { background: var(--surface-2); color: var(--accent); }
+.stat-icon, .stat-icon.tint-blue, .stat-icon.tint-violet, .stat-icon.tint-green, .stat-icon.tint-amber, .stat-icon.tint-accent {
+  background: var(--surface-2); color: var(--muted);
+}
+.avatar { background: var(--surface-2) !important; color: var(--muted) !important; border: 1px solid var(--line); }
+.step-num { background: var(--surface); color: var(--text); border: 1px solid var(--line-2); }
+.pill.accent { background: transparent; border-color: color-mix(in srgb, var(--accent) 40%, transparent); }

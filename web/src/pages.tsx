@@ -178,7 +178,7 @@ export function ServersPage() {
                     </div>
                   </div>
                 </div>
-                <span className={`pill ${s.transport === "stdio" ? "violet" : "blue"}`}>{s.transport}</span>
+                <span className="pill mono">{s.transport}</span>
               </div>
               {s.description && <div className="muted" style={{ fontSize: 13 }}>{s.description}</div>}
               <div className="target">{s.url ?? [s.command, ...s.args].join(" ")}</div>
