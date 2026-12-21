@@ -57,12 +57,12 @@ client.
 Give a token a lifetime with `--ttl` (or the **Expires** menu on the Tokens page):
 
 ```bash
-mcp-orbit token create rahul --ttl 1h            # works for one hour
+mcp-orbit token create john --ttl 1h             # works for one hour
 mcp-orbit token create ci-deploy --group ci --ttl 30m
 ```
 
 Durations use `s`, `m`, `h`, `d` or `w` (for example `90s`, `8h`, `7d`), up to 366 days. After the time is up the
-gateway answers that token with `401` and the message `token "rahul" expired at …`. The Tokens page marks it
+gateway answers that token with `401` and the message `token "john" expired at …`. The Tokens page marks it
 **expired**, and the gateway deletes it a day later.
 
 ![Tokens page with expiring tokens](/tokens.png)
