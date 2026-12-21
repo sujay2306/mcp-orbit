@@ -1,7 +1,7 @@
 {
-  "name": "mcp-orbit",
+  "name": "mcp-orbit-gateway",
   "version": "0.1.0",
-  "description": "One MCP endpoint for all your MCP servers — with discovery mode that keeps tool lists out of your context window.",
+  "description": "One MCP endpoint for all your MCP servers \u2014 with discovery mode that keeps tool lists out of your context window.",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/cli.ts start",
@@ -11,7 +11,8 @@
     "test": "node --test test/*.test.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "prepublishOnly": "npm run build && npm test"
   },
   "license": "MIT",
   "type": "module",
@@ -34,7 +35,8 @@
     "vitepress": "^1.6.4"
   },
   "bin": {
-    "mcp-orbit": "dist/cli.js"
+    "mcp-orbit": "dist/cli.js",
+    "mcp-orbit-gateway": "dist/cli.js"
   },
   "engines": {
     "node": ">=22.13"
@@ -75,5 +77,8 @@
     "type": "git",
     "url": "git+https://github.com/sujay2306/mcp-orbit.git"
   },
-  "homepage": "https://github.com/sujay2306/mcp-orbit#readme"
+  "homepage": "https://github.com/sujay2306/mcp-orbit#readme",
+  "publishConfig": {
+    "access": "public"
+  }
 }

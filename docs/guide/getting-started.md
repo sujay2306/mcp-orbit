@@ -9,13 +9,26 @@ servers they use. You register servers once, and every client connects to one UR
 
 ## Install and run
 
+Run it once with npx:
+
 ```bash
-git clone https://github.com/sujay2306/mcp-orbit
-cd mcp-orbit
-npm install
-npm run build
+npx mcp-orbit-gateway start
+```
+
+or install it, which gives you the `mcp-orbit` command used in the rest of these docs:
+
+```bash
+npm install -g mcp-orbit-gateway
+mcp-orbit start
+```
+
+::: details From source
+```bash
+git clone https://github.com/sujay2306/mcp-orbit && cd mcp-orbit
+npm install && npm run build
 node dist/cli.js start
 ```
+:::
 
 The gateway starts on `http://127.0.0.1:8080`:
 
@@ -32,18 +45,18 @@ State (servers, groups, tokens, call log) is kept in `orbit.db` in the current d
 The quickest way is to [import the servers you already use](./import):
 
 ```bash
-node dist/cli.js discover              # list what was found
-node dist/cli.js discover --import all # bring them all in
+mcp-orbit discover              # list what was found
+mcp-orbit discover --import all # bring them all in
 ```
 
 Or add one by hand:
 
 ```bash
 # a remote server
-node dist/cli.js register --name context7 --url https://mcp.context7.com/mcp
+mcp-orbit register --name context7 --url https://mcp.context7.com/mcp
 
 # a local stdio server; everything after -- is passed to the command
-node dist/cli.js register --name fs --command npx -- -y @modelcontextprotocol/server-filesystem /tmp
+mcp-orbit register --name fs --command npx -- -y @modelcontextprotocol/server-filesystem /tmp
 ```
 
 Each server's tools appear as `<server>__<tool>`, for example `context7__query-docs`.

@@ -45,9 +45,9 @@ export async function start(opts: StartOptions) {
   const server = serve({ fetch: app.fetch, port: opts.port, hostname: opts.host });
   const base = `http://${opts.host === "0.0.0.0" ? "localhost" : opts.host}:${opts.port}`;
   console.log(`\n  ◉ mcp-orbit listening on ${base}`);
-  console.log(`    dashboard   ${base}/`);
-  console.log(`    mcp (${opts.defaultMode.padEnd(8)}) ${base}/mcp`);
-  console.log(`    mcp (${(opts.defaultMode === "full" ? "discover" : "full").padEnd(8)}) ${base}/mcp/${opts.defaultMode === "full" ? "discover" : "full"}`);
+  console.log(`    ${"dashboard".padEnd(15)} ${base}/`);
+  console.log(`    ${`mcp (${opts.defaultMode})`.padEnd(15)} ${base}/mcp`);
+  console.log(`    ${`mcp (${opts.defaultMode === "full" ? "discover" : "full"})`.padEnd(15)} ${base}/mcp/${opts.defaultMode === "full" ? "discover" : "full"}`);
   if (!opts.adminToken) console.log("    auth        off (set ORBIT_ADMIN_TOKEN to require tokens)");
   console.log("");
 

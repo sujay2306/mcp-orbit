@@ -46,10 +46,8 @@ The more MCP servers you connect, the worse your AI gets.
 ## Quick start
 
 ```bash
-git clone https://github.com/sujay2306/mcp-orbit && cd mcp-orbit
-npm install && npm run build
-node dist/cli.js start                       # dashboard at http://127.0.0.1:8080
-node dist/cli.js discover --import all       # bring in servers from Claude Code, Cursor, Claude Desktop, ...
+npx mcp-orbit-gateway start                  # dashboard at http://127.0.0.1:8080
+npx mcp-orbit-gateway discover --import all  # bring in servers from Claude Code, Cursor, Claude Desktop, ...
 ```
 
 Then add the single `orbit` entry above to your apps and remove the old ones.
