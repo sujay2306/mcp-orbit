@@ -8,26 +8,36 @@
   <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
 </p>
 
-<p align="center"><img src="docs/public/overview.png" alt="mcp-orbit dashboard" width="900" /></p>
+<p align="center"><img src="docs/public/architecture.svg" alt="AI apps connect to mcp-orbit, which routes to all your MCP servers" width="900" /></p>
 
-## The problem
+## Why mcp-orbit?
 
-Every MCP server you add to Claude Code, Cursor or Claude Desktop sends **all of its tool descriptions to the model
-on every message**. With a handful of servers, that's tens of thousands of tokens before the model reads your
-question. Responses get slower and cost more, and the model gets worse at picking the right tool.
+MCP is great, until you have more than a few servers.
 
-You also have to set up the same servers again in every app.
+**Without a gateway:**
 
-## The fix
+- 🧠 Every server's tool descriptions are sent to the model on **every message**, often tens of thousands of tokens before it reads your question
+- 🐢 That makes answers slower and costlier, and the model gets worse at picking the right tool
+- 🔌 You set up the same servers again in Claude Code, Cursor, Claude Desktop, VS Code…
+- 🔐 API keys and OAuth logins end up scattered across every app's config
+- 🙈 There's no way to see which tool the AI called, or to switch off a risky one
 
-> **Replace all your MCP entries with one entry pointing at mcp-orbit's discovery endpoint:**
+**With mcp-orbit:**
+
+- ⚡ **Discovery mode.** The model sees 3 small tools (`search_tools`, `describe_tool`, `call_tool`) instead of hundreds, about **340 tokens** however many servers you add
+- 🌐 **One endpoint** for Claude Code, Cursor, Claude Desktop, VS Code / Copilot and your own agents
+- 📥 **One-click import** of the servers you already set up in those apps
+- 🔑 **OAuth sign-in once** for hosted servers (Linear, Sentry, …), with tokens refreshed for you
+- 🎛️ **Tool switches and groups**, so each agent sees only the tools it should
+- 📊 **Activity log** of every call, with latency and errors, plus per-client tokens for teams
+
+Start on your laptop. Run it as a shared gateway for your team when you need to.
+
+> **The one thing to do:** replace all your MCP entries with a single one:
 >
 > ```bash
 > claude mcp add --transport http orbit http://127.0.0.1:8080/mcp/discover
 > ```
->
-> The model now sees **3 small tools** (`search_tools`, `describe_tool`, `call_tool`) instead of every tool. It
-> looks up the one it needs, and mcp-orbit routes the call. **~340 tokens instead of tens of thousands.**
 
 ## Quick start
 
@@ -40,13 +50,10 @@ node dist/cli.js discover --import all       # bring in servers from Claude Code
 
 Then add the single `orbit` entry above to your apps and remove the old ones.
 
-## What else you get
+## Also included
 
-- **One-click import** of servers already set up in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI and Codex
-- **OAuth sign-in** for hosted servers (Linear, Sentry, ...), done once
-- **Activity log** of every tool call, with latency and errors
-- **Tool on/off switches** and **groups** (give each agent only the tools it needs)
-- **Access tokens** for sharing one gateway with a team
+- A dashboard for servers, tools, groups, tokens and activity, in light and dark modes
+- Import from Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI and Codex
 - One Node process with a SQLite file. **No database to run.** Docker image included.
 
 📖 **Docs:** <https://mcp-orbit-docs.vercel.app>. They cover connecting clients, groups, the CLI, the REST API and deployment.
