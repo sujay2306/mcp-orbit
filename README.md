@@ -6,12 +6,12 @@
   <a href="https://www.npmjs.com/package/mcp-orbit-gateway"><img src="https://img.shields.io/npm/v/mcp-orbit-gateway?color=7c3aed&label=npm" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/mcp-orbit-gateway"><img src="https://img.shields.io/npm/dm/mcp-orbit-gateway?color=7c3aed" alt="npm downloads" /></a>
   <a href="https://github.com/sujay2306/mcp-orbit/actions/workflows/ci.yml"><img src="https://github.com/sujay2306/mcp-orbit/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License: MIT" /></a>
+  <a href="https://github.com/sujay2306/mcp-orbit/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.13-7c3aed" alt="Node >= 22.13" />
   <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
 </p>
 
-<p align="center"><img src="docs/public/architecture.svg" alt="AI apps connect to mcp-orbit, which routes to all your MCP servers" width="900" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/architecture.svg" alt="AI apps connect to mcp-orbit, which routes to all your MCP servers" width="900" /></p>
 
 ## Why mcp-orbit?
 
@@ -44,7 +44,7 @@ The more MCP servers you connect, the worse your AI gets.
 
 ## The dashboard
 
-<p align="center"><img src="docs/public/servers.png" alt="mcp-orbit dashboard: servers page" width="900" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/servers.png" alt="mcp-orbit dashboard: servers page" width="900" /></p>
 
 ## Quick start
 
@@ -79,14 +79,14 @@ docker compose up -d                         # dashboard at http://localhost:808
 - One Node process with a SQLite file. **No database to run.** Docker image included.
 
 📖 **Docs:** <https://mcp-orbit-docs.vercel.app>. They cover connecting clients, groups, the CLI, the REST API and deployment.
-📝 **Changes:** [CHANGELOG.md](CHANGELOG.md)
+📝 **Changes:** [CHANGELOG.md](https://github.com/sujay2306/mcp-orbit/blob/main/CHANGELOG.md)
 
 ## License
 
-[MIT](LICENSE) © 2026 Sujay KS. Free to use, change and redistribute, including commercially, as long as the
+[MIT](https://github.com/sujay2306/mcp-orbit/blob/main/LICENSE) © 2026 Sujay KS. Free to use, change and redistribute, including commercially, as long as the
 copyright notice stays. No warranty. Contributions are accepted under the same license. All runtime dependencies
 are MIT licensed.
 
 mcp-orbit is independent and not affiliated with Anthropic, Cursor, Microsoft, Google or OpenAI.
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Contributing](https://github.com/sujay2306/mcp-orbit/blob/main/CONTRIBUTING.md) · [Security](https://github.com/sujay2306/mcp-orbit/blob/main/SECURITY.md)
