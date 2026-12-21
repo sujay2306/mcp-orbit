@@ -67,9 +67,10 @@ const meteors = [
   70% { opacity: 0; transform: rotate(215deg) translateX(-140vmax); }
   100% { opacity: 0; transform: rotate(215deg) translateX(-140vmax); }
 }
-/* With "reduce motion" turned on, keep a few still streaks instead of hiding them. */
+/* With "Reduce Motion" on, keep three slow, faint meteors instead of freezing them. */
 @media (prefers-reduced-motion: reduce) {
-  .meteor { animation: none; opacity: 0.6; transform: rotate(215deg) translateX(-30vmin); }
+  .meteor { animation-duration: 22s !important; }
+  .meteor::after { opacity: 0.6; }
   .meteor:nth-child(n + 4) { display: none; }
 }
 </style>

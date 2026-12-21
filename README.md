@@ -20,6 +20,7 @@ The more MCP servers you connect, the worse your AI gets.
 - 🐌 **Slower, pricier, dumber.** All that noise costs money and time, and makes the model pick the wrong tool more often
 - 🔁 **Same setup, every app.** Each server has to be configured again in Claude Code, Cursor, Claude Desktop, VS Code…
 - 🗝️ **Secrets everywhere.** API keys and logins get copied into every app's config file
+- ⏳ **Access that never ends.** The token in an MCP config usually lives forever. There's no easy way to give a teammate or a CI job access for just an hour
 - 🕶️ **No visibility.** You can't see what the AI actually called, or stop it from using a risky tool
 
 **How mcp-orbit fixes it**
@@ -29,7 +30,8 @@ The more MCP servers you connect, the worse your AI gets.
 - 📥 **Bring what you have.** It finds the servers already set up in your apps and imports them in one click
 - 🔐 **Sign in once.** Hosted servers that use OAuth get a Sign in button; tokens are stored and refreshed for you
 - 🧰 **You decide what's exposed.** Switch tools off, or give each agent a group with only the tools it needs
-- 📈 **See everything.** An activity log of every call with latency and errors, and a token per person for teams, optionally expiring after an hour or a day
+- ⏱️ **Short-lived access.** Give each person or job its own token that expires after an hour, a day or whatever you choose (`--ttl 1h`), limited to the tools it needs, and revocable any time
+- 📈 **See everything.** An activity log of every call, with who called it, latency and errors
 
 > **The one thing to do:** replace all your MCP entries with a single one:
 >
