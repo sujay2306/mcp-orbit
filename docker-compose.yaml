@@ -1,0 +1,13 @@
+services:
+  mcp-orbit:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Set a long random value to require tokens for the API and MCP endpoints.
+      ORBIT_ADMIN_TOKEN: ${ORBIT_ADMIN_TOKEN:-}
+      ORBIT_MODE: ${ORBIT_MODE:-full}
+    volumes:
+      - orbit-data:/data
+volumes:
+  orbit-data:

@@ -1,0 +1,224 @@
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import {
+  CallToolRequestSchema,
+  GetPromptRequestSchema,
+  ListPromptsRequestSchema,
+  ListResourcesRequestSchema,
+  ListToolsRequestSchema,
+  ReadResourceRequestSchema,
+  McpError,
+  ErrorCode,
+  type CallToolResult,
+  type Tool,
+} from "@modelcontextprotocol/sdk/types.js";
+import type { GroupRecord, Store } from "./db.js";
+import { catalog, exposedTool, searchTools, type CatalogTool } from "./catalog.js";
+import { SEP, splitName, type UpstreamManager } from "./upstream.js";
+
+export type Mode = "full" | "discover";
+
+export interface GatewayContext {
+  mode: Mode;
+  group: GroupRecord | null;
+  client: string | null;
+}
+
+export const VERSION = "0.1.0";
+
+export const META_TOOLS: Tool[] = [
+  {
+    name: "search_tools",
+    description:
+      "Search every tool available through this gateway. Use this first to find the right tool for a task: " +
+      "describe what you want to do in plain words (e.g. 'create a github issue', 'query postgres'). " +
+      "Returns the best matching tool names with short descriptions.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "What you want to do, in plain words." },
+        limit: { type: "number", description: "Max results (default 8, max 25)." },
+      },
+      required: ["query"],
+    },
+    annotations: { title: "Search tools", readOnlyHint: true },
+  },
+  {
+    name: "describe_tool",
+    description: "Get the full description and JSON input schema of a tool returned by search_tools, before calling it.",
+    inputSchema: {
+      type: "object",
+      properties: { name: { type: "string", description: "Exact tool name, e.g. github__create_issue." } },
+      required: ["name"],
+    },
+    annotations: { title: "Describe tool", readOnlyHint: true },
+  },
+  {
+    name: "call_tool",
+    description: "Call a tool found with search_tools. Pass its exact name and arguments matching its input schema.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Exact tool name, e.g. github__create_issue." },
+        arguments: { type: "object", description: "Arguments for the tool, matching its input schema." },
+      },
+      required: ["name"],
+    },
+    annotations: { title: "Call tool" },
+  },
+];
+
+const text = (t: string, isError = false): CallToolResult => ({ content: [{ type: "text", text: t }], isError });
+
+export class Gateway {
+  constructor(
+    private manager: UpstreamManager,
+    private store: Store,
+  ) {}
+
+  tools(group: GroupRecord | null): CatalogTool[] {
+    return catalog(this.manager, this.store, { group }).filter((c) => c.enabled);
+  }
+
+  /** Routes one tool call to its upstream server and records it in the call log. */
+  async callTool(qualified: string, args: Record<string, unknown>, ctx: GatewayContext): Promise<CallToolResult> {
+    const target = this.tools(ctx.group).find((c) => c.qualified === qualified);
+    if (!target) {
+      return text(`Tool "${qualified}" is not available. Use search_tools to find available tools.`, true);
+    }
+    const parts = splitName(qualified)!;
+    const started = performance.now();
+    try {
+      const client = await this.manager.clientFor(parts.server);
+      const result = (await client.callTool({ name: parts.name, arguments: args })) as CallToolResult;
+      this.store.logCall({
+        kind: "tool",
+        target: qualified,
+        server: parts.server,
+        durationMs: performance.now() - started,
+        ok: !result.isError,
+        error: result.isError ? firstText(result) : null,
+        client: ctx.client,
+      });
+      return result;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      this.store.logCall({
+        kind: "tool",
+        target: qualified,
+        server: parts.server,
+        durationMs: performance.now() - started,
+        ok: false,
+        error: msg,
+        client: ctx.client,
+      });
+      return text(`Error calling ${qualified}: ${msg}`, true);
+    }
+  }
+
+  /** Builds a fresh MCP server for one request (the gateway runs stateless). */
+  createServer(ctx: GatewayContext): Server {
+    const server = new Server(
+      { name: "mcp-orbit", version: VERSION },
+      {
+        capabilities: { tools: {}, prompts: {}, resources: {} },
+        instructions:
+          ctx.mode === "discover"
+            ? "This gateway exposes many tools through three meta-tools. Call search_tools with what you want to do, " +
+              "optionally describe_tool to see a tool's schema, then call_tool to run it."
+            : undefined,
+      },
+    );
+
+    server.setRequestHandler(ListToolsRequestSchema, async () => ({
+      tools: ctx.mode === "discover" ? META_TOOLS : this.tools(ctx.group).map(exposedTool),
+    }));
+
+    server.setRequestHandler(CallToolRequestSchema, async (req) => {
+      const { name } = req.params;
+      const args = (req.params.arguments ?? {}) as Record<string, any>;
+      if (ctx.mode === "discover") {
+        if (name === "search_tools") {
+          const limit = Math.min(Math.max(Number(args.limit) || 8, 1), 25);
+          const hits = searchTools(this.tools(ctx.group), String(args.query ?? ""), limit);
+          if (hits.length === 0) return text("No matching tools. Try different words.");
+          return text(
+            hits.map((h) => `- ${h.qualified}: ${truncate(h.description, 200)}`).join("\n") +
+              "\n\nUse describe_tool for the input schema, then call_tool.",
+          );
+        }
+        if (name === "describe_tool") {
+          const t = this.tools(ctx.group).find((c) => c.qualified === args.name);
+          if (!t) return text(`Unknown tool "${args.name}". Use search_tools first.`, true);
+          return text(JSON.stringify(exposedTool(t), null, 2));
+        }
+        if (name === "call_tool") {
+          return this.callTool(String(args.name ?? ""), (args.arguments ?? {}) as Record<string, unknown>, ctx);
+        }
+      }
+      return this.callTool(name, args, ctx);
+    });
+
+    server.setRequestHandler(ListPromptsRequestSchema, async () => ({
+      prompts: this.manager
+        .all()
+        .filter((u) => !ctx.group || ctx.group.servers.includes(u.record.name))
+        .flatMap((u) => u.prompts.map((p) => ({ ...p, name: `${u.record.name}${SEP}${p.name}` }))),
+    }));
+
+    server.setRequestHandler(GetPromptRequestSchema, async (req) => {
+      const parts = splitName(req.params.name);
+      if (!parts || (ctx.group && !ctx.group.servers.includes(parts.server))) {
+        throw new McpError(ErrorCode.InvalidParams, `Unknown prompt: ${req.params.name}`);
+      }
+      const started = performance.now();
+      try {
+        const client = await this.manager.clientFor(parts.server);
+        const r = await client.getPrompt({ name: parts.name, arguments: req.params.arguments });
+        this.store.logCall({ kind: "prompt", target: req.params.name, server: parts.server, durationMs: performance.now() - started, ok: true, error: null, client: ctx.client });
+        return r;
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.store.logCall({ kind: "prompt", target: req.params.name, server: parts.server, durationMs: performance.now() - started, ok: false, error: msg, client: ctx.client });
+        throw e;
+      }
+    });
+
+    server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+      resources: this.manager
+        .all()
+        .filter((u) => !ctx.group || ctx.group.servers.includes(u.record.name))
+        .flatMap((u) => u.resources),
+    }));
+
+    server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
+      const owner = this.manager
+        .all()
+        .filter((u) => !ctx.group || ctx.group.servers.includes(u.record.name))
+        .find((u) => u.resources.some((r) => r.uri === req.params.uri));
+      if (!owner) throw new McpError(ErrorCode.InvalidParams, `Unknown resource: ${req.params.uri}`);
+      const started = performance.now();
+      const client = await this.manager.clientFor(owner.record.name);
+      try {
+        const r = await client.readResource({ uri: req.params.uri });
+        this.store.logCall({ kind: "resource", target: req.params.uri, server: owner.record.name, durationMs: performance.now() - started, ok: true, error: null, client: ctx.client });
+        return r;
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.store.logCall({ kind: "resource", target: req.params.uri, server: owner.record.name, durationMs: performance.now() - started, ok: false, error: msg, client: ctx.client });
+        throw e;
+      }
+    });
+
+    return server;
+  }
+}
+
+function truncate(s: string, n: number) {
+  const one = s.replace(/\s+/g, " ").trim();
+  return one.length > n ? one.slice(0, n - 1) + "…" : one;
+}
+
+function firstText(r: CallToolResult): string | null {
+  const t = r.content?.find((c) => c.type === "text") as { text?: string } | undefined;
+  return t?.text ? truncate(t.text, 300) : null;
+}

@@ -1,0 +1,112 @@
+// End-to-end: start the built gateway, register the demo server, talk to it over MCP.
+// Run `npm run build` first.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const port = 18000 + Math.floor(Math.random() * 1000);
+const base = `http://127.0.0.1:${port}`;
+const ADMIN = "test-admin-token";
+let proc, dir;
+
+const api = async (method, path, body, token = ADMIN) => {
+  const r = await fetch(base + "/api" + path, {
+    method,
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: body && JSON.stringify(body),
+  });
+  return { status: r.status, body: r.status === 204 ? null : await r.json() };
+};
+
+async function mcp(path, token = ADMIN) {
+  const client = new Client({ name: "e2e", version: "1" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(base + path), { requestInit: { headers: { authorization: `Bearer ${token}` } } }),
+  );
+  return client;
+}
+
+before(async () => {
+  dir = mkdtempSync(join(tmpdir(), "orbit-"));
+  proc = spawn(process.execPath, [join(root, "dist/cli.js"), "start", "--port", String(port), "--db", join(dir, "t.db")], {
+    env: { ...process.env, ORBIT_ADMIN_TOKEN: ADMIN },
+    stdio: "ignore",
+  });
+  for (let i = 0; i < 50; i++) {
+    try {
+      if ((await fetch(base + "/api/health", { headers: { authorization: `Bearer ${ADMIN}` } })).ok) break;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  const r = await api("POST", "/servers", { name: "demo", command: process.execPath, args: [join(root, "examples/demo-server.mjs")] });
+  assert.equal(r.status, 201);
+  assert.equal(r.body.status, "online", r.body.error);
+});
+
+after(() => {
+  proc?.kill();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("api rejects missing admin token", async () => {
+  assert.equal((await api("GET", "/servers", undefined, "nope")).status, 401);
+});
+
+test("full mode exposes namespaced tools and routes calls", async () => {
+  const c = await mcp("/mcp");
+  const { tools } = await c.listTools();
+  assert.ok(tools.some((t) => t.name === "demo__add"));
+  const r = await c.callTool({ name: "demo__add", arguments: { a: 2, b: 3 } });
+  assert.equal(r.content[0].text, "5");
+  const { prompts } = await c.listPrompts();
+  assert.ok(prompts.some((p) => p.name === "demo__summarize"));
+  const res = await c.readResource({ uri: "demo://readme" });
+  assert.match(res.contents[0].text, /demo server/);
+  await c.close();
+});
+
+test("discover mode exposes only meta-tools and finds the right tool", async () => {
+  const c = await mcp("/mcp/discover");
+  const { tools } = await c.listTools();
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["call_tool", "describe_tool", "search_tools"]);
+  const s = await c.callTool({ name: "search_tools", arguments: { query: "fahrenheit to celsius" } });
+  assert.match(s.content[0].text.split("\n")[0], /demo__convert_temperature/);
+  const d = await c.callTool({ name: "describe_tool", arguments: { name: "demo__convert_temperature" } });
+  assert.match(d.content[0].text, /"inputSchema"/);
+  const r = await c.callTool({ name: "call_tool", arguments: { name: "demo__convert_temperature", arguments: { value: 100, to: "fahrenheit" } } });
+  assert.equal(r.content[0].text, "212°F");
+  await c.close();
+});
+
+test("disabled tools disappear and cannot be called", async () => {
+  await api("PATCH", "/tools/demo__generate_uuid", { enabled: false });
+  const c = await mcp("/mcp");
+  assert.ok(!(await c.listTools()).tools.some((t) => t.name === "demo__generate_uuid"));
+  const r = await c.callTool({ name: "demo__generate_uuid", arguments: {} });
+  assert.equal(r.isError, true);
+  await c.close();
+  await api("PATCH", "/tools/demo__generate_uuid", { enabled: true });
+});
+
+test("group tokens only see their group", async () => {
+  await api("POST", "/groups", { name: "notes", tools: ["demo__create_note", "demo__read_note"] });
+  const { body } = await api("POST", "/tokens", { name: "notes-bot", group: "notes" });
+  const c = await mcp("/groups/notes/mcp", body.token);
+  assert.deepEqual((await c.listTools()).tools.map((t) => t.name).sort(), ["demo__create_note", "demo__read_note"]);
+  const denied = await c.callTool({ name: "demo__add", arguments: { a: 1, b: 1 } });
+  assert.equal(denied.isError, true);
+  await c.close();
+  await assert.rejects(mcp("/mcp", body.token));
+});
+
+test("calls are logged", async () => {
+  const { body } = await api("GET", "/calls");
+  assert.ok(body.some((c) => c.target === "demo__add" && c.ok));
+});

@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "demo": { "command": "node", "args": ["examples/demo-server.mjs"] },
+    "context7": { "url": "https://mcp.context7.com/mcp" }
+  }
+}
