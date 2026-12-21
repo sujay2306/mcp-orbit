@@ -29,7 +29,7 @@ export default defineConfig({
         text: "Reference",
         items: [
           { text: "CLI", link: "/reference/cli" },
-          { text: "REST API", link: "/reference/api" },
+          { text: "REST API", link: "/reference/rest-api" },
           { text: "Configuration", link: "/reference/configuration" },
         ],
       },
