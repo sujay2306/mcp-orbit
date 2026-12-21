@@ -48,15 +48,14 @@ export const Icon = {
   ),
 };
 
-/** Orbit mark: a planet (the gateway) with two orbits, each carrying a moon (your servers). */
-export function Logo({ size = 20, bg = "var(--accent)" }: { size?: number; bg?: string }) {
+/** Comet mark: a moon sweeping around a planet, leaving a fading trail. */
+export function Logo({ size = 20 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="6.4" stroke="currentColor" strokeWidth="1.4" opacity=".55" />
-      <circle cx="12" cy="12" r="10.2" stroke="currentColor" strokeWidth="1.4" opacity=".55" />
-      <circle cx="12" cy="12" r="3.3" fill="currentColor" />
-      <circle cx="16.90" cy="7.89" r="1.9" fill="currentColor" stroke={bg} strokeWidth="1.4" />
-      <circle cx="3.64" cy="17.85" r="2.3" fill="currentColor" stroke={bg} strokeWidth="1.4" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none" />
+      <path d="M5.2 15.6A7.8 7.8 0 1 1 18.6 16.4" opacity=".35" />
+      <path d="M12 19.8A7.8 7.8 0 0 0 18.6 16.4" />
+      <circle cx="18.6" cy="16.4" r="2.4" fill="currentColor" stroke="none" />
     </svg>
   );
 }
