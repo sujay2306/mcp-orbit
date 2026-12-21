@@ -17,7 +17,7 @@ const PAGES = [
 ] as const;
 
 function useHashRoute() {
-  const get = () => window.location.hash.replace(/^#\/?/, "") || "overview";
+  const get = () => window.location.hash.replace(/^#\/?/, "").split("/")[0] || "overview";
   const [route, setRoute] = useState(get);
   useEffect(() => {
     const h = () => setRoute(get());

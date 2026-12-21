@@ -19,6 +19,7 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
   return (
     <>
       <Head title="Overview" sub="Everything flowing through your gateway." />
+      <ImportBanner onImport={() => go("servers/import")} />
 
       <div className="grid g4">
         <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} icon={Icon.servers} tint="blue" />
@@ -104,7 +105,11 @@ export function ServersPage() {
   const toast = useToast();
   const { data: servers, reload } = useData(() => api<Server[]>("GET", "/servers"), [], 5000);
   const [adding, setAdding] = useState(false);
-  const [importing, setImporting] = useState(false);
+  const [importing, setImportingState] = useState(() => window.location.hash.includes("import"));
+  const setImporting = (v: boolean) => {
+    setImportingState(v);
+    if (!v && window.location.hash.includes("import")) window.location.hash = "/servers";
+  };
   const [busy, setBusy] = useState<string | null>(null);
 
   const signIn = async (name: string) => {
@@ -145,6 +150,7 @@ export function ServersPage() {
           <button className="btn primary" onClick={() => setAdding(true)}><Icon.plus /> Add server</button>
         </div>
       </Head>
+      <ImportBanner onImport={() => setImporting(true)} />
       {!servers ? <Loading /> : servers.length === 0 ? (
         <div className="card">
           <Empty title="No servers yet">
@@ -294,6 +300,25 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
         </div>
       </form>
     </Modal>
+  );
+}
+
+function ImportBanner({ onImport }: { onImport: () => void }) {
+  const { data } = useData(() => api<LocalServer[]>("GET", "/discover/local"), [], 15000);
+  const fresh = (data ?? []).filter((f) => !f.imported);
+  if (fresh.length === 0) return null;
+  const apps = [...new Set(fresh.map((f) => f.client))];
+  return (
+    <div className="card banner">
+      <div className="stat-icon tint-blue"><Icon.plus /></div>
+      <div className="grow">
+        <b>
+          Found {fresh.length} MCP server{fresh.length === 1 ? "" : "s"} in {apps.join(", ")} that {fresh.length === 1 ? "is" : "are"} not in mcp-orbit yet
+        </b>
+        <div className="muted ellipsis" style={{ fontSize: 12.5 }}>{fresh.map((f) => f.name).join(", ")}</div>
+      </div>
+      <button className="btn primary" onClick={onImport}>Review and import</button>
+    </div>
   );
 }
 

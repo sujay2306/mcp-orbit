@@ -244,3 +244,4 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .avatar { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 650; font-size: 13px; flex: none; text-transform: uppercase; }
 .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; }
 .theme-toggle { margin-top: 6px; justify-content: flex-start; padding-left: 0; }
+.banner { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 12px; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: var(--accent-soft); }
