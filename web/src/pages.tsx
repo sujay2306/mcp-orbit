@@ -635,12 +635,13 @@ export function TokensPage({ authEnabled }: { authEnabled: boolean }) {
   const { data: groups } = useData(() => api<Group[]>("GET", "/groups"));
   const [name, setName] = useState("");
   const [group, setGroup] = useState("");
+  const [ttl, setTtl] = useState("");
   const [fresh, setFresh] = useState<string | null>(null);
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const r = await api<{ token: string }>("POST", "/tokens", { name, group: group || null });
+      const r = await api<{ token: string }>("POST", "/tokens", { name, group: group || null, ttl: ttl || null });
       setFresh(r.token);
       setName("");
       reload();
@@ -666,6 +667,17 @@ export function TokensPage({ authEnabled }: { authEnabled: boolean }) {
             {(groups ?? []).map((g) => <option key={g.name}>{g.name}</option>)}
           </select>
         </label>
+        <label className="field" style={{ margin: 0, width: 170 }}>
+          <span>Expires</span>
+          <select className="input" value={ttl} onChange={(e) => setTtl(e.target.value)}>
+            <option value="">Never</option>
+            <option value="1h">After 1 hour</option>
+            <option value="8h">After 8 hours</option>
+            <option value="24h">After 24 hours</option>
+            <option value="7d">After 7 days</option>
+            <option value="30d">After 30 days</option>
+          </select>
+        </label>
         <button className="btn primary"><Icon.plus /> Create token</button>
       </form>
       {fresh && (
@@ -677,13 +689,14 @@ export function TokensPage({ authEnabled }: { authEnabled: boolean }) {
       <div className="card">
         {!tokens ? <Loading /> : tokens.length === 0 ? <Empty title="No tokens yet" /> : (
           <table className="table">
-            <thead><tr><th>Name</th><th>Scope</th><th>Token</th><th>Last used</th><th /></tr></thead>
+            <thead><tr><th>Name</th><th>Scope</th><th>Token</th><th>Expires</th><th>Last used</th><th /></tr></thead>
             <tbody>
               {tokens.map((t) => (
                 <tr key={t.id}>
                   <td><b>{t.name}</b></td>
                   <td>{t.group ? <span className="pill">{t.group}</span> : <span className="pill">all tools</span>}</td>
                   <td className="mono faint">{t.prefix}…</td>
+                  <td>{t.expired ? <span className="pill red">expired</span> : t.expiresAt ? <span className="muted" title={new Date(t.expiresAt).toLocaleString()}>{fmt.until(t.expiresAt)}</span> : <span className="faint">never</span>}</td>
                   <td className="muted">{fmt.ago(t.lastUsedAt)}</td>
                   <td style={{ textAlign: "right" }}>
                     <button className="btn sm danger" onClick={async () => {

@@ -59,7 +59,10 @@ export async function start(opts: StartOptions) {
     });
   }
 
-  const prune = setInterval(() => store.pruneCalls(), 10 * 60_000);
+  const prune = setInterval(() => {
+    store.pruneCalls();
+    store.pruneExpiredTokens();
+  }, 10 * 60_000);
   const shutdown = async () => {
     clearInterval(prune);
     server.close();

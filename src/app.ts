@@ -5,6 +5,7 @@ import type { GroupRecord, Store, ServerRecord } from "./db.js";
 import type { UpstreamManager } from "./upstream.js";
 import { Gateway, META_TOOLS, VERSION, type Mode } from "./gateway.js";
 import { catalog, estimateTokens, exposedTool, searchTools } from "./catalog.js";
+import { parseDuration } from "./duration.js";
 import { discoverLocal, expand, expandMap, sameTarget } from "./discover.js";
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -110,6 +111,9 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
     }
     const rec = token ? store.resolveToken(token) : undefined;
     if (!rec) return c.json({ jsonrpc: "2.0", error: { code: -32001, message: "unauthorized" }, id: null }, 401);
+    if (rec.expired) {
+      return c.json({ jsonrpc: "2.0", error: { code: -32001, message: `token "${rec.name}" expired at ${rec.expiresAt}` }, id: null }, 401);
+    }
     c.set("tokenGroup", rec.group);
     c.set("client", rec.name);
     return next();
@@ -395,10 +399,18 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
   // tokens
   api.get("/tokens", (c) => c.json(store.listTokens()));
   api.post("/tokens", async (c) => {
-    const body = (await c.req.json().catch(() => ({}))) as { name?: string; group?: string | null };
+    const body = (await c.req.json().catch(() => ({}))) as { name?: string; group?: string | null; ttl?: string | number | null };
     if (!body.name) return c.json({ error: "`name` is required" }, 400);
     if (body.group && !store.getGroup(body.group)) return c.json({ error: `unknown group "${body.group}"` }, 400);
-    return c.json(store.createToken(body.name, body.group || null), 201);
+    let ttl: number | null = null;
+    if (body.ttl !== undefined && body.ttl !== null && body.ttl !== "") {
+      try {
+        ttl = parseDuration(body.ttl);
+      } catch (e) {
+        return c.json({ error: (e as Error).message }, 400);
+      }
+    }
+    return c.json(store.createToken(body.name, body.group || null, ttl), 201);
   });
   api.delete("/tokens/:id", (c) =>
     store.deleteToken(c.req.param("id")) ? c.body(null, 204) : c.json({ error: "not found" }, 404),

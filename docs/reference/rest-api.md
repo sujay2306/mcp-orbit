@@ -41,7 +41,7 @@ Header and env values are never returned, only their names.
 | --- | --- | --- |
 | GET / POST | `/groups` | `{ name, description?, servers?, tools? }` |
 | DELETE | `/groups/:name` | |
-| GET / POST | `/tokens` | `{ name, group? }` → `{ token, record }` |
+| GET / POST | `/tokens` | `{ name, group?, ttl? }` → `{ token, record }`; `ttl` like `"1h"`, `"30m"`, `"7d"` or seconds |
 | DELETE | `/tokens/:id` | |
 | GET | `/calls?limit=` | newest first, up to 1000 |
 

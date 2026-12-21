@@ -51,3 +51,21 @@ mcp-orbit token create support-bot --group support   # can only reach /groups/su
 
 The token is printed once. The gateway stores only its SHA-256 hash. The activity log shows the token name as the
 client.
+
+## Expiring tokens
+
+Give a token a lifetime with `--ttl` (or the **Expires** menu on the Tokens page):
+
+```bash
+mcp-orbit token create rahul --ttl 1h            # works for one hour
+mcp-orbit token create ci-deploy --group ci --ttl 30m
+```
+
+Durations use `s`, `m`, `h`, `d` or `w` (for example `90s`, `8h`, `7d`), up to 366 days. After the time is up the
+gateway answers that token with `401` and the message `token "rahul" expired at …`. The Tokens page marks it
+**expired**, and the gateway deletes it a day later.
+
+![Tokens page with expiring tokens](/tokens.png)
+
+Expiring tokens suit CI jobs, scripts and temporary access for a teammate. Someone has to issue a new token when the
+old one runs out, so for people who use the gateway every day a longer lifetime is usually easier.

@@ -31,6 +31,9 @@ export interface TokenRecord {
   prefix: string;
   createdAt: string;
   lastUsedAt: string | null;
+  /** ISO time after which the token stops working; null = never expires. */
+  expiresAt: string | null;
+  expired: boolean;
 }
 
 export interface CallRecord {
@@ -101,6 +104,8 @@ CREATE TABLE IF NOT EXISTS oauth (
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const now = () => new Date().toISOString();
 
+const isExpired = (at: string | null | undefined) => !!at && Date.parse(at) <= Date.now();
+
 export class Store {
   private db: DatabaseSync;
 
@@ -110,6 +115,8 @@ export class Store {
     this.db.exec(SCHEMA);
     const cols = (this.db.prepare("PRAGMA table_info(servers)").all() as any[]).map((c) => c.name);
     if (!cols.includes("cwd")) this.db.exec("ALTER TABLE servers ADD COLUMN cwd TEXT");
+    const tcols = (this.db.prepare("PRAGMA table_info(tokens)").all() as any[]).map((c) => c.name);
+    if (!tcols.includes("expires_at")) this.db.exec("ALTER TABLE tokens ADD COLUMN expires_at TEXT");
   }
 
   // ---- servers ----
@@ -218,15 +225,18 @@ export class Store {
       prefix: r.prefix,
       createdAt: r.created_at,
       lastUsedAt: r.last_used_at ?? null,
+      expiresAt: r.expires_at ?? null,
+      expired: isExpired(r.expires_at),
     }));
   }
 
-  createToken(name: string, group: string | null): { token: string; record: TokenRecord } {
+  createToken(name: string, group: string | null, ttlSeconds: number | null = null): { token: string; record: TokenRecord } {
     const token = `orb_${randomBytes(24).toString("base64url")}`;
     const id = randomUUID();
+    const expiresAt = ttlSeconds ? new Date(Date.now() + ttlSeconds * 1000).toISOString() : null;
     this.db
-      .prepare("INSERT INTO tokens (id, name, hash, prefix, grp, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .run(id, name, hash(token), token.slice(0, 10), group, now());
+      .prepare("INSERT INTO tokens (id, name, hash, prefix, grp, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .run(id, name, hash(token), token.slice(0, 10), group, now(), expiresAt);
     return { token, record: this.listTokens().find((t) => t.id === id)! };
   }
 
@@ -234,11 +244,21 @@ export class Store {
     return this.db.prepare("DELETE FROM tokens WHERE id = ?").run(id).changes > 0;
   }
 
+  /** The token's record, or undefined if unknown. Expired tokens come back with expired: true and are not touched. */
   resolveToken(token: string): TokenRecord | undefined {
     const row = this.db.prepare("SELECT * FROM tokens WHERE hash = ?").get(hash(token)) as any;
     if (!row) return undefined;
-    this.db.prepare("UPDATE tokens SET last_used_at = ? WHERE id = ?").run(now(), row.id);
-    return { id: row.id, name: row.name, group: row.grp ?? null, prefix: row.prefix, createdAt: row.created_at, lastUsedAt: now() };
+    const base = { id: row.id, name: row.name, group: row.grp ?? null, prefix: row.prefix, createdAt: row.created_at, expiresAt: row.expires_at ?? null };
+    if (isExpired(row.expires_at)) return { ...base, lastUsedAt: row.last_used_at ?? null, expired: true };
+    const at = now();
+    this.db.prepare("UPDATE tokens SET last_used_at = ? WHERE id = ?").run(at, row.id);
+    return { ...base, lastUsedAt: at, expired: false };
+  }
+
+  /** Delete tokens that expired more than `graceMs` ago (they stay listed as expired until then). */
+  pruneExpiredTokens(graceMs = 24 * 3600_000): number {
+    const cutoff = new Date(Date.now() - graceMs).toISOString();
+    return Number(this.db.prepare("DELETE FROM tokens WHERE expires_at IS NOT NULL AND expires_at < ?").run(cutoff).changes);
   }
 
   // ---- call log ----

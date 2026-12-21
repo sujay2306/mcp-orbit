@@ -29,7 +29,7 @@ The more MCP servers you connect, the worse your AI gets.
 - 📥 **Bring what you have.** It finds the servers already set up in your apps and imports them in one click
 - 🔐 **Sign in once.** Hosted servers that use OAuth get a Sign in button; tokens are stored and refreshed for you
 - 🧰 **You decide what's exposed.** Switch tools off, or give each agent a group with only the tools it needs
-- 📈 **See everything.** An activity log of every call with latency and errors, and a token per person for teams
+- 📈 **See everything.** An activity log of every call with latency and errors, and a token per person for teams, optionally expiring after an hour or a day
 
 > **The one thing to do:** replace all your MCP entries with a single one:
 >

@@ -124,6 +124,13 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 }
 
 export const fmt = {
+  until(iso: string) {
+    const s = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
+    if (s <= 0) return "expired";
+    if (s < 3570) return `in ${Math.max(1, Math.round(s / 60))}m`;
+    if (s < 84600) return `in ${Math.round(s / 3600)}h`;
+    return `in ${Math.round(s / 86400)}d`;
+  },
   n: (n: number) => (n >= 10_000 ? `${(n / 1000).toFixed(1)}k` : n.toLocaleString()),
   ago(iso: string | null) {
     if (!iso) return "never";

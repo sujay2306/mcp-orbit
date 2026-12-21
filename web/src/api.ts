@@ -61,6 +61,8 @@ export interface Token {
   prefix: string;
   createdAt: string;
   lastUsedAt: string | null;
+  expiresAt: string | null;
+  expired: boolean;
 }
 
 export interface Call {

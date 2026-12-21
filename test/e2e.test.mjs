@@ -117,6 +117,26 @@ test("group tokens only see their group", async () => {
   await assert.rejects(mcp("/mcp", body.token));
 });
 
+test("expiring tokens stop working after their ttl", async () => {
+  const bad = await api("POST", "/tokens", { name: "x", ttl: "soon" });
+  assert.equal(bad.status, 400);
+  const { body } = await api("POST", "/tokens", { name: "ci-job", ttl: "2s" });
+  assert.ok(body.record.expiresAt);
+  const c = await mcp("/mcp", body.token);
+  assert.ok((await c.listTools()).tools.length > 0);
+  await c.close();
+  await new Promise((r) => setTimeout(r, 2200));
+  const res = await fetch(base + "/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${body.token}` },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  });
+  assert.equal(res.status, 401);
+  assert.match((await res.json()).error.message, /expired/);
+  const listed = (await api("GET", "/tokens")).body.find((t) => t.name === "ci-job");
+  assert.equal(listed.expired, true);
+});
+
 test("calls are logged", async () => {
   const { body } = await api("GET", "/calls");
   assert.ok(body.some((c) => c.target === "demo__add" && c.ok));

@@ -23,7 +23,7 @@ Usage:
 
   mcp-orbit group create <name> [--servers a,b] [--tools s__t,...] [--description <text>]
   mcp-orbit group delete <name>
-  mcp-orbit token create <name> [--group <group>]
+  mcp-orbit token create <name> [--group <group>] [--ttl 1h|30m|7d]
   mcp-orbit token delete <id>
 
 Environment:
@@ -93,6 +93,7 @@ async function main() {
       servers: { type: "string" },
       tools: { type: "string" },
       group: { type: "string" },
+      ttl: { type: "string" },
       import: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
@@ -171,7 +172,7 @@ async function main() {
         return table((await api("GET", "/groups")).map((g: any) => [g.name, `${g.toolCount} tools`, `${base}/groups/${g.name}/mcp`]));
       }
       if (what === "tokens") {
-        return table((await api("GET", "/tokens")).map((t: any) => [t.id, t.name, t.group ?? "(all)", `${t.prefix}…`, t.lastUsedAt ?? "never used"]));
+        return table((await api("GET", "/tokens")).map((t: any) => [t.id, t.name, t.group ?? "(all)", `${t.prefix}…`, t.expired ? "EXPIRED" : t.expiresAt ? `expires ${t.expiresAt}` : "no expiry", t.lastUsedAt ?? "never used"]));
       }
       if (what === "calls") {
         return table((await api("GET", "/calls?limit=30")).map((c: any) => [c.ts.slice(11, 19), c.ok ? "\x1b[32mok\x1b[0m" : "\x1b[31merr\x1b[0m", c.target, `${c.durationMs}ms`, c.client ?? ""]));
@@ -206,8 +207,9 @@ async function main() {
     }
     case "token": {
       if (pos[0] === "create") {
-        const r = await api("POST", "/tokens", { name: pos[1], group: o.group ?? null });
-        console.log(`token for ${r.record.name}${r.record.group ? ` (group ${r.record.group})` : ""}:\n\n  ${r.token}\n\nIt is shown only once.`);
+        const r = await api("POST", "/tokens", { name: pos[1], group: o.group ?? null, ttl: o.ttl ?? null });
+        const exp = r.record.expiresAt ? `, expires ${new Date(r.record.expiresAt).toLocaleString()}` : "";
+        console.log(`token for ${r.record.name}${r.record.group ? ` (group ${r.record.group})` : ""}${exp}:\n\n  ${r.token}\n\nIt is shown only once.`);
         return;
       }
       if (pos[0] === "delete") {

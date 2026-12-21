@@ -42,5 +42,5 @@ mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config serve
 | --- | --- |
 | `group create <name> [--servers a,b] [--tools s__t,...] [--description <d>]` | create or replace a group |
 | `group delete <name>` | delete a group |
-| `token create <name> [--group <g>]` | create a client token (printed once) |
+| `token create <name> [--group <g>] [--ttl 1h]` | create a client token (printed once); `--ttl` makes it expire |
 | `token delete <id>` | revoke a token |
