@@ -1,3 +1,7 @@
+---
+description: "Sign in once to OAuth-protected hosted MCP servers through mcp-orbit; tokens are stored and refreshed automatically."
+---
+
 # Signing in to servers (OAuth)
 
 Many hosted MCP servers (Linear, Atlassian, Sentry, Notion and others) ask you to sign in with OAuth instead of using

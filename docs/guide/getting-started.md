@@ -1,3 +1,7 @@
+---
+description: "Install the mcp-orbit MCP gateway with npx or npm, add your MCP servers and point Claude Code, Cursor or VS Code at one endpoint."
+---
+
 # Getting started
 
 mcp-orbit is a gateway that sits between your MCP clients (Claude Code, Cursor, VS Code, your own agents) and the MCP

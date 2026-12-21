@@ -1,3 +1,7 @@
+---
+description: "Limit which MCP tools each agent sees with groups, and give each client its own revocable or expiring access token."
+---
+
 # Groups and tokens
 
 ## Groups

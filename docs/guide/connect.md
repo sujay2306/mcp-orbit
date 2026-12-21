@@ -1,3 +1,7 @@
+---
+description: "Connect Claude Code, Cursor, Claude Desktop, VS Code / Copilot or your own agent to the mcp-orbit MCP gateway with one URL."
+---
+
 # Connect a client
 
 Use `/mcp/discover` for [discovery mode](./discovery-mode) or `/mcp/full` for the full tool list. For a

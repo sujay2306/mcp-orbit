@@ -1,3 +1,7 @@
+---
+description: "Discovery mode gives your AI agent three meta-tools to search MCP tools on demand, so hundreds of tool schemas stay out of the context window."
+---
+
 # Discovery mode
 
 ## The problem

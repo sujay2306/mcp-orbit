@@ -1,3 +1,7 @@
+---
+description: "Import the MCP servers already configured in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI and Codex into one MCP gateway."
+---
+
 # Import from your apps
 
 You probably already have MCP servers set up in one or more apps. mcp-orbit reads their config files and lets you move

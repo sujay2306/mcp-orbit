@@ -1,3 +1,7 @@
+---
+description: "Run mcp-orbit as a shared MCP gateway for your team with Docker or Node.js, with auth tokens and a persistent SQLite database."
+---
+
 # Deploy
 
 ## Docker Compose

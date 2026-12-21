@@ -1,3 +1,7 @@
+---
+description: "REST API reference for the mcp-orbit MCP gateway: servers, tools, groups, tokens, activity and MCP endpoints."
+---
+
 # REST API
 
 Everything the dashboard does goes through this API. All paths are under `/api`. When auth is on, send

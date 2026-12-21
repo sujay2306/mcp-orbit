@@ -1,3 +1,7 @@
+---
+description: "Command reference for the mcp-orbit CLI: start the gateway, register and import MCP servers, search and call tools, groups and tokens."
+---
+
 # CLI
 
 ```text

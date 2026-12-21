@@ -1,3 +1,7 @@
+---
+description: "Configure mcp-orbit with environment variables and an mcpServers JSON file: port, host, database, default mode and admin token."
+---
+
 # Configuration
 
 ## Environment variables
