@@ -37,13 +37,7 @@
   <g transform="translate(386 108)"><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/><circle cx="12" cy="12" r="10.2" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/><circle cx="12" cy="12" r="3.3" fill="#fff"/><circle cx="16.90" cy="7.89" r="1.9" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/><circle cx="3.64" cy="17.85" r="2.3" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/></g>
   <text x="420" y="127" font-size="20" font-weight="700" fill="#fff">mcp-orbit</text>
   <text x="386" y="160" font-size="13" fill="#ede9fe">one endpoint for every app</text>
-  <g font-size="14" fill="#fff">
-    <text x="386" y="198">🔎  Discovery search</text>
-    <text x="386" y="228">🔐  OAuth sign-in, once</text>
-    <text x="386" y="258">🎛️  Groups &amp; tool switches</text>
-    <text x="386" y="288">🎟️  Per-client tokens</text>
-    <text x="386" y="318">📊  Activity log</text>
-  </g>
+  <g font-size="14" fill="#fff"><g transform="translate(386 186)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3.5 3.5"/></g><text x="412" y="198">Discovery search</text><g transform="translate(386 216)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="11" height="7.5" rx="1.8"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></g><text x="412" y="228">OAuth sign-in, once</text><g transform="translate(386 246)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6" fill="#7c3aed"/><circle cx="11" cy="8" r="1.6" fill="#7c3aed"/><circle cx="7" cy="12" r="1.6" fill="#7c3aed"/></g><text x="412" y="258">Groups &amp; tool switches</text><g transform="translate(386 276)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="10.5" r="3.2"/><path d="M7.4 8.2 13.5 2.2M11 4.7l2 2M9.3 6.4l1.5 1.5"/></g><text x="412" y="288">Per-client tokens</text><g transform="translate(386 306)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14.5h11"/><path d="M4.5 12V8.5M8 12V4.5M11.5 12V7"/></g><text x="412" y="318">Activity log</text></g>
 
   <!-- gateway -> servers -->
   <g stroke="#a78bfa" stroke-width="2" fill="none" marker-end="url(#arrow)">
