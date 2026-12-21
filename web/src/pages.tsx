@@ -8,6 +8,7 @@ const origin = window.location.origin;
 // =================================================================== Overview
 export function OverviewPage({ go }: { go: (p: string) => void }) {
   const { data: o } = useData(() => api<Overview>("GET", "/overview"), [], 4000);
+  const fresh = useFreshLocal();
   if (!o) return <Loading />;
 
   const hours = lastHours(o.calls.series, 24);
@@ -27,7 +28,7 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
       <Head title="Overview" sub="Everything flowing through your gateway.">
         <a className="btn" href="#/connect"><Icon.connect /> Connect a client</a>
       </Head>
-      <ImportBanner onImport={() => go("servers/import")} />
+      <ImportBanner fresh={fresh} onImport={() => go("servers/import")} />
 
       <div className="grid g4">
         <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} icon={Icon.servers} tint="blue" />
@@ -49,7 +50,7 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
           </div>
           <div>
             <div className="num">{o.context.savedPct}% smaller</div>
-            <div className="faint" style={{ fontSize: 12.5 }}>
+            <div className="faint fs-xs">
               <code>/mcp/discover</code> sends 3 meta-tools instead of {o.tools.enabled}. Token counts are estimates.
             </div>
           </div>
@@ -58,7 +59,7 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
 
       <div className="grid g2 mt">
         <div className="card card-pad">
-          <div className="row between" style={{ marginBottom: 12 }}><h3 style={{ margin: 0 }}>Calls, last 24 hours</h3><span className="faint row" style={{ fontSize: 12, gap: 6 }}><span className="dot" style={{ background: "var(--red)" }} /> errors</span></div>
+          <div className="row between" style={{ marginBottom: 12 }}><h3 style={{ margin: 0 }}>Calls, last 24 hours</h3><span className="faint row fs-xs" style={{ gap: 6 }}><span className="dot" style={{ background: "var(--red)" }} /> errors</span></div>
           <div className="bars">
             {hours.map((h) => (
               <div key={h.hour} className={`bar ${h.calls ? "has" : ""}`} style={{ height: `${(h.calls / max) * 100}%` }} title={`${h.hour}:00 — ${h.calls} calls, ${h.errors} errors`}>
@@ -109,6 +110,7 @@ function lastHours(series: { hour: string; calls: number; errors: number }[], n:
 export function ServersPage() {
   const toast = useToast();
   const { data: servers, reload } = useData(() => api<Server[]>("GET", "/servers"), [], 5000);
+  const fresh = useFreshLocal();
   const [adding, setAdding] = useState(false);
   const [importing, setImportingState] = useState(() => window.location.hash.includes("import"));
   const setImporting = (v: boolean) => {
@@ -151,11 +153,11 @@ export function ServersPage() {
     <>
       <Head title="Servers" sub="Upstream MCP servers behind this gateway.">
         <div className="row">
-          <button className="btn" onClick={() => setImporting(true)}>Import from your apps</button>
+          {fresh.length === 0 && <button className="btn" onClick={() => setImporting(true)}>Import from your apps</button>}
           <button className="btn primary" onClick={() => setAdding(true)}><Icon.plus /> Add server</button>
         </div>
       </Head>
-      <ImportBanner onImport={() => setImporting(true)} />
+      <ImportBanner fresh={fresh} secondary onImport={() => setImporting(true)} />
       {!servers ? <Loading /> : servers.length === 0 ? (
         <div className="card">
           <Empty title="No servers yet">
@@ -175,7 +177,7 @@ export function ServersPage() {
                   <Avatar name={s.name} />
                   <div style={{ minWidth: 0 }}>
                     <div className="name ellipsis">{s.name}</div>
-                    <div className="row" style={{ gap: 6, fontSize: 12 }}>
+                    <div className="row fs-xs" style={{ gap: 6 }}>
                       <span className={`dot ${s.status}`} />
                       <span className="faint">{{ online: "Online", connecting: "Connecting", auth: "Needs sign-in", error: "Error", offline: "Offline" }[s.status]}</span>
                     </div>
@@ -183,7 +185,7 @@ export function ServersPage() {
                 </div>
                 <span className="pill mono">{s.transport}</span>
               </div>
-              {s.description && <div className="muted" style={{ fontSize: 13 }}>{s.description}</div>}
+              {s.description && <div className="muted fs-sm">{s.description}</div>}
               <div className="target">{s.url ?? [s.command, ...s.args].join(" ")}</div>
               {s.status === "error" && <div className="note err">{s.error}</div>}
               {s.status === "auth" && (
@@ -198,7 +200,7 @@ export function ServersPage() {
                 <span><b>{s.counts.resources}</b>{fmt.plural(s.counts.resources, "resource")}</span>
               </div>
               <div className="row between" style={{ marginTop: "auto" }}>
-                <span className="faint" style={{ fontSize: 12 }}>
+                <span className="faint fs-xs">
                   {s.serverInfo ? `${s.serverInfo.name} ${s.serverInfo.version}` : s.status === "auth" ? "waiting for sign-in" : s.status}
                 </span>
                 <div className="row" style={{ gap: 6 }}>
@@ -280,7 +282,7 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
           <>
             <label className="field"><span>URL</span><input className="input" value={f.url} onChange={set("url")} placeholder="https://example.com/mcp" required type="url" /></label>
             <label className="field"><span>Bearer token (optional)</span><input className="input" value={f.bearer} onChange={set("bearer")} type="password" /></label>
-            <label className="row" style={{ marginBottom: 14, fontSize: 13 }}><input type="checkbox" checked={f.sse} onChange={set("sse")} /> Legacy SSE transport</label>
+            <label className="row fs-sm" style={{ marginBottom: 14 }}><input type="checkbox" checked={f.sse} onChange={set("sse")} /> Legacy SSE transport</label>
           </>
         )}
         {tab === "stdio" && (
@@ -308,21 +310,24 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   );
 }
 
-function ImportBanner({ onImport }: { onImport: () => void }) {
+function useFreshLocal() {
   const { data } = useData(() => api<LocalServer[]>("GET", "/discover/local"), [], 15000);
-  const fresh = (data ?? []).filter((f) => !f.imported);
+  return (data ?? []).filter((f) => !f.imported);
+}
+
+function ImportBanner({ fresh, onImport, secondary }: { fresh: LocalServer[]; onImport: () => void; secondary?: boolean }) {
   if (fresh.length === 0) return null;
-  const apps = [...new Set(fresh.map((f) => f.client))];
+  const apps = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format([...new Set(fresh.map((f) => f.client))]);
   return (
     <div className="card banner">
       <div className="stat-icon tint-accent"><Icon.plus /></div>
       <div className="grow">
         <b>
-          Found {fresh.length} MCP server{fresh.length === 1 ? "" : "s"} in {apps.join(", ")} that {fresh.length === 1 ? "is" : "are"} not in mcp-orbit yet
+          {fresh.length} server{fresh.length === 1 ? "" : "s"} in {apps} {fresh.length === 1 ? "isn't" : "aren't"} in mcp-orbit yet
         </b>
-        <div className="muted ellipsis" style={{ fontSize: 12.5 }}>{fresh.map((f) => f.name).join(", ")}</div>
+        <div className="muted ellipsis fs-xs">{fresh.map((f) => f.name).join(", ")}</div>
       </div>
-      <button className="btn primary" onClick={onImport}>Review and import</button>
+      <button className={secondary ? "btn" : "btn primary"} onClick={onImport}>Review and import</button>
     </div>
   );
 }
@@ -391,9 +396,9 @@ function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: () => v
                     <div className="row" style={{ gap: 8 }}>
                       <b>{f.name}</b>
                       <span className="pill">{f.transport}</span>
-                      {f.scope !== "user" && <span className="faint ellipsis" style={{ fontSize: 12 }}>{f.scope}</span>}
+                      {f.scope !== "user" && <span className="faint ellipsis fs-xs">{f.scope}</span>}
                     </div>
-                    <div className="mono faint ellipsis" style={{ fontSize: 12 }}>{f.target}</div>
+                    <div className="mono faint ellipsis fs-xs">{f.target}</div>
                   </div>
                   {f.imported ? <span className="pill green">added as {f.imported}</span> : f.suggestedName !== f.name && <span className="pill">as {f.suggestedName}</span>}
                 </label>
@@ -459,12 +464,12 @@ export function ToolsPage() {
                 <div className="tool-desc ellipsis">{t.description.split("\n")[0] || <i>No description</i>}</div>
               </div>
               <div className="row" style={{ gap: 6 }}>
-                {t.annotations?.readOnlyHint && <span className="pill green">read-only</span>}
+                {t.annotations?.readOnlyHint && <span className="pill">read-only</span>}
                 <span className="pill">{t.server}</span>
                 {t.annotations?.destructiveHint && <span className="pill red">destructive</span>}
                 {t.score !== null && <span className="pill accent">{t.score.toFixed(1)}</span>}
               </div>
-              <span className="faint mono" style={{ fontSize: 11.5 }}>{t.tokens} tok</span>
+              <span className="faint mono fs-xs">{t.tokens} tok</span>
             </div>
           ))
         )}
@@ -503,7 +508,7 @@ function ToolDrawer({ tool, onClose }: { tool: ToolInfo; onClose: () => void }) 
   return (
     <Drawer title={<ToolName name={tool.name} />} sub={tool.title ?? `from ${tool.server} · ${tool.tokens} ${fmt.plural(tool.tokens, "token")} in context`} onClose={onClose}>
       <p className="muted" style={{ whiteSpace: "pre-wrap", marginTop: 0 }}>{tool.description || "No description."}</p>
-      <h4 style={{ margin: "18px 0 8px", fontSize: 13 }}>Playground</h4>
+      <h4 className="fs-sm" style={{ margin: "18px 0 8px" }}>Playground</h4>
       <textarea className="input" rows={8} value={args} onChange={(e) => setArgs(e.target.value)} spellCheck={false} />
       <div className="row" style={{ marginTop: 10 }}>
         <button className="btn primary" onClick={run} disabled={busy || !tool.enabled}><Icon.play /> {busy ? "Running…" : "Run tool"}</button>
@@ -518,7 +523,7 @@ function ToolDrawer({ tool, onClose }: { tool: ToolInfo; onClose: () => void }) 
           ))}
         </div>
       )}
-      <h4 style={{ margin: "22px 0 8px", fontSize: 13 }}>Input schema</h4>
+      <h4 className="fs-sm" style={{ margin: "22px 0 8px" }}>Input schema</h4>
       <pre className="code">{JSON.stringify(tool.inputSchema, null, 2)}</pre>
     </Drawer>
   );
@@ -554,7 +559,7 @@ export function GroupsPage() {
                 <span><b>{fmt.n(g.tokens)}</b>{fmt.plural(g.tokens, "token")}</span>
               </div>
               <div className="row wrap" style={{ gap: 6 }}>
-                {g.servers.map((s) => <span key={s} className="pill accent">{s}/*</span>)}
+                {g.servers.map((s) => <span key={s} className="pill">{s}/*</span>)}
                 {g.tools.slice(0, 6).map((t) => <span key={t} className="pill">{t}</span>)}
                 {g.tools.length > 6 && <span className="pill">+{g.tools.length - 6}</span>}
               </div>
@@ -648,7 +653,7 @@ export function TokensPage({ authEnabled }: { authEnabled: boolean }) {
     <>
       <Head title="Access tokens" sub="One token per client or agent. Pin a token to a group to limit what it can reach." />
       {!authEnabled && (
-        <div className="card card-pad" style={{ marginBottom: 16, borderColor: "rgba(251,191,36,.35)" }}>
+        <div className="card card-pad warn" style={{ marginBottom: 16 }}>
           <b style={{ color: "var(--amber)" }}>Auth is off.</b> <span className="muted">Anyone who can reach this port can use every tool. Start with <code>ORBIT_ADMIN_TOKEN=…</code> to require tokens.</span>
         </div>
       )}
@@ -664,7 +669,7 @@ export function TokensPage({ authEnabled }: { authEnabled: boolean }) {
         <button className="btn primary"><Icon.plus /> Create token</button>
       </form>
       {fresh && (
-        <div className="card card-pad" style={{ marginBottom: 16, borderColor: "rgba(52,211,153,.4)" }}>
+        <div className="card card-pad ok" style={{ marginBottom: 16 }}>
           <div style={{ marginBottom: 8 }}><b>Copy this token now.</b> <span className="muted">It won't be shown again.</span></div>
           <Code>{fresh}</Code>
         </div>
@@ -677,7 +682,7 @@ export function TokensPage({ authEnabled }: { authEnabled: boolean }) {
               {tokens.map((t) => (
                 <tr key={t.id}>
                   <td><b>{t.name}</b></td>
-                  <td>{t.group ? <span className="pill accent">{t.group}</span> : <span className="pill">all tools</span>}</td>
+                  <td>{t.group ? <span className="pill">{t.group}</span> : <span className="pill">all tools</span>}</td>
                   <td className="mono faint">{t.prefix}…</td>
                   <td className="muted">{fmt.ago(t.lastUsedAt)}</td>
                   <td style={{ textAlign: "right" }}>
@@ -727,7 +732,7 @@ function CallTable({ calls }: { calls: Call[] }) {
             <td>{c.ok ? <span className="pill green">ok</span> : <span className="pill red">error</span>}</td>
             <td style={{ maxWidth: 420 }}>
               <div className="ellipsis">{c.kind === "tool" ? <ToolName name={c.target} /> : <span className="mono">{c.target}</span>}</div>
-              {c.error && <div className="ellipsis" style={{ color: "#fca5a5", fontSize: 12 }}>{c.error}</div>}
+              {c.error && <div className="ellipsis fs-xs" style={{ color: "#fca5a5" }}>{c.error}</div>}
             </td>
             <td className="muted ellipsis" style={{ maxWidth: 180 }}>{c.client ?? "—"}</td>
             <td className="mono" style={{ textAlign: "right" }}>{c.durationMs}ms</td>
@@ -826,7 +831,7 @@ function ModeCard({ on, onClick, title, badge, children }: { on: boolean; onClic
         <b>{title}</b>
         {badge && <span className="pill accent">{badge}</span>}
       </div>
-      <div className="muted" style={{ fontSize: 12.5 }}>{children}</div>
+      <div className="muted fs-xs">{children}</div>
     </button>
   );
 }

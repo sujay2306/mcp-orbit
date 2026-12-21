@@ -53,7 +53,7 @@ export function Drawer({ title, sub, onClose, children }: { title: ReactNode; su
         <div className="drawer-head">
           <div className="grow">
             <h2>{title}</h2>
-            {sub && <div className="muted" style={{ marginTop: 4, fontSize: 13 }}>{sub}</div>}
+            {sub && <div className="muted fs-sm" style={{ marginTop: 4 }}>{sub}</div>}
           </div>
           <button className="btn ghost sm" onClick={onClose} aria-label="Close"><Icon.close /></button>
         </div>
