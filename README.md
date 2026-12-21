@@ -39,6 +39,10 @@ Start on your laptop. Run it as a shared gateway for your team when you need to.
 > claude mcp add --transport http orbit http://127.0.0.1:8080/mcp/discover
 > ```
 
+## The dashboard
+
+<p align="center"><img src="docs/public/servers.png" alt="mcp-orbit dashboard: servers page" width="900" /></p>
+
 ## Quick start
 
 ```bash
