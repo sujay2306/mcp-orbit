@@ -1,0 +1,41 @@
+# Contributing to mcp-orbit
+
+Thanks for taking the time to help.
+
+## Set up
+
+```bash
+git clone https://github.com/sujay2306/mcp-orbit && cd mcp-orbit
+npm install
+npm run build
+npm test
+```
+
+Requires Node.js 22.13 or newer.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | gateway with reload on `:8080` |
+| `npm run dev:web` | dashboard with hot reload on `:5173` (proxies the API to `:8080`) |
+| `npm run docs:dev` | docs site |
+| `npm run build && npm test` | type-check, build and run the end-to-end tests |
+
+## Layout
+
+| Path | |
+| --- | --- |
+| `src/` | gateway: MCP routing (`gateway.ts`), search (`catalog.ts`), upstream connections (`upstream.ts`), OAuth (`oauth.ts`), local config discovery (`discover.ts`), REST API (`app.ts`), CLI (`cli.ts`) |
+| `web/` | dashboard (React + Vite) |
+| `docs/` | documentation site (VitePress) |
+| `test/` | end-to-end tests against a real gateway and the demo server in `examples/` |
+
+## Pull requests
+
+- Open an issue first for anything larger than a small fix, so we can agree on the approach.
+- Keep each pull request to one change, and add or update a test in `test/` when behaviour changes.
+- `npm run build && npm test` must pass.
+- Update the docs in `docs/` when you change a flag, endpoint or user-facing behaviour.
+
+## License of contributions
+
+By submitting a contribution you agree that it is licensed under the project's [MIT License](LICENSE).

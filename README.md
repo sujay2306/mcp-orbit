@@ -5,6 +5,18 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D22.13-7c3aed" alt="Node >= 22.13" />
+  <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-mcp--orbit--docs.vercel.app-7c3aed" alt="Docs" /></a>
+</p>
+
+<p align="center">
+  <a href="https://mcp-orbit-docs.vercel.app">Documentation</a> ·
+  <a href="https://mcp-orbit-docs.vercel.app/guide/getting-started">Getting started</a> ·
+  <a href="#license">License</a>
+</p>
+
+<p align="center">
   <img src="docs/public/overview.png" alt="mcp-orbit dashboard" width="900" />
 </p>
 
@@ -167,7 +179,9 @@ All under `/api`, with `Authorization: Bearer <admin token>` when auth is on.
 
 ## Documentation
 
-Full docs live in [`docs/`](docs/) (VitePress): `npm run docs:dev`.
+Full documentation: **<https://mcp-orbit-docs.vercel.app>**
+
+The source is in [`docs/`](docs/) (VitePress). Run it locally with `npm run docs:dev`.
 
 ## Development
 
@@ -183,11 +197,45 @@ Requires Node 22.13+ (uses the built-in `node:sqlite`).
 ## Roadmap
 
 - [ ] Semantic (embedding) search as an optional add-on to BM25
-- [ ] OAuth for upstream servers
+- [x] OAuth sign-in for upstream servers
+- [x] Import servers from local MCP clients
 - [ ] Per-tool rate limits and argument redaction in logs
 - [ ] OpenTelemetry traces for tool calls
 - [ ] Hot reload of upstream tool lists (`notifications/tools/list_changed`)
 
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up the project and what a
+good pull request looks like.
+
+## Security
+
+Please don't report security problems in public issues. See [SECURITY.md](SECURITY.md).
+
 ## License
 
-MIT
+mcp-orbit is released under the **[MIT License](LICENSE)**. Copyright (c) 2026 Sujay KS.
+
+In plain terms:
+
+| You can | You must | You can't |
+| --- | --- | --- |
+| Use it for free, including commercially | Keep the copyright and license notice in copies or substantial portions | Hold the authors liable: it comes with no warranty |
+| Change it, fork it, and ship your changes | | |
+| Run it for your team or as part of a paid product | | |
+| Sell or redistribute it, under any license, open or closed | | |
+
+This table is a summary, not legal advice. The [LICENSE](LICENSE) file is the binding text.
+
+**Contributions.** Unless you say otherwise, anything you submit to this repository is licensed under the same MIT
+License.
+
+**Third-party software.** mcp-orbit depends on open-source packages with their own licenses. The runtime
+dependencies are all MIT: [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk),
+[`hono`](https://github.com/honojs/hono), [`@hono/node-server`](https://github.com/honojs/node-server) and
+[`zod`](https://github.com/colinhacks/zod). The dashboard is built with React and the docs with VitePress, both MIT.
+The MCP servers you connect through the gateway are separate software, with their own licenses and terms.
+
+**Trademarks.** mcp-orbit is an independent project. It is not affiliated with or endorsed by Anthropic, Cursor,
+Microsoft, Google, OpenAI or any other company whose products are mentioned here. Product names are used only to
+describe compatibility.
