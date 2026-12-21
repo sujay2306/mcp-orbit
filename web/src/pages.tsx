@@ -15,39 +15,42 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
   const errRate = o.calls.total ? ((o.calls.errors / o.calls.total) * 100).toFixed(1) : "0.0";
   const fullW = 100;
   const discW = o.context.fullTokens ? Math.max(2, (o.context.discoverTokens / o.context.fullTokens) * 100) : 100;
+  const disabled = o.tools.total - o.tools.enabled;
+  const toolsSub = [
+    disabled ? `${disabled} disabled` : null,
+    `${o.prompts} ${o.prompts === 1 ? "prompt" : "prompts"}`,
+    `${o.resources} ${o.resources === 1 ? "resource" : "resources"}`,
+  ].filter(Boolean).join(" · ");
 
   return (
     <>
       <Head title="Overview" sub="Everything flowing through your gateway.">
-        <a className="btn primary" href="#/connect"><Icon.connect /> Connect a client</a>
+        <a className="btn" href="#/connect"><Icon.connect /> Connect a client</a>
       </Head>
       <ImportBanner onImport={() => go("servers/import")} />
 
       <div className="grid g4">
         <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} icon={Icon.servers} tint="blue" />
-        <Stat label="Tools exposed" value={fmt.n(o.tools.enabled)} sub={`${o.tools.total - o.tools.enabled} disabled · ${o.prompts} prompts · ${o.resources} resources`} icon={Icon.tools} tint="violet" />
+        <Stat label="Tools exposed" value={fmt.n(o.tools.enabled)} sub={toolsSub} icon={Icon.tools} tint="violet" />
         <Stat label="Calls · 24h" value={fmt.n(o.calls.total)} sub={`${errRate}% errors`} icon={Icon.activity} tint="green" />
         <Stat label="Avg latency" value={`${o.calls.avgMs}ms`} sub="tool round-trip" icon={Icon.refresh} tint="amber" />
       </div>
 
       <div className="card card-pad mt">
-        <div className="row between" style={{ marginBottom: 14 }}>
-          <h3 style={{ margin: 0 }}>Context cost per request</h3>
-          <button className="btn sm" onClick={() => go("connect")}>Connect a client</button>
-        </div>
+        <h3 style={{ margin: "0 0 14px" }}>Context cost per request</h3>
         <div className="ctx">
           <div className="rows">
             <span className="muted">Full tool list</span>
             <div className="meter neutral"><div style={{ width: `${fullW}%` }} /></div>
-            <span className="mono" style={{ textAlign: "right" }}>~{fmt.n(o.context.fullTokens)} tok (est.)</span>
+            <span className="mono" style={{ textAlign: "right", whiteSpace: "nowrap" }}>~{fmt.n(o.context.fullTokens)} tok</span>
             <span className="muted">Discovery mode</span>
             <div className="meter"><div style={{ width: `${discW}%` }} /></div>
-            <span className="mono" style={{ textAlign: "right" }}>~{fmt.n(o.context.discoverTokens)} tok (est.)</span>
+            <span className="mono" style={{ textAlign: "right", whiteSpace: "nowrap" }}>~{fmt.n(o.context.discoverTokens)} tok</span>
           </div>
           <div>
             <div className="num">{o.context.savedPct}% smaller</div>
             <div className="faint" style={{ fontSize: 12.5 }}>
-              <code>/mcp/discover</code> sends 3 meta-tools instead of {o.tools.enabled}.
+              <code>/mcp/discover</code> sends 3 meta-tools instead of {o.tools.enabled}. Token counts are estimates.
             </div>
           </div>
         </div>
@@ -190,9 +193,9 @@ export function ServersPage() {
                 </div>
               )}
               <div className="counts">
-                <span><b>{s.counts.tools}</b>tools</span>
-                <span><b>{s.counts.prompts}</b>prompts</span>
-                <span><b>{s.counts.resources}</b>resources</span>
+                <span><b>{s.counts.tools}</b>{fmt.plural(s.counts.tools, "tool")}</span>
+                <span><b>{s.counts.prompts}</b>{fmt.plural(s.counts.prompts, "prompt")}</span>
+                <span><b>{s.counts.resources}</b>{fmt.plural(s.counts.resources, "resource")}</span>
               </div>
               <div className="row between" style={{ marginTop: "auto" }}>
                 <span className="faint" style={{ fontSize: 12 }}>
@@ -248,7 +251,7 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
             : { transport: "stdio", command: f.command, args: splitArgs(f.args), env }),
         });
         if (s.status === "error") toast(`Saved, but connecting failed: ${s.error}`, true);
-        else toast(`${s.name} is online with ${s.counts.tools} tools`);
+        else toast(`${s.name} is online with ${s.counts.tools} ${fmt.plural(s.counts.tools, "tool")}`);
       }
       onDone();
     } catch (err) {
@@ -360,7 +363,7 @@ function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: () => v
     try {
       const res = await api<Server[]>("POST", "/discover/local/import", { ids: [...sel] });
       const needAuth = res.filter((s) => s.status === "auth").length;
-      toast(`Imported ${res.length} server${res.length === 1 ? "" : "s"}${needAuth ? `, ${needAuth} need sign-in` : ""}`);
+      toast(`Imported ${res.length} server${res.length === 1 ? "" : "s"}${needAuth ? `, ${needAuth} ${fmt.plural(needAuth, "needs", "need")} sign-in` : ""}`);
       onDone();
     } catch (e) {
       toast((e as Error).message, true);
@@ -498,7 +501,7 @@ function ToolDrawer({ tool, onClose }: { tool: ToolInfo; onClose: () => void }) 
   };
 
   return (
-    <Drawer title={<ToolName name={tool.name} />} sub={tool.title ?? `from ${tool.server} · ${tool.tokens} tokens in context`} onClose={onClose}>
+    <Drawer title={<ToolName name={tool.name} />} sub={tool.title ?? `from ${tool.server} · ${tool.tokens} ${fmt.plural(tool.tokens, "token")} in context`} onClose={onClose}>
       <p className="muted" style={{ whiteSpace: "pre-wrap", marginTop: 0 }}>{tool.description || "No description."}</p>
       <h4 style={{ margin: "18px 0 8px", fontSize: 13 }}>Playground</h4>
       <textarea className="input" rows={8} value={args} onChange={(e) => setArgs(e.target.value)} spellCheck={false} />
@@ -547,8 +550,8 @@ export function GroupsPage() {
               </div>
               {g.description && <div className="muted">{g.description}</div>}
               <div className="counts">
-                <span><b>{g.toolCount}</b>tools</span>
-                <span><b>{fmt.n(g.tokens)}</b>tokens</span>
+                <span><b>{g.toolCount}</b>{fmt.plural(g.toolCount, "tool")}</span>
+                <span><b>{fmt.n(g.tokens)}</b>{fmt.plural(g.tokens, "token")}</span>
               </div>
               <div className="row wrap" style={{ gap: 6 }}>
                 {g.servers.map((s) => <span key={s} className="pill accent">{s}/*</span>)}

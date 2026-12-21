@@ -134,4 +134,5 @@ export const fmt = {
     return `${Math.round(s / 86400)}d ago`;
   },
   time: (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+  plural: (n: number, word: string, many = word + "s") => (n === 1 ? word : many),
 };
