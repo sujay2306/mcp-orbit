@@ -310,7 +310,7 @@ function ImportBanner({ onImport }: { onImport: () => void }) {
   const apps = [...new Set(fresh.map((f) => f.client))];
   return (
     <div className="card banner">
-      <div className="stat-icon tint-blue"><Icon.plus /></div>
+      <div className="stat-icon tint-accent"><Icon.plus /></div>
       <div className="grow">
         <b>
           Found {fresh.length} MCP server{fresh.length === 1 ? "" : "s"} in {apps.join(", ")} that {fresh.length === 1 ? "is" : "are"} not in mcp-orbit yet

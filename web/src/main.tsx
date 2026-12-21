@@ -28,11 +28,11 @@ function useHashRoute() {
 }
 
 const THEME_KEY = "orbit.theme";
-document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "light";
+document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "dark";
 
 function App() {
   const [route, go] = useHashRoute();
-  const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? "light");
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? "dark");
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
@@ -48,7 +48,7 @@ function App() {
     <div className="shell">
       <nav className="side">
         <div className="brand">
-          <span className="brand-mark"><Logo size={16} /></span>
+          <span className="brand-mark"><Logo size={20} /></span>
           <span>mcp-orbit</span>
           <small>{o ? `v${o.version}` : ""}</small>
         </div>

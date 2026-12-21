@@ -48,11 +48,16 @@ export const Icon = {
   ),
 };
 
+/** Hub mark: many servers (outer nodes) routed through one gateway (center). */
 export function Logo({ size = 20 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none" />
-      <ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-30 12 12)" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M12 12 5.5 5.5M12 12l6.5-6.5M12 12l-6.5 6.5M12 12l6.5 6.5" opacity=".75" />
+      <rect x="8.6" y="8.6" width="6.8" height="6.8" rx="2" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="4.5" r="2" fill="currentColor" stroke="none" />
+      <circle cx="19.5" cy="4.5" r="2" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="19.5" r="2" fill="currentColor" stroke="none" />
+      <circle cx="19.5" cy="19.5" r="2" fill="currentColor" stroke="none" />
     </svg>
   );
 }
