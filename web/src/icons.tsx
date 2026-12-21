@@ -48,18 +48,11 @@ export const Icon = {
   ),
 };
 
-export function Logo({ size = 30 }: { size?: number }) {
+export function Logo({ size = 20 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32">
-      <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#a78bfa" />
-          <stop offset="1" stopColor="#22d3ee" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="16" cy="16" rx="13" ry="6" fill="none" stroke="url(#lg)" strokeWidth="2" transform="rotate(-25 16 16)" />
-      <circle cx="16" cy="16" r="5" fill="url(#lg)" />
-      <circle cx="27" cy="11" r="2" fill="#22d3ee" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none" />
+      <ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-30 12 12)" />
     </svg>
   );
 }

@@ -63,12 +63,12 @@ export function Drawer({ title, sub, onClose, children }: { title: ReactNode; su
   );
 }
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   useEsc(onClose);
   return (
     <>
       <div className="overlay" onClick={onClose} />
-      <div className="modal" role="dialog" aria-modal="true">
+      <div className={`modal ${wide ? "wide" : ""}`} role="dialog" aria-modal="true">
         <div className="drawer-head">
           <h2>{title}</h2>
           <button className="btn ghost sm" onClick={onClose} aria-label="Close"><Icon.close /></button>
@@ -117,12 +117,8 @@ export function ToolName({ name }: { name: string }) {
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="empty">
-      <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
-        <ellipse cx="28" cy="28" rx="24" ry="10" stroke="#a78bfa" strokeOpacity=".5" transform="rotate(-25 28 28)" />
-        <circle cx="28" cy="28" r="7" stroke="#22d3ee" strokeOpacity=".7" />
-      </svg>
       <h4>{title}</h4>
-      {children}
+      {typeof children === "string" ? <p>{children}</p> : children}
     </div>
   );
 }

@@ -21,47 +21,41 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
       <Head title="Overview" sub="Everything flowing through your gateway." />
 
       <div className="grid g4">
-        <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.error ? `${o.servers.error} failing` : "all healthy"} glow />
+        <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} />
         <Stat label="Tools exposed" value={fmt.n(o.tools.enabled)} sub={`${o.tools.total - o.tools.enabled} disabled · ${o.prompts} prompts · ${o.resources} resources`} />
         <Stat label="Calls · 24h" value={fmt.n(o.calls.total)} sub={`${errRate}% errors`} />
         <Stat label="Avg latency" value={`${o.calls.avgMs}ms`} sub="tool round-trip" />
       </div>
 
-      <div className="card hero mt">
-        <div className="orbit-art"><div className="ring" /><div className="ring" /></div>
-        <div>
-          <div className="row" style={{ gap: 8 }}>
-            <span className="pill violet"><Icon.sparkle /> Discovery mode</span>
-          </div>
-          <h2 style={{ marginTop: 10 }}>Your agents don't need every tool in their context window</h2>
-          <div className="muted" style={{ maxWidth: 620 }}>
-            Point a client at <code>/mcp/discover</code> and it sees 3 meta-tools instead of {o.tools.enabled}. It searches for the
-            tool it needs, then calls it through the gateway.
-          </div>
-          <div className="compare">
-            <span className="muted">All tools</span>
-            <div style={{ width: `${fullW}%` }} className="bar-full" />
-            <span className="mono">{fmt.n(o.context.fullTokens)} tok</span>
-            <span className="muted">Discovery</span>
-            <div style={{ width: `${discW}%` }} className="bar-disc" />
-            <span className="mono">{fmt.n(o.context.discoverTokens)} tok</span>
-          </div>
+      <div className="card card-pad mt">
+        <div className="row between" style={{ marginBottom: 14 }}>
+          <h3 style={{ margin: 0 }}>Context cost per request</h3>
+          <button className="btn sm" onClick={() => go("connect")}>Connect a client</button>
         </div>
-        <div>
-          <div className="big grad-text">{o.context.savedPct}%</div>
-          <div className="muted" style={{ textAlign: "right" }}>fewer tokens per request</div>
-          <div style={{ textAlign: "right", marginTop: 12 }}>
-            <button className="btn sm" onClick={() => go("connect")}>Connect a client →</button>
+        <div className="ctx">
+          <div className="rows">
+            <span className="muted">Full tool list</span>
+            <div className="meter neutral"><div style={{ width: `${fullW}%` }} /></div>
+            <span className="mono" style={{ textAlign: "right" }}>{fmt.n(o.context.fullTokens)} tok</span>
+            <span className="muted">Discovery mode</span>
+            <div className="meter"><div style={{ width: `${discW}%` }} /></div>
+            <span className="mono" style={{ textAlign: "right" }}>{fmt.n(o.context.discoverTokens)} tok</span>
+          </div>
+          <div>
+            <div className="num">{o.context.savedPct}% smaller</div>
+            <div className="faint" style={{ fontSize: 12.5 }}>
+              <code>/mcp/discover</code> sends 3 meta-tools instead of {o.tools.enabled}.
+            </div>
           </div>
         </div>
       </div>
 
       <div className="grid g2 mt">
         <div className="card card-pad">
-          <div className="row between"><h3>Calls · last 24h</h3><span className="faint" style={{ fontSize: 12 }}><span className="dot" style={{ background: "var(--red)" }} /> errors</span></div>
+          <div className="row between" style={{ marginBottom: 12 }}><h3 style={{ margin: 0 }}>Calls, last 24 hours</h3><span className="faint row" style={{ fontSize: 12, gap: 6 }}><span className="dot" style={{ background: "var(--red)" }} /> errors</span></div>
           <div className="bars">
             {hours.map((h) => (
-              <div key={h.hour} className="bar" style={{ height: `${(h.calls / max) * 100}%` }} title={`${h.hour}:00 — ${h.calls} calls, ${h.errors} errors`}>
+              <div key={h.hour} className={`bar ${h.calls ? "has" : ""}`} style={{ height: `${(h.calls / max) * 100}%` }} title={`${h.hour}:00 — ${h.calls} calls, ${h.errors} errors`}>
                 {h.errors > 0 && <div className="e" style={{ height: `${(h.errors / h.calls) * 100}%` }} />}
               </div>
             ))}
@@ -84,8 +78,8 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
       </div>
 
       <div className="card mt">
-        <div className="card-pad row between" style={{ paddingBottom: 6 }}>
-          <h3 style={{ margin: 0 }}>Live activity</h3>
+        <div className="section-title">
+          <h3>Recent calls</h3>
           <button className="btn ghost sm" onClick={() => go("activity")}>View all →</button>
         </div>
         <CallTable calls={o.recent} />
@@ -110,7 +104,25 @@ export function ServersPage() {
   const toast = useToast();
   const { data: servers, reload } = useData(() => api<Server[]>("GET", "/servers"), [], 5000);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+
+  const signIn = async (name: string) => {
+    // Open the tab synchronously so the browser doesn't block it as a popup.
+    const win = window.open("about:blank", "_blank");
+    try {
+      const r = await api<{ authUrl: string | null }>("POST", `/servers/${name}/authorize`);
+      if (r.authUrl && win) win.location.href = r.authUrl;
+      else {
+        win?.close();
+        toast(`${name} is connected`);
+      }
+      reload();
+    } catch (e) {
+      win?.close();
+      toast((e as Error).message, true);
+    }
+  };
 
   const act = async (name: string, fn: () => Promise<unknown>, msg: string) => {
     setBusy(name);
@@ -128,13 +140,19 @@ export function ServersPage() {
   return (
     <>
       <Head title="Servers" sub="Upstream MCP servers behind this gateway.">
-        <button className="btn primary" onClick={() => setAdding(true)}><Icon.plus /> Add server</button>
+        <div className="row">
+          <button className="btn" onClick={() => setImporting(true)}>Import from your apps</button>
+          <button className="btn primary" onClick={() => setAdding(true)}><Icon.plus /> Add server</button>
+        </div>
       </Head>
       {!servers ? <Loading /> : servers.length === 0 ? (
         <div className="card">
           <Empty title="No servers yet">
-            <p>Add an HTTP or stdio MCP server, or paste your existing Claude Desktop / Cursor config.</p>
-            <button className="btn primary" onClick={() => setAdding(true)}><Icon.plus /> Add your first server</button>
+            <p>Bring in the servers you already use in Claude Code, Claude Desktop, Cursor, VS Code and others, or add one by hand.</p>
+            <div className="row" style={{ justifyContent: "center" }}>
+              <button className="btn primary" onClick={() => setImporting(true)}>Import from your apps</button>
+              <button className="btn" onClick={() => setAdding(true)}><Icon.plus /> Add server</button>
+            </div>
           </Empty>
         </div>
       ) : (
@@ -146,19 +164,25 @@ export function ServersPage() {
                   <span className={`dot ${s.status}`} />
                   <span className="name ellipsis">{s.name}</span>
                 </div>
-                <span className={`pill ${s.transport === "stdio" ? "cyan" : "violet"}`}>{s.transport}</span>
+                <span className={`pill ${s.transport === "stdio" ? "" : ""}`}>{s.transport}</span>
               </div>
               {s.description && <div className="muted" style={{ fontSize: 13 }}>{s.description}</div>}
               <div className="target">{s.url ?? [s.command, ...s.args].join(" ")}</div>
-              {s.status === "error" && <div className="err-box">{s.error}</div>}
+              {s.status === "error" && <div className="note err">{s.error}</div>}
+              {s.status === "auth" && (
+                <div className="note warn row between">
+                  <span>This server needs you to sign in.</span>
+                  <button className="btn sm" onClick={() => signIn(s.name)}>Sign in</button>
+                </div>
+              )}
               <div className="counts">
-                <div><b>{s.counts.tools}</b><span>tools</span></div>
-                <div><b>{s.counts.prompts}</b><span>prompts</span></div>
-                <div><b>{s.counts.resources}</b><span>resources</span></div>
+                <span><b>{s.counts.tools}</b>tools</span>
+                <span><b>{s.counts.prompts}</b>prompts</span>
+                <span><b>{s.counts.resources}</b>resources</span>
               </div>
               <div className="row between" style={{ marginTop: "auto" }}>
                 <span className="faint" style={{ fontSize: 12 }}>
-                  {s.serverInfo ? `${s.serverInfo.name} ${s.serverInfo.version}` : s.status}
+                  {s.serverInfo ? `${s.serverInfo.name} ${s.serverInfo.version}` : s.status === "auth" ? "waiting for sign-in" : s.status}
                 </span>
                 <div className="row" style={{ gap: 6 }}>
                   <button className="btn sm" disabled={busy === s.name} onClick={() => act(s.name, () => api("POST", `/servers/${s.name}/reconnect`), `Reconnected ${s.name}`)}>
@@ -178,6 +202,7 @@ export function ServersPage() {
         </div>
       )}
       {adding && <AddServer onClose={() => setAdding(false)} onDone={() => (setAdding(false), reload())} />}
+      {importing && <ImportLocal onClose={() => setImporting(false)} onDone={() => (setImporting(false), reload())} />}
     </>
   );
 }
@@ -266,6 +291,91 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   );
 }
 
+interface LocalServer {
+  id: string;
+  client: string;
+  scope: string;
+  file: string;
+  name: string;
+  transport: string;
+  target: string;
+  envKeys: string[];
+  headerKeys: string[];
+  imported: string | null;
+  suggestedName: string;
+}
+
+function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const toast = useToast();
+  const { data: found, error } = useData(() => api<LocalServer[]>("GET", "/discover/local"));
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const fresh = (found ?? []).filter((f) => !f.imported);
+  const sel = picked ?? new Set(fresh.map((f) => f.id));
+  const byClient = useMemo(() => {
+    const m = new Map<string, LocalServer[]>();
+    for (const f of found ?? []) m.set(f.client, [...(m.get(f.client) ?? []), f]);
+    return [...m.entries()];
+  }, [found]);
+  const flip = (id: string) => {
+    const n = new Set(sel);
+    n.has(id) ? n.delete(id) : n.add(id);
+    setPicked(n);
+  };
+  const run = async () => {
+    setBusy(true);
+    try {
+      const res = await api<Server[]>("POST", "/discover/local/import", { ids: [...sel] });
+      const needAuth = res.filter((s) => s.status === "auth").length;
+      toast(`Imported ${res.length} server${res.length === 1 ? "" : "s"}${needAuth ? `, ${needAuth} need sign-in` : ""}`);
+      onDone();
+    } catch (e) {
+      toast((e as Error).message, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal title="Import from your apps" onClose={onClose} wide>
+      <p className="muted" style={{ marginTop: 0 }}>
+        MCP servers found in the config files of apps on this machine. Secrets in their env and headers are copied
+        into the gateway; servers that use OAuth will ask you to sign in once.
+      </p>
+      {error ? <div className="note err">{error.message}</div> : !found ? <div className="faint">Scanning…</div> : found.length === 0 ? (
+        <Empty title="Nothing found">No MCP servers in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI or Codex configs.</Empty>
+      ) : (
+        <div className="checklist">
+          {byClient.map(([client, list]) => (
+            <div key={client}>
+              <div className="group-head">{client}</div>
+              {list.map((f) => (
+                <label key={f.id} style={{ opacity: f.imported ? 0.55 : 1 }}>
+                  <input type="checkbox" disabled={!!f.imported} checked={!f.imported && sel.has(f.id)} onChange={() => flip(f.id)} />
+                  <div className="grow">
+                    <div className="row" style={{ gap: 8 }}>
+                      <b>{f.name}</b>
+                      <span className="pill">{f.transport}</span>
+                      {f.scope !== "user" && <span className="faint ellipsis" style={{ fontSize: 12 }}>{f.scope}</span>}
+                    </div>
+                    <div className="mono faint ellipsis" style={{ fontSize: 12 }}>{f.target}</div>
+                  </div>
+                  {f.imported ? <span className="pill green">added as {f.imported}</span> : f.suggestedName !== f.name && <span className="pill">as {f.suggestedName}</span>}
+                </label>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="row mt" style={{ justifyContent: "flex-end" }}>
+        <button className="btn ghost" onClick={onClose}>Cancel</button>
+        <button className="btn primary" disabled={busy || sel.size === 0} onClick={run}>
+          {busy ? "Importing…" : `Import ${sel.size} server${sel.size === 1 ? "" : "s"}`}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 function splitArgs(s: string): string[] {
   return (s.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((a) => a.replace(/^["']|["']$/g, ""));
 }
@@ -315,7 +425,7 @@ export function ToolsPage() {
               <div className="row" style={{ gap: 6 }}>
                 {t.annotations?.readOnlyHint && <span className="pill green">read-only</span>}
                 {t.annotations?.destructiveHint && <span className="pill red">destructive</span>}
-                {t.score !== null && <span className="pill violet">{t.score.toFixed(1)}</span>}
+                {t.score !== null && <span className="pill accent">{t.score.toFixed(1)}</span>}
               </div>
               <span className="faint mono" style={{ fontSize: 11.5 }}>{t.tokens} tok</span>
             </div>
@@ -363,7 +473,7 @@ function ToolDrawer({ tool, onClose }: { tool: ToolInfo; onClose: () => void }) 
         {!tool.enabled && <span className="faint">Enable the tool to run it.</span>}
         {res && <span className={`pill ${res.result.isError ? "red" : "green"}`}>{res.result.isError ? "error" : "ok"} · {res.durationMs}ms</span>}
       </div>
-      {err && <div className="err-box mt">{err}</div>}
+      {err && <div className="note err mt">{err}</div>}
       {res && (
         <div className="mt">
           {(res.result.content ?? []).map((c: any, i: number) => (
@@ -403,11 +513,11 @@ export function GroupsPage() {
               </div>
               {g.description && <div className="muted">{g.description}</div>}
               <div className="counts">
-                <div><b>{g.toolCount}</b><span>tools</span></div>
-                <div><b>{fmt.n(g.tokens)}</b><span>tokens</span></div>
+                <span><b>{g.toolCount}</b>tools</span>
+                <span><b>{fmt.n(g.tokens)}</b>tokens</span>
               </div>
               <div className="row wrap" style={{ gap: 6 }}>
-                {g.servers.map((s) => <span key={s} className="pill cyan">{s}/*</span>)}
+                {g.servers.map((s) => <span key={s} className="pill accent">{s}/*</span>)}
                 {g.tools.slice(0, 6).map((t) => <span key={t} className="pill">{t}</span>)}
                 {g.tools.length > 6 && <span className="pill">+{g.tools.length - 6}</span>}
               </div>
@@ -454,7 +564,7 @@ function CreateGroup({ onClose, onDone }: { onClose: () => void; onDone: () => v
           <span>Include whole servers</span>
           <div className="row wrap" style={{ gap: 6 }}>
             {allServers.map((s) => (
-              <button type="button" key={s} className={`pill ${servers.has(s) ? "cyan" : ""}`} style={{ cursor: "pointer" }} onClick={() => flip(servers, s, setServers)}>{s}</button>
+              <button type="button" key={s} className={`pill ${servers.has(s) ? "accent" : ""}`} style={{ cursor: "pointer" }} onClick={() => flip(servers, s, setServers)}>{s}</button>
             ))}
           </div>
         </label>
@@ -530,7 +640,7 @@ export function TokensPage({ authEnabled }: { authEnabled: boolean }) {
               {tokens.map((t) => (
                 <tr key={t.id}>
                   <td><b>{t.name}</b></td>
-                  <td>{t.group ? <span className="pill cyan">{t.group}</span> : <span className="pill">all tools</span>}</td>
+                  <td>{t.group ? <span className="pill accent">{t.group}</span> : <span className="pill">all tools</span>}</td>
                   <td className="mono faint">{t.prefix}…</td>
                   <td className="muted">{fmt.ago(t.lastUsedAt)}</td>
                   <td style={{ textAlign: "right" }}>
@@ -650,11 +760,11 @@ function ModeCard({ on, onClick, title, badge, children }: { on: boolean; onClic
     <button
       onClick={onClick}
       className="card"
-      style={{ textAlign: "left", padding: 14, cursor: "pointer", borderColor: on ? "rgba(167,139,250,.7)" : undefined, background: on ? "rgba(167,139,250,.08)" : undefined }}
+      style={{ textAlign: "left", padding: 14, cursor: "pointer", borderColor: on ? "var(--accent)" : undefined, background: on ? "var(--accent-soft)" : undefined }}
     >
       <div className="row between" style={{ marginBottom: 6 }}>
         <b>{title}</b>
-        {badge && <span className="pill violet">{badge}</span>}
+        {badge && <span className="pill accent">{badge}</span>}
       </div>
       <div className="muted" style={{ fontSize: 12.5 }}>{children}</div>
     </button>

@@ -7,3 +7,6 @@ web/dist/
 *.db-shm
 .env
 .DS_Store
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+.vercel

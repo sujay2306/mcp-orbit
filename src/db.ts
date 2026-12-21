@@ -12,6 +12,7 @@ export interface ServerRecord {
   command: string | null;
   args: string[];
   env: Record<string, string>;
+  cwd: string | null;
   createdAt: string;
 }
 
@@ -87,6 +88,14 @@ CREATE TABLE IF NOT EXISTS calls (
   client TEXT
 );
 CREATE INDEX IF NOT EXISTS calls_ts ON calls(ts);
+CREATE TABLE IF NOT EXISTS oauth (
+  server TEXT PRIMARY KEY,
+  client_info TEXT,
+  tokens TEXT,
+  verifier TEXT,
+  state TEXT,
+  auth_url TEXT
+);
 `;
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -99,6 +108,8 @@ export class Store {
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA journal_mode = WAL;");
     this.db.exec(SCHEMA);
+    const cols = (this.db.prepare("PRAGMA table_info(servers)").all() as any[]).map((c) => c.name);
+    if (!cols.includes("cwd")) this.db.exec("ALTER TABLE servers ADD COLUMN cwd TEXT");
   }
 
   // ---- servers ----
@@ -114,10 +125,11 @@ export class Store {
   upsertServer(s: Omit<ServerRecord, "createdAt">): ServerRecord {
     this.db
       .prepare(
-        `INSERT INTO servers (name, transport, description, url, headers, command, args, env, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO servers (name, transport, description, url, headers, command, args, env, cwd, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(name) DO UPDATE SET transport=excluded.transport, description=excluded.description,
-           url=excluded.url, headers=excluded.headers, command=excluded.command, args=excluded.args, env=excluded.env`,
+           url=excluded.url, headers=excluded.headers, command=excluded.command, args=excluded.args, env=excluded.env,
+           cwd=excluded.cwd`,
       )
       .run(
         s.name,
@@ -128,6 +140,7 @@ export class Store {
         s.command,
         JSON.stringify(s.args),
         JSON.stringify(s.env),
+        s.cwd,
         now(),
       );
     return this.getServer(s.name)!;
@@ -136,7 +149,30 @@ export class Store {
   deleteServer(name: string): boolean {
     const r = this.db.prepare("DELETE FROM servers WHERE name = ?").run(name);
     this.db.prepare("DELETE FROM disabled_tools WHERE name LIKE ?").run(`${name}__%`);
+    this.db.prepare("DELETE FROM oauth WHERE server = ?").run(name);
     return r.changes > 0;
+  }
+
+  // ---- upstream OAuth state ----
+  oauthGet(server: string): { clientInfo: any; tokens: any; verifier: string | null; state: string | null; authUrl: string | null } {
+    const r = this.db.prepare("SELECT * FROM oauth WHERE server = ?").get(server) as any;
+    return {
+      clientInfo: r?.client_info ? JSON.parse(r.client_info) : undefined,
+      tokens: r?.tokens ? JSON.parse(r.tokens) : undefined,
+      verifier: r?.verifier ?? null,
+      state: r?.state ?? null,
+      authUrl: r?.auth_url ?? null,
+    };
+  }
+
+  oauthSet(server: string, field: "client_info" | "tokens" | "verifier" | "state" | "auth_url", value: unknown) {
+    const v = value === undefined || value === null ? null : typeof value === "string" ? value : JSON.stringify(value);
+    this.db.prepare("INSERT OR IGNORE INTO oauth (server) VALUES (?)").run(server);
+    this.db.prepare(`UPDATE oauth SET ${field} = ? WHERE server = ?`).run(v, server);
+  }
+
+  oauthServerForState(state: string): string | undefined {
+    return (this.db.prepare("SELECT server FROM oauth WHERE state = ?").get(state) as any)?.server;
   }
 
   // ---- tool toggles ----
@@ -263,6 +299,7 @@ function rowToServer(r: any): ServerRecord {
     command: r.command ?? null,
     args: JSON.parse(r.args),
     env: JSON.parse(r.env),
+    cwd: r.cwd ?? null,
     createdAt: r.created_at,
   };
 }

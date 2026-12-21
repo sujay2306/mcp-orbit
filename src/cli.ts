@@ -12,6 +12,7 @@ Usage:
   mcp-orbit register --name <name> --url <url> [--sse] [--bearer <token>] [--header K=V]... [--description <text>]
   mcp-orbit register --name <name> --command <cmd> [--env K=V]... -- [args...]
   mcp-orbit import <file.json>          import an mcpServers config (Claude Desktop / Cursor format)
+  mcp-orbit discover [--import all|name,...]   find servers already set up in Claude Code, Cursor, ...
   mcp-orbit deregister <name>
   mcp-orbit reconnect <name>
 
@@ -28,6 +29,7 @@ Usage:
 Environment:
   ORBIT_URL           gateway URL for client commands (default http://127.0.0.1:8080)
   ORBIT_ADMIN_TOKEN   when set on the server, required for the API and MCP endpoints
+  ORBIT_PUBLIC_URL    external URL of the gateway (used for OAuth redirects), default http://<host>:<port>
   ORBIT_PORT, ORBIT_HOST, ORBIT_DB, ORBIT_CONFIG, ORBIT_MODE   defaults for \`start\`
 `;
 
@@ -59,7 +61,7 @@ const kv = (pairs: string[] = []) =>
     }),
   );
 
-const dot = (s: string) => (s === "online" ? "\x1b[32m●\x1b[0m" : s === "connecting" ? "\x1b[33m●\x1b[0m" : "\x1b[31m●\x1b[0m");
+const dot = (s: string) => (s === "online" ? "\x1b[32m●\x1b[0m" : s === "connecting" || s === "auth" ? "\x1b[33m●\x1b[0m" : "\x1b[31m●\x1b[0m");
 
 function table(rows: string[][]) {
   if (rows.length === 0) return console.log("(none)");
@@ -91,6 +93,7 @@ async function main() {
       servers: { type: "string" },
       tools: { type: "string" },
       group: { type: "string" },
+      import: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -106,6 +109,7 @@ async function main() {
         configPath: o.config ?? process.env.ORBIT_CONFIG ?? null,
         adminToken: process.env.ORBIT_ADMIN_TOKEN || null,
         defaultMode: mode,
+        publicUrl: process.env.ORBIT_PUBLIC_URL || null,
       });
     }
     case "register": {
@@ -129,6 +133,18 @@ async function main() {
       const res = await api("POST", "/import", JSON.parse(readFileSync(pos[0], "utf8")));
       for (const s of res) console.log(`${dot(s.status)} ${s.name}: ${s.status === "online" ? `${s.counts.tools} tools` : s.error}`);
       return;
+    }
+    case "discover": {
+      const found = await api("GET", "/discover/local");
+      if (o.import) {
+        const want = o.import === "all" ? null : new Set(o.import.split(","));
+        const ids = found.filter((f: any) => !f.imported && (!want || want.has(f.name) || want.has(f.suggestedName))).map((f: any) => f.id);
+        const res = await api("POST", "/discover/local/import", { ids });
+        for (const s of res) console.log(`${dot(s.status)} ${s.name}: ${s.status === "online" ? `${s.counts.tools} tools` : s.error}`);
+        if (res.length === 0) console.log("nothing new to import");
+        return;
+      }
+      return table(found.map((f: any) => [f.client, f.name, f.transport, f.target.slice(0, 60), f.imported ? `added as ${f.imported}` : "new"]));
     }
     case "deregister":
       await api("DELETE", `/servers/${pos[0]}`);

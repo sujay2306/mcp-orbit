@@ -39,7 +39,8 @@ function App() {
       <nav className="side">
         <div className="brand">
           <Logo />
-          <div>mcp-orbit<small>v{o?.version ?? "…"}</small></div>
+          <span>mcp-orbit</span>
+          <small>{o ? `v${o.version}` : ""}</small>
         </div>
         {PAGES.map((p) => (
           <a key={p.id} href={`#/${p.id}`} className={`nav-link ${route === p.id ? "active" : ""}`}>
@@ -52,9 +53,9 @@ function App() {
         <div className="side-foot">
           <div className="row" style={{ gap: 8 }}>
             <span className={`dot ${o ? "online" : "error"}`} />
-            {o ? "Gateway online" : "Connecting…"}
+            {o ? "Gateway running" : "Connecting…"}
           </div>
-          <div style={{ marginTop: 4 }}>{o?.authEnabled ? "🔒 auth on" : "auth off"} · default {o?.defaultMode ?? "—"}</div>
+          <div>Auth {o?.authEnabled ? "on" : "off"} · default mode {o?.defaultMode ?? "—"}</div>
           {o?.authEnabled && (
             <button className="btn ghost sm" style={{ marginTop: 8, paddingLeft: 0 }} onClick={() => (localStorage.removeItem(TOKEN_KEY), setAuthKey((k) => k + 1))}>
               Sign out
@@ -92,7 +93,7 @@ function Login({ onDone }: { onDone: () => void }) {
   return (
     <div style={{ display: "grid", placeItems: "center", minHeight: "100%", position: "relative", zIndex: 1 }}>
       <form className="card card-pad" style={{ width: 380 }} onSubmit={submit}>
-        <div className="row" style={{ marginBottom: 18 }}><Logo size={36} /><b style={{ fontSize: 18 }}>mcp-orbit</b></div>
+        <div className="row" style={{ marginBottom: 18 }}><Logo size={22} /><b style={{ fontSize: 15 }}>mcp-orbit</b></div>
         <label className="field">
           <span>Admin token</span>
           <input className="input mono" type="password" value={token} onChange={(e) => setToken(e.target.value)} autoFocus />

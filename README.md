@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="web/public/favicon.svg" width="72" alt="mcp-orbit logo" />
-</p>
-
 <h1 align="center">mcp-orbit</h1>
 
 <p align="center">
@@ -9,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/overview.png" alt="mcp-orbit dashboard" width="900" />
+  <img src="docs/public/overview.png" alt="mcp-orbit dashboard" width="900" />
 </p>
 
 ---
@@ -27,7 +23,11 @@ mcp-orbit sits between your clients and your MCP servers:
   Context stays flat no matter how many servers you add. The dashboard shows the token savings.
 - **One endpoint.** Register remote (Streamable HTTP / SSE) and local (stdio) servers once and point Claude, Cursor,
   VS Code or your own agents at `http://localhost:8080/mcp`.
-- **Paste your existing config.** Import the `mcpServers` block from Claude Desktop, Cursor or VS Code as-is.
+- **Import what you already use.** mcp-orbit finds the MCP servers already set up in Claude Code, Claude Desktop,
+  Cursor, VS Code, Windsurf, Gemini CLI and Codex, and moves them behind the gateway in one click
+  (`mcp-orbit discover --import all`). You can also paste any `mcpServers` block.
+- **OAuth sign-in for hosted servers.** Servers like Linear or Sentry that need a login show a **Sign in** button.
+  Tokens are stored and refreshed for you.
 - **Groups.** Give each agent its own endpoint (`/groups/<name>/mcp`) with only the tools it should see.
 - **Tool switches.** Turn individual tools off globally without touching the upstream server.
 - **Tokens.** Per-client access tokens, optionally pinned to a group.
@@ -43,7 +43,13 @@ npm install && npm run build
 node dist/cli.js start                          # http://127.0.0.1:8080
 ```
 
-Register some servers:
+Bring in the servers you already use in your apps:
+
+```bash
+node dist/cli.js discover --import all
+```
+
+Or register servers by hand:
 
 ```bash
 # remote server
@@ -158,6 +164,10 @@ All under `/api`, with `Authorization: Bearer <admin token>` when auth is on.
 | GET / POST / DELETE | `/groups`, `/groups/:name` | tool groups |
 | GET / POST / DELETE | `/tokens`, `/tokens/:id` | client tokens |
 | GET | `/calls?limit=` | call log |
+
+## Documentation
+
+Full docs live in [`docs/`](docs/) (VitePress): `npm run docs:dev`.
 
 ## Development
 

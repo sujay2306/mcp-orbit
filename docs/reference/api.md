@@ -1,0 +1,57 @@
+# REST API
+
+Everything the dashboard does goes through this API. All paths are under `/api`. When auth is on, send
+`Authorization: Bearer <admin token>`.
+
+## Overview
+
+| Method | Path | |
+| --- | --- | --- |
+| GET | `/health` | `{ ok, version }` |
+| GET | `/overview` | counts, context sizes, 24h call stats, recent calls |
+
+## Servers
+
+| Method | Path | Body |
+| --- | --- | --- |
+| GET | `/servers` | |
+| POST | `/servers` | `{ name, url?, transport?, bearerToken?, headers?, command?, args?, env?, cwd?, description? }` |
+| POST | `/import` | an `mcpServers` object |
+| DELETE | `/servers/:name` | |
+| POST | `/servers/:name/reconnect` | |
+| POST | `/servers/:name/authorize` | starts OAuth; returns `{ authUrl }` to open |
+| GET | `/discover/local` | servers found in local app configs |
+| POST | `/discover/local/import` | `{ ids: string[] }` |
+
+Header and env values are never returned, only their names.
+
+## Tools
+
+| Method | Path | |
+| --- | --- | --- |
+| GET | `/tools?q=` | all tools; with `q`, ranked by search |
+| PATCH | `/tools/:name` | `{ "enabled": boolean }` |
+| POST | `/tools/:name/invoke` | `{ "arguments": {} }` → `{ durationMs, result }` |
+| GET | `/search?q=&group=&limit=` | discovery search |
+| GET | `/prompts`, `/resources` | |
+
+## Groups, tokens, calls
+
+| Method | Path | |
+| --- | --- | --- |
+| GET / POST | `/groups` | `{ name, description?, servers?, tools? }` |
+| DELETE | `/groups/:name` | |
+| GET / POST | `/tokens` | `{ name, group? }` → `{ token, record }` |
+| DELETE | `/tokens/:id` | |
+| GET | `/calls?limit=` | newest first, up to 1000 |
+
+## MCP endpoints
+
+| Path | |
+| --- | --- |
+| `/mcp` | default mode |
+| `/mcp/full`, `/mcp/discover` | explicit mode |
+| `/groups/:group/mcp`, `/groups/:group/mcp/:mode` | one group |
+| `/oauth/callback` | OAuth redirect target for upstream sign-in |
+
+The MCP endpoints are stateless Streamable HTTP (POST, JSON responses).

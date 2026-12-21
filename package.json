@@ -8,7 +8,10 @@
     "dev:web": "vite --config web/vite.config.ts",
     "build": "tsc && tsc -p web/tsconfig.json && vite build --config web/vite.config.ts",
     "start": "node dist/cli.js start",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "license": "MIT",
   "type": "module",
@@ -27,7 +30,8 @@
     "react-dom": "^19.3.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitepress": "^1.6.4"
   },
   "bin": {
     "mcp-orbit": "dist/cli.js"

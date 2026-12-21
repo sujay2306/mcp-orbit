@@ -15,11 +15,13 @@ export interface StartOptions {
   configPath: string | null;
   adminToken: string | null;
   defaultMode: Mode;
+  publicUrl?: string | null;
 }
 
 export async function start(opts: StartOptions) {
   const store = new Store(opts.dbPath);
-  const manager = new UpstreamManager();
+  const publicUrl = (opts.publicUrl ?? `http://${opts.host === "0.0.0.0" ? "localhost" : opts.host}:${opts.port}`).replace(/\/$/, "");
+  const manager = new UpstreamManager(store, `${publicUrl}/oauth/callback`);
 
   if (opts.configPath) {
     if (!existsSync(opts.configPath)) throw new Error(`config file not found: ${opts.configPath}`);

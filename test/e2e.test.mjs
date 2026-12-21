@@ -3,7 +3,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,8 +35,16 @@ async function mcp(path, token = ADMIN) {
 
 before(async () => {
   dir = mkdtempSync(join(tmpdir(), "orbit-"));
+  // A fake home with MCP client configs, for the discovery test.
+  const home = join(dir, "home");
+  mkdirSync(join(home, ".cursor"), { recursive: true });
+  writeFileSync(join(home, ".claude.json"), JSON.stringify({
+    mcpServers: { "Demo Copy": { type: "stdio", command: process.execPath, args: [join(root, "examples/demo-server.mjs")] } },
+    projects: { "/tmp/proj": { mcpServers: { linear: { type: "http", url: "https://mcp.linear.app/mcp" } } } },
+  }));
+  writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { linear: { url: "https://mcp.linear.app/mcp" }, api: { url: "https://${ORBIT_TEST_HOST}/mcp" } } }));
   proc = spawn(process.execPath, [join(root, "dist/cli.js"), "start", "--port", String(port), "--db", join(dir, "t.db")], {
-    env: { ...process.env, ORBIT_ADMIN_TOKEN: ADMIN },
+    env: { ...process.env, ORBIT_ADMIN_TOKEN: ADMIN, HOME: join(dir, "home"), ORBIT_TEST_HOST: "example.com" },
     stdio: "ignore",
   });
   for (let i = 0; i < 50; i++) {
@@ -109,4 +117,17 @@ test("group tokens only see their group", async () => {
 test("calls are logged", async () => {
   const { body } = await api("GET", "/calls");
   assert.ok(body.some((c) => c.target === "demo__add" && c.ok));
+});
+
+test("discovers servers configured in local apps", async () => {
+  const { body } = await api("GET", "/discover/local");
+  const byName = Object.fromEntries(body.map((f) => [f.name, f]));
+  // stdio server that is already registered (as "demo") is recognised by its command line
+  assert.equal(byName["Demo Copy"].imported, "demo");
+  // the same linear URL in Claude Code and Cursor is listed once
+  assert.equal(body.filter((f) => f.target === "https://mcp.linear.app/mcp").length, 1);
+  // ${VAR} is expanded
+  assert.equal(byName.api.target, "https://example.com/mcp");
+  const r = await api("POST", "/discover/local/import", { ids: [byName["Demo Copy"].id] });
+  assert.equal(r.body.length, 0, "already-registered servers are not imported twice");
 });

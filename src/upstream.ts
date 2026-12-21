@@ -3,11 +3,13 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { Tool, Prompt, Resource } from "@modelcontextprotocol/sdk/types.js";
-import type { ServerRecord } from "./db.js";
+import { auth, UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
+import type { ServerRecord, Store } from "./db.js";
+import { StoreOAuthProvider } from "./oauth.js";
 
 export const SEP = "__";
 
-export type Status = "connecting" | "online" | "error" | "offline";
+export type Status = "connecting" | "online" | "auth" | "error" | "offline";
 
 export interface Upstream {
   record: ServerRecord;
@@ -33,17 +35,20 @@ function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
   });
 }
 
-function makeTransport(r: ServerRecord) {
+const hasAuthHeader = (r: ServerRecord) => Object.keys(r.headers).some((k) => k.toLowerCase() === "authorization");
+
+function makeTransport(r: ServerRecord, authProvider?: StoreOAuthProvider) {
   switch (r.transport) {
     case "http":
-      return new StreamableHTTPClientTransport(new URL(r.url!), { requestInit: { headers: r.headers } });
+      return new StreamableHTTPClientTransport(new URL(r.url!), { requestInit: { headers: r.headers }, authProvider });
     case "sse":
-      return new SSEClientTransport(new URL(r.url!), { requestInit: { headers: r.headers } });
+      return new SSEClientTransport(new URL(r.url!), { requestInit: { headers: r.headers }, authProvider });
     case "stdio":
       return new StdioClientTransport({
         command: r.command!,
         args: r.args,
         env: { ...getDefaultEnvironment(), ...r.env },
+        cwd: r.cwd ?? undefined,
         stderr: "ignore",
       });
   }
@@ -65,6 +70,28 @@ async function listAll<T>(fetchPage: (cursor?: string) => Promise<{ items: T[]; 
 export class UpstreamManager {
   private upstreams = new Map<string, Upstream>();
   private listeners = new Set<() => void>();
+
+  constructor(
+    private store?: Store,
+    private oauthCallbackUrl?: string,
+  ) {}
+
+  private oauthFor(r: ServerRecord) {
+    if (r.transport === "stdio" || hasAuthHeader(r) || !this.store || !this.oauthCallbackUrl) return undefined;
+    return new StoreOAuthProvider(r.name, this.store, this.oauthCallbackUrl);
+  }
+
+  /** Starts (or completes, with `code`) an OAuth sign-in. Returns the URL to open, or null if already signed in. */
+  async authorize(name: string, code?: string): Promise<string | null> {
+    const u = this.upstreams.get(name);
+    if (!u) throw new Error(`unknown server: ${name}`);
+    const provider = this.oauthFor(u.record);
+    if (!provider) throw new Error(`${name} does not use OAuth`);
+    const result = await auth(provider, { serverUrl: u.record.url!, authorizationCode: code });
+    if (result === "REDIRECT") return this.store!.oauthGet(name).authUrl;
+    await this.reconnect(name);
+    return null;
+  }
 
   onChange(fn: () => void) {
     this.listeners.add(fn);
@@ -124,7 +151,7 @@ export class UpstreamManager {
     this.emit();
     const client = new Client({ name: "mcp-orbit", version: "0.1.0" });
     try {
-      await withTimeout(client.connect(makeTransport(u.record)), CONNECT_TIMEOUT_MS, `connect to ${u.record.name}`);
+      await withTimeout(client.connect(makeTransport(u.record, this.oauthFor(u.record))), CONNECT_TIMEOUT_MS, `connect to ${u.record.name}`);
       client.onclose = () => {
         if (this.upstreams.get(u.record.name) === u && u.client === client) {
           u.status = "offline";
@@ -138,8 +165,9 @@ export class UpstreamManager {
       u.status = "online";
       u.connectedAt = new Date().toISOString();
     } catch (e) {
-      u.status = "error";
-      u.error = e instanceof Error ? e.message : String(e);
+      const needsAuth = e instanceof UnauthorizedError || /\b401\b|unauthorized/i.test(String((e as Error)?.message));
+      u.status = needsAuth && this.oauthFor(u.record) ? "auth" : "error";
+      u.error = u.status === "auth" ? "Sign-in required" : e instanceof Error ? e.message : String(e);
       u.client = null;
       await client.close().catch(() => {});
     }

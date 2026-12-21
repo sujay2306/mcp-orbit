@@ -5,6 +5,7 @@ import type { GroupRecord, Store, ServerRecord } from "./db.js";
 import type { UpstreamManager } from "./upstream.js";
 import { Gateway, META_TOOLS, VERSION, type Mode } from "./gateway.js";
 import { catalog, estimateTokens, exposedTool, searchTools } from "./catalog.js";
+import { discoverLocal, expand, expandMap, sameTarget } from "./discover.js";
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
 
@@ -19,6 +20,7 @@ export const serverInput = z
     command: z.string().nullish(),
     args: z.array(z.string()).default([]),
     env: z.record(z.string(), z.string()).default({}),
+    cwd: z.string().nullish(),
   })
   .transform((s) => {
     const transport = s.transport ?? (s.command ? "stdio" : "http");
@@ -33,6 +35,7 @@ export const serverInput = z
       command: transport === "stdio" ? (s.command ?? null) : null,
       args: transport === "stdio" ? s.args : [],
       env: transport === "stdio" ? s.env : {},
+      cwd: transport === "stdio" ? (s.cwd ?? null) : null,
     } satisfies Omit<ServerRecord, "createdAt">;
   })
   .refine((s) => (s.transport === "stdio" ? !!s.command : !!s.url), {
@@ -61,11 +64,12 @@ export function parseClientConfig(json: unknown) {
       name: name.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, ""),
       transport,
       description: c.description ?? "",
-      url: c.url ?? c.serverUrl,
-      headers: c.headers ?? {},
-      command: c.command,
-      args: c.args ?? [],
-      env: c.env ?? {},
+      url: c.url ?? c.serverUrl ? expand(String(c.url ?? c.serverUrl)) : undefined,
+      headers: expandMap(c.headers),
+      command: c.command ? expand(String(c.command)) : undefined,
+      args: (c.args ?? []).map((a: unknown) => expand(String(a))),
+      env: expandMap(c.env),
+      cwd: c.cwd,
     });
   });
 }
@@ -143,6 +147,25 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
     handleMcp(c, c.req.param("group") ?? null, c.req.param("mode") as Mode),
   );
 
+  app.get("/oauth/callback", async (c) => {
+    const state = c.req.query("state") ?? "";
+    const code = c.req.query("code");
+    const server = state ? store.oauthServerForState(state) : undefined;
+    const page = (msg: string, ok: boolean) =>
+      c.html(
+        `<!doctype html><meta charset="utf-8"><title>mcp-orbit</title><body style="font:14px system-ui;background:#0b0b0c;color:#e4e4e7;display:grid;place-items:center;height:100vh;margin:0"><div><b>${ok ? "Signed in" : "Sign-in failed"}</b><p style="color:#a1a1aa">${msg}</p><script>setTimeout(()=>{try{window.opener&&window.opener.focus()}catch{};window.close()},1500)</script></div>`,
+        ok ? 200 : 400,
+      );
+    if (!server || !code) return page(c.req.query("error_description") ?? c.req.query("error") ?? "Unknown or expired sign-in request.", false);
+    try {
+      store.oauthSet(server, "state", null);
+      await manager.authorize(server, code);
+      return page(`${server} is connected. You can close this tab.`, true);
+    } catch (e) {
+      return page(String(e instanceof Error ? e.message : e).replace(/</g, "&lt;"), false);
+    }
+  });
+
   // ------------------------------------------------------------------ REST API
   const api = new Hono();
   api.use("*", requireAdmin);
@@ -189,6 +212,7 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
       env: Object.fromEntries(Object.keys(rec.env).map((k) => [k, "••••••"])),
       status: u?.status ?? "offline",
       error: u?.error ?? null,
+      authUrl: u?.status === "auth" ? store.oauthGet(name).authUrl : null,
       serverInfo: u?.serverInfo ?? null,
       connectedAt: u?.connectedAt ?? null,
       counts: { tools: u?.tools.length ?? 0, prompts: u?.prompts.length ?? 0, resources: u?.resources.length ?? 0 },
@@ -228,6 +252,66 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
     if (!store.getServer(name)) return c.json({ error: "not found" }, 404);
     await manager.reconnect(name);
     return c.json(serverView(name));
+  });
+
+  // OAuth sign-in for upstream servers
+  api.post("/servers/:name/authorize", async (c) => {
+    const name = c.req.param("name");
+    if (!store.getServer(name)) return c.json({ error: "not found" }, 404);
+    try {
+      const url = await manager.authorize(name);
+      return c.json({ authUrl: url, server: serverView(name) });
+    } catch (e) {
+      return c.json({ error: e instanceof Error ? e.message : String(e) }, 400);
+    }
+  });
+
+  // MCP servers already configured in local clients (Claude Code, Cursor, ...)
+  const localView = () => {
+    const mine = store.listServers();
+    const seenTargets = new Set<string>();
+    const unique = discoverLocal().filter((f) => {
+      const key = `${f.record.transport}|${f.record.url ?? [f.record.command, ...f.record.args].join(" ")}`;
+      if (seenTargets.has(key)) return false;
+      seenTargets.add(key);
+      return true;
+    });
+    return unique.map((f) => {
+      const same = mine.find((m) => sameTarget(m, f.record));
+      const nameTaken = mine.some((m) => m.name === f.record.name);
+      return {
+        id: f.id,
+        client: f.client,
+        scope: f.scope,
+        file: f.file,
+        name: f.name,
+        transport: f.record.transport,
+        target: f.record.url ?? [f.record.command, ...f.record.args].join(" "),
+        envKeys: Object.keys(f.record.env),
+        headerKeys: Object.keys(f.record.headers),
+        imported: same?.name ?? null,
+        suggestedName: same ? same.name : nameTaken ? `${f.record.name}-${f.client.split(" ").pop()!.toLowerCase()}` : f.record.name,
+      };
+    });
+  };
+
+  api.get("/discover/local", (c) => c.json(localView()));
+
+  api.post("/discover/local/import", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { ids?: string[]; names?: Record<string, string> };
+    const wanted = new Set(body.ids ?? []);
+    const views = new Map(localView().map((v) => [v.id, v]));
+    const picked = discoverLocal().filter((f) => wanted.has(f.id) && !views.get(f.id)?.imported);
+    const seen = new Set<string>();
+    const records = [];
+    for (const f of picked) {
+      const name = body.names?.[f.id] ?? views.get(f.id)!.suggestedName;
+      if (seen.has(name) || store.listServers().some((m) => sameTarget(m, f.record))) continue;
+      seen.add(name);
+      records.push(store.upsertServer({ ...f.record, name, description: `from ${f.client}` }));
+    }
+    await Promise.all(records.map((r) => manager.add(r)));
+    return c.json(records.map((r) => serverView(r.name)), 201);
   });
 
   // tools

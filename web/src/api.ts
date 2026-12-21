@@ -25,7 +25,8 @@ export interface Server {
   args: string[];
   headers: Record<string, string>;
   env: Record<string, string>;
-  status: "online" | "connecting" | "error" | "offline";
+  status: "online" | "connecting" | "auth" | "error" | "offline";
+  authUrl: string | null;
   error: string | null;
   serverInfo: { name: string; version: string } | null;
   connectedAt: string | null;

@@ -1,0 +1,57 @@
+# Getting started
+
+mcp-orbit is a gateway that sits between your MCP clients (Claude Code, Cursor, VS Code, your own agents) and the MCP
+servers they use. You register servers once, and every client connects to one URL.
+
+## Requirements
+
+- Node.js 22.13 or newer. mcp-orbit uses the built-in `node:sqlite` module, so there is no separate database to install.
+
+## Install and run
+
+```bash
+git clone https://github.com/sujay2306/mcp-orbit
+cd mcp-orbit
+npm install
+npm run build
+node dist/cli.js start
+```
+
+The gateway starts on `http://127.0.0.1:8080`:
+
+| URL | What it is |
+| --- | --- |
+| `http://127.0.0.1:8080/` | dashboard |
+| `http://127.0.0.1:8080/mcp` | MCP endpoint (default mode) |
+| `http://127.0.0.1:8080/mcp/discover` | MCP endpoint in [discovery mode](./discovery-mode) |
+
+State (servers, groups, tokens, call log) is kept in `orbit.db` in the current directory. Use `--db` to put it elsewhere.
+
+## Add your first servers
+
+The quickest way is to [import the servers you already use](./import):
+
+```bash
+node dist/cli.js discover              # list what was found
+node dist/cli.js discover --import all # bring them all in
+```
+
+Or add one by hand:
+
+```bash
+# a remote server
+node dist/cli.js register --name context7 --url https://mcp.context7.com/mcp
+
+# a local stdio server; everything after -- is passed to the command
+node dist/cli.js register --name fs --command npx -- -y @modelcontextprotocol/server-filesystem /tmp
+```
+
+Each server's tools appear as `<server>__<tool>`, for example `context7__query-docs`.
+
+## Point a client at it
+
+```bash
+claude mcp add --transport http orbit http://127.0.0.1:8080/mcp/discover
+```
+
+See [Connect a client](./connect) for Cursor, Claude Desktop and VS Code.
