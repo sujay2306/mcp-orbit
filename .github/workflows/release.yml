@@ -25,8 +25,16 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm install -g npm@latest
-      - run: npm publish --provenance
-      - name: GitHub release
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "See [CHANGELOG.md](https://github.com/sujay2306/mcp-orbit/blob/main/CHANGELOG.md)."
+      - name: Publish to npm (skipped if this version is already published)
+        run: |
+          if npm view "mcp-orbit-gateway@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "already on npm, skipping publish"
+          else
+            npm publish --provenance
+          fi
+      - name: GitHub release (skipped if it already exists)
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "See [CHANGELOG.md](https://github.com/sujay2306/mcp-orbit/blob/main/CHANGELOG.md). Install: \`npx mcp-orbit-gateway@${GITHUB_REF_NAME#v} start\`"
         env:
           GH_TOKEN: ${{ github.token }}
