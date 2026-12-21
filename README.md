@@ -10,23 +10,26 @@
 
 <p align="center"><img src="docs/public/architecture.svg" alt="AI apps connect to mcp-orbit, which routes to all your MCP servers" width="900" /></p>
 
-## What it fixes
+## Why mcp-orbit?
 
-**Your AI pays for tools it isn't using.** Every MCP server you connect sends the full description of every one of
-its tools to the model on every single message. Connect five or six servers and the model reads tens of thousands
-of tokens of tool manuals before it gets to your question. That makes it slower and more expensive, and worse at
-choosing the right tool.
+The more MCP servers you connect, the worse your AI gets.
 
-mcp-orbit sits between your AI apps and your MCP servers and changes that:
+**The problem**
 
-| | Today | With mcp-orbit |
-| --- | --- | --- |
-| **Context on every message** | every tool's full schema, often 10k–100k tokens | 3 meta-tools (`search_tools`, `describe_tool`, `call_tool`), about **340 tokens** |
-| **Adding a server** | repeat it in Claude Code, Cursor, Claude Desktop, VS Code… | add it once; your existing ones import in one click |
-| **API keys and logins** | copied into every app's config | kept in one place; OAuth servers sign in once |
-| **"Which tool did it just run?"** | no way to tell | activity log with latency, errors and the calling app |
-| **A risky tool** | stays switched on | switch it off, or give each agent a group with only the tools it needs |
-| **Sharing with a team** | everyone copies configs around | one URL, a token per person |
+- 🧠 **Context overload.** Every tool's description rides along with every message: tens of thousands of tokens before the model even sees your question
+- 🐌 **Slower, pricier, dumber.** All that noise costs money and time, and makes the model pick the wrong tool more often
+- 🔁 **Same setup, every app.** Each server has to be configured again in Claude Code, Cursor, Claude Desktop, VS Code…
+- 🗝️ **Secrets everywhere.** API keys and logins get copied into every app's config file
+- 🕶️ **No visibility.** You can't see what the AI actually called, or stop it from using a risky tool
+
+**How mcp-orbit fixes it**
+
+- ⚡ **Discovery mode.** The model gets 3 tiny tools (`search_tools`, `describe_tool`, `call_tool`) and looks up what it needs. **~340 tokens**, whether you have 5 tools or 500
+- 🔗 **One URL for every app.** Claude Code, Cursor, Claude Desktop, VS Code / Copilot and your own agents all connect to the same endpoint
+- 📥 **Bring what you have.** It finds the servers already set up in your apps and imports them in one click
+- 🔐 **Sign in once.** Hosted servers that use OAuth get a Sign in button; tokens are stored and refreshed for you
+- 🧰 **You decide what's exposed.** Switch tools off, or give each agent a group with only the tools it needs
+- 📈 **See everything.** An activity log of every call with latency and errors, and a token per person for teams
 
 > **The one thing to do:** replace all your MCP entries with a single one:
 >
