@@ -51,9 +51,9 @@
   <!-- servers -->
   <g font-size="15" font-weight="550" fill="#17141f">
     <g><rect x="740" y="70" width="180" height="48" rx="10" fill="#ffffff" stroke="#dbd6ea" /><text x="830" y="99" text-anchor="middle">GitHub</text></g>
-    <g><rect x="740" y="134" width="180" height="48" rx="10" fill="#ffffff" stroke="#dbd6ea" /><text x="830" y="163" text-anchor="middle">Linear · Sentry</text></g>
-    <g><rect x="740" y="198" width="180" height="48" rx="10" fill="#ffffff" stroke="#dbd6ea" /><text x="830" y="227" text-anchor="middle">Postgres</text></g>
-    <g><rect x="740" y="262" width="180" height="48" rx="10" fill="#ffffff" stroke="#dbd6ea" /><text x="830" y="291" text-anchor="middle">Filesystem (stdio)</text></g>
+    <g><rect x="740" y="134" width="180" height="48" rx="10" fill="#ffffff" stroke="#dbd6ea" /><text x="830" y="163" text-anchor="middle">Datadog</text></g>
+    <g><rect x="740" y="198" width="180" height="48" rx="10" fill="#ffffff" stroke="#dbd6ea" /><text x="830" y="227" text-anchor="middle">VictoriaLogs</text></g>
+    <g><rect x="740" y="262" width="180" height="48" rx="10" fill="#ffffff" stroke="#dbd6ea" /><text x="830" y="291" text-anchor="middle">Argo CD</text></g>
     <g><rect x="740" y="326" width="180" height="48" rx="10" fill="#ffffff" stroke="#dbd6ea" /><text x="830" y="355" text-anchor="middle">…any MCP server</text></g>
   </g>
 
