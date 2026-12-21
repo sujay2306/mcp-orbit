@@ -10,28 +10,23 @@
 
 <p align="center"><img src="docs/public/architecture.svg" alt="AI apps connect to mcp-orbit, which routes to all your MCP servers" width="900" /></p>
 
-## Why mcp-orbit?
+## What it fixes
 
-MCP is great, until you have more than a few servers.
+**Your AI pays for tools it isn't using.** Every MCP server you connect sends the full description of every one of
+its tools to the model on every single message. Connect five or six servers and the model reads tens of thousands
+of tokens of tool manuals before it gets to your question. That makes it slower and more expensive, and worse at
+choosing the right tool.
 
-**Without a gateway:**
+mcp-orbit sits between your AI apps and your MCP servers and changes that:
 
-- 🧠 Every server's tool descriptions are sent to the model on **every message**, often tens of thousands of tokens before it reads your question
-- 🐢 That makes answers slower and costlier, and the model gets worse at picking the right tool
-- 🔌 You set up the same servers again in Claude Code, Cursor, Claude Desktop, VS Code…
-- 🔐 API keys and OAuth logins end up scattered across every app's config
-- 🙈 There's no way to see which tool the AI called, or to switch off a risky one
-
-**With mcp-orbit:**
-
-- ⚡ **Discovery mode.** The model sees 3 small tools (`search_tools`, `describe_tool`, `call_tool`) instead of hundreds, about **340 tokens** however many servers you add
-- 🌐 **One endpoint** for Claude Code, Cursor, Claude Desktop, VS Code / Copilot and your own agents
-- 📥 **One-click import** of the servers you already set up in those apps
-- 🔑 **OAuth sign-in once** for hosted servers (Linear, Sentry, …), with tokens refreshed for you
-- 🎛️ **Tool switches and groups**, so each agent sees only the tools it should
-- 📊 **Activity log** of every call, with latency and errors, plus per-client tokens for teams
-
-Start on your laptop. Run it as a shared gateway for your team when you need to.
+| | Today | With mcp-orbit |
+| --- | --- | --- |
+| **Context on every message** | every tool's full schema, often 10k–100k tokens | 3 meta-tools (`search_tools`, `describe_tool`, `call_tool`), about **340 tokens** |
+| **Adding a server** | repeat it in Claude Code, Cursor, Claude Desktop, VS Code… | add it once; your existing ones import in one click |
+| **API keys and logins** | copied into every app's config | kept in one place; OAuth servers sign in once |
+| **"Which tool did it just run?"** | no way to tell | activity log with latency, errors and the calling app |
+| **A risky tool** | stays switched on | switch it off, or give each agent a group with only the tools it needs |
+| **Sharing with a team** | everyone copies configs around | one URL, a token per person |
 
 > **The one thing to do:** replace all your MCP entries with a single one:
 >
