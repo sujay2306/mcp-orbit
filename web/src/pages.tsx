@@ -37,10 +37,10 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
           <div className="rows">
             <span className="muted">Full tool list</span>
             <div className="meter neutral"><div style={{ width: `${fullW}%` }} /></div>
-            <span className="mono" style={{ textAlign: "right" }}>{fmt.n(o.context.fullTokens)} tok</span>
+            <span className="mono" style={{ textAlign: "right" }}>~{fmt.n(o.context.fullTokens)} tok (est.)</span>
             <span className="muted">Discovery mode</span>
             <div className="meter"><div style={{ width: `${discW}%` }} /></div>
-            <span className="mono" style={{ textAlign: "right" }}>{fmt.n(o.context.discoverTokens)} tok</span>
+            <span className="mono" style={{ textAlign: "right" }}>~{fmt.n(o.context.discoverTokens)} tok (est.)</span>
           </div>
           <div>
             <div className="num">{o.context.savedPct}% smaller</div>

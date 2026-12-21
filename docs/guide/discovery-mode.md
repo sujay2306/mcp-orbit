@@ -3,7 +3,7 @@
 ## The problem
 
 An MCP client sends the full list of tools, with their descriptions and JSON schemas, to the model on every request.
-A handful of servers adds up to hundreds of tools and tens of thousands of tokens. This costs money and latency, and
+A handful of servers adds up to hundreds of tools, and every one of their descriptions is sent with each request. This costs money and latency, and
 models get worse at choosing the right tool as the list grows.
 
 ## How it works

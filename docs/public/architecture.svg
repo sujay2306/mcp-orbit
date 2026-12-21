@@ -60,7 +60,7 @@
   <!-- footer captions -->
   <g font-size="13.5" fill="#5d586b">
     <text x="289" y="420" text-anchor="middle"><tspan font-weight="700" fill="#6d28d9">3 tools</tspan> in the model's context</text>
-    <text x="289" y="441" text-anchor="middle">(search · describe · call) ≈ 340 tokens</text>
+    <text x="289" y="441" text-anchor="middle">(search · describe · call), however many servers</text>
     <text x="670" y="420" text-anchor="middle"><tspan font-weight="700" fill="#6d28d9">every tool</tspan> from every server,</text>
     <text x="670" y="441" text-anchor="middle">routed only when the model asks for it</text>
   </g>

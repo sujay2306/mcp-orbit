@@ -16,7 +16,7 @@ The more MCP servers you connect, the worse your AI gets.
 
 **The problem**
 
-- 🧠 **Context overload.** Every tool's description rides along with every message: tens of thousands of tokens before the model even sees your question
+- 🧠 **Context overload.** Every tool's description rides along with every message, before the model even sees your question
 - 🐌 **Slower, pricier, dumber.** All that noise costs money and time, and makes the model pick the wrong tool more often
 - 🔁 **Same setup, every app.** Each server has to be configured again in Claude Code, Cursor, Claude Desktop, VS Code…
 - 🗝️ **Secrets everywhere.** API keys and logins get copied into every app's config file
@@ -24,7 +24,7 @@ The more MCP servers you connect, the worse your AI gets.
 
 **How mcp-orbit fixes it**
 
-- ⚡ **Discovery mode.** The model gets 3 tiny tools (`search_tools`, `describe_tool`, `call_tool`) and looks up what it needs. **~340 tokens**, whether you have 5 tools or 500
+- ⚡ **Discovery mode.** The model gets 3 tiny tools (`search_tools`, `describe_tool`, `call_tool`) and looks up what it needs. The tool list stays small however many servers you add
 - 🔗 **One URL for every app.** Claude Code, Cursor, Claude Desktop, VS Code / Copilot and your own agents all connect to the same endpoint
 - 📥 **Bring what you have.** It finds the servers already set up in your apps and imports them in one click
 - 🔐 **Sign in once.** Hosted servers that use OAuth get a Sign in button; tokens are stored and refreshed for you
