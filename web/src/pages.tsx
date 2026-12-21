@@ -21,10 +21,10 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
       <Head title="Overview" sub="Everything flowing through your gateway." />
 
       <div className="grid g4">
-        <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} />
-        <Stat label="Tools exposed" value={fmt.n(o.tools.enabled)} sub={`${o.tools.total - o.tools.enabled} disabled · ${o.prompts} prompts · ${o.resources} resources`} />
-        <Stat label="Calls · 24h" value={fmt.n(o.calls.total)} sub={`${errRate}% errors`} />
-        <Stat label="Avg latency" value={`${o.calls.avgMs}ms`} sub="tool round-trip" />
+        <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} icon={Icon.servers} tint="blue" />
+        <Stat label="Tools exposed" value={fmt.n(o.tools.enabled)} sub={`${o.tools.total - o.tools.enabled} disabled · ${o.prompts} prompts · ${o.resources} resources`} icon={Icon.tools} tint="violet" />
+        <Stat label="Calls · 24h" value={fmt.n(o.calls.total)} sub={`${errRate}% errors`} icon={Icon.activity} tint="green" />
+        <Stat label="Avg latency" value={`${o.calls.avgMs}ms`} sub="tool round-trip" icon={Icon.refresh} tint="amber" />
       </div>
 
       <div className="card card-pad mt">
@@ -160,11 +160,17 @@ export function ServersPage() {
           {servers.map((s) => (
             <div key={s.name} className="card server-card">
               <div className="row between">
-                <div className="row" style={{ minWidth: 0 }}>
-                  <span className={`dot ${s.status}`} />
-                  <span className="name ellipsis">{s.name}</span>
+                <div className="row" style={{ minWidth: 0, gap: 10 }}>
+                  <Avatar name={s.name} />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="name ellipsis">{s.name}</div>
+                    <div className="row" style={{ gap: 6, fontSize: 12 }}>
+                      <span className={`dot ${s.status}`} />
+                      <span className="faint">{{ online: "Online", connecting: "Connecting", auth: "Needs sign-in", error: "Error", offline: "Offline" }[s.status]}</span>
+                    </div>
+                  </div>
                 </div>
-                <span className={`pill ${s.transport === "stdio" ? "" : ""}`}>{s.transport}</span>
+                <span className={`pill ${s.transport === "stdio" ? "violet" : "blue"}`}>{s.transport}</span>
               </div>
               {s.description && <div className="muted" style={{ fontSize: 13 }}>{s.description}</div>}
               <div className="target">{s.url ?? [s.command, ...s.args].join(" ")}</div>
@@ -424,6 +430,7 @@ export function ToolsPage() {
               </div>
               <div className="row" style={{ gap: 6 }}>
                 {t.annotations?.readOnlyHint && <span className="pill green">read-only</span>}
+                <span className="pill">{t.server}</span>
                 {t.annotations?.destructiveHint && <span className="pill red">destructive</span>}
                 {t.score !== null && <span className="pill accent">{t.score.toFixed(1)}</span>}
               </div>
@@ -784,14 +791,24 @@ function Head({ title, sub, children }: { title: string; sub?: string; children?
   );
 }
 
-function Stat({ label, value, sub, glow }: { label: string; value: string; sub: string; glow?: boolean }) {
+function Stat({ label, value, sub, icon: I, tint }: { label: string; value: string; sub: string; icon: () => React.ReactElement; tint: string }) {
   return (
-    <div className={`card stat ${glow ? "glow" : ""}`}>
-      <div className="label">{label}</div>
-      <div className="value">{value}</div>
-      <div className="sub">{sub}</div>
+    <div className="card stat">
+      <div>
+        <div className="label">{label}</div>
+        <div className="value">{value}</div>
+        <div className="sub">{sub}</div>
+      </div>
+      <div className={`stat-icon tint-${tint}`}><I /></div>
     </div>
   );
+}
+
+const HUES = ["blue", "violet", "green", "amber"];
+export function Avatar({ name }: { name: string }) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return <div className={`avatar tint-${HUES[h % HUES.length]}`}>{name.slice(0, 2)}</div>;
 }
 
 function Loading() {

@@ -194,7 +194,7 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
       context: {
         fullTokens,
         discoverTokens,
-        savedPct: fullTokens > 0 ? Math.max(0, Math.round((1 - discoverTokens / fullTokens) * 100)) : 0,
+        savedPct: fullTokens > 0 ? Math.max(0, Math.floor((1 - discoverTokens / fullTokens) * 100)) : 0,
       },
       calls: store.callStats(since),
       recent: store.recentCalls(12),

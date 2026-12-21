@@ -27,8 +27,18 @@ function useHashRoute() {
   return [route, (r: string) => (window.location.hash = `/${r}`)] as const;
 }
 
+const THEME_KEY = "orbit.theme";
+document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "light";
+
 function App() {
   const [route, go] = useHashRoute();
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? "light");
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem(THEME_KEY, next);
+    setTheme(next);
+  };
   const [authKey, setAuthKey] = useState(0);
   const { data: o, error } = useData(() => api<Overview>("GET", "/overview"), [authKey], 5000);
 
@@ -38,7 +48,7 @@ function App() {
     <div className="shell">
       <nav className="side">
         <div className="brand">
-          <Logo />
+          <span className="brand-mark"><Logo size={16} /></span>
           <span>mcp-orbit</span>
           <small>{o ? `v${o.version}` : ""}</small>
         </div>
@@ -56,6 +66,9 @@ function App() {
             {o ? "Gateway running" : "Connecting…"}
           </div>
           <div>Auth {o?.authEnabled ? "on" : "off"} · default mode {o?.defaultMode ?? "—"}</div>
+          <button className="btn ghost sm theme-toggle" onClick={toggleTheme}>
+            {theme === "dark" ? "☀ Light mode" : "☾ Dark mode"}
+          </button>
           {o?.authEnabled && (
             <button className="btn ghost sm" style={{ marginTop: 8, paddingLeft: 0 }} onClick={() => (localStorage.removeItem(TOKEN_KEY), setAuthKey((k) => k + 1))}>
               Sign out
