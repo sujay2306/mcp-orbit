@@ -5,7 +5,7 @@ export default defineConfig({
   description: "One MCP endpoint for all your MCP servers, with a discovery mode that keeps tool lists out of your agent's context window.",
   cleanUrls: true,
   lastUpdated: true,
-  head: [["link", { rel: "icon", href: "/favicon.svg" }]],
+  head: [["link", { rel: "icon", href: "/favicon.svg?v=3" }]],
   themeConfig: {
     logo: "/favicon.svg",
     nav: [

@@ -39,7 +39,10 @@ before(async () => {
   const home = join(dir, "home");
   mkdirSync(join(home, ".cursor"), { recursive: true });
   writeFileSync(join(home, ".claude.json"), JSON.stringify({
-    mcpServers: { "Demo Copy": { type: "stdio", command: process.execPath, args: [join(root, "examples/demo-server.mjs")] } },
+    mcpServers: {
+      "Demo Copy": { type: "stdio", command: process.execPath, args: [join(root, "examples/demo-server.mjs")] },
+      orbit: { type: "http", url: `http://localhost:${port}/mcp/discover` },
+    },
     projects: { "/tmp/proj": { mcpServers: { linear: { type: "http", url: "https://mcp.linear.app/mcp" } } } },
   }));
   writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { linear: { url: "https://mcp.linear.app/mcp" }, api: { url: "https://${ORBIT_TEST_HOST}/mcp" } } }));
@@ -128,6 +131,8 @@ test("discovers servers configured in local apps", async () => {
   assert.equal(body.filter((f) => f.target === "https://mcp.linear.app/mcp").length, 1);
   // ${VAR} is expanded
   assert.equal(byName.api.target, "https://example.com/mcp");
+  // an entry pointing back at this gateway is not offered
+  assert.equal(byName.orbit, undefined);
   const r = await api("POST", "/discover/local/import", { ids: [byName["Demo Copy"].id] });
   assert.equal(r.body.length, 0, "already-registered servers are not imported twice");
 });

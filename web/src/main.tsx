@@ -83,7 +83,7 @@ function App() {
         {route === "groups" && <GroupsPage />}
         {route === "tokens" && <TokensPage authEnabled={!!o?.authEnabled} />}
         {route === "activity" && <ActivityPage />}
-        {route === "connect" && <ConnectPage defaultMode={o?.defaultMode ?? "full"} />}
+        {route === "connect" && <ConnectPage defaultMode={o?.defaultMode ?? "full"} authEnabled={!!o?.authEnabled} />}
       </main>
     </div>
   );

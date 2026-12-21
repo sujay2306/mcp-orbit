@@ -18,7 +18,9 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
 
   return (
     <>
-      <Head title="Overview" sub="Everything flowing through your gateway." />
+      <Head title="Overview" sub="Everything flowing through your gateway.">
+        <a className="btn primary" href="#/connect"><Icon.connect /> Connect a client</a>
+      </Head>
       <ImportBanner onImport={() => go("servers/import")} />
 
       <div className="grid g4">
@@ -734,54 +736,77 @@ function CallTable({ calls }: { calls: Call[] }) {
 }
 
 // =================================================================== Connect
-export function ConnectPage({ defaultMode }: { defaultMode: "full" | "discover" }) {
+export function ConnectPage({ defaultMode, authEnabled }: { defaultMode: "full" | "discover"; authEnabled: boolean }) {
   const [mode, setMode] = useState<"discover" | "full">("discover");
   const [client, setClient] = useState<"claude-code" | "claude-desktop" | "cursor" | "vscode">("claude-code");
   const { data: groups } = useData(() => api<Group[]>("GET", "/groups"));
   const [group, setGroup] = useState("");
   const path = (group ? `/groups/${group}/mcp` : "/mcp") + (mode === defaultMode && !group ? "" : `/${mode}`);
   const url = origin + path;
+  const auth = authEnabled ? { Authorization: "Bearer <token>" } : undefined;
 
   const snippet = {
-    "claude-code": `claude mcp add --transport http orbit ${url} \\\n  --header "Authorization: Bearer <token>"`,
-    "claude-desktop": JSON.stringify({ mcpServers: { orbit: { command: "npx", args: ["-y", "mcp-remote", url, "--header", "Authorization: Bearer <token>"] } } }, null, 2),
-    cursor: JSON.stringify({ mcpServers: { orbit: { url, headers: { Authorization: "Bearer <token>" } } } }, null, 2),
-    vscode: JSON.stringify({ servers: { orbit: { type: "http", url, headers: { Authorization: "Bearer <token>" } } } }, null, 2),
+    "claude-code": `claude mcp add --transport http orbit ${url}` + (authEnabled ? ` \\\n  --header "Authorization: Bearer <token>"` : ""),
+    "claude-desktop": JSON.stringify({ mcpServers: { orbit: { command: "npx", args: ["-y", "mcp-remote", url, ...(authEnabled ? ["--header", "Authorization: Bearer <token>"] : [])] } } }, null, 2),
+    cursor: JSON.stringify({ mcpServers: { orbit: { url, ...(auth ? { headers: auth } : {}) } } }, null, 2),
+    vscode: JSON.stringify({ servers: { orbit: { type: "http", url, ...(auth ? { headers: auth } : {}) } } }, null, 2),
+  }[client];
+  const where = {
+    "claude-code": "Run this in a terminal, then start a new Claude Code session.",
+    "claude-desktop": "Add this to claude_desktop_config.json (Settings → Developer → Edit config), then restart Claude Desktop.",
+    cursor: "Add this to ~/.cursor/mcp.json, then reload Cursor.",
+    vscode: "Add this to .vscode/mcp.json in your project (or your user mcp.json).",
   }[client];
 
   return (
     <>
-      <Head title="Connect a client" sub="One endpoint for every MCP client you use." />
-      <div className="grid g2">
-        <div className="card card-pad">
-          <h3>1 · Pick a mode</h3>
-          <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            <ModeCard on={mode === "discover"} onClick={() => setMode("discover")} title="Discovery" badge="recommended">
-              3 meta-tools. The agent searches for what it needs. Context stays small no matter how many servers you add.
-            </ModeCard>
-            <ModeCard on={mode === "full"} onClick={() => setMode("full")} title="Full">
-              Every enabled tool, listed directly. Best when you only have a few tools.
-            </ModeCard>
+      <Head title="Connect a client" sub="Three steps. Point every MCP client you use at this one endpoint." />
+      <div className="steps">
+        <section className="card card-pad step">
+          <div className="step-num">1</div>
+          <div className="step-body">
+            <h3>Pick a mode</h3>
+            <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <ModeCard on={mode === "discover"} onClick={() => setMode("discover")} title="Discovery" badge="recommended">
+                3 meta-tools. The agent searches for what it needs. Context stays small no matter how many servers you add.
+              </ModeCard>
+              <ModeCard on={mode === "full"} onClick={() => setMode("full")} title="Full">
+                Every enabled tool, listed directly. Best when you only have a few tools.
+              </ModeCard>
+            </div>
           </div>
-          <h3 className="mt">2 · Scope</h3>
-          <select className="input" value={group} onChange={(e) => setGroup(e.target.value)}>
-            <option value="">All tools</option>
-            {(groups ?? []).map((g) => <option key={g.name} value={g.name}>Group: {g.name}</option>)}
-          </select>
-          <div className="mt"><Code>{url}</Code></div>
-        </div>
-        <div className="card card-pad">
-          <h3>3 · Add it to your client</h3>
-          <div className="seg" style={{ marginBottom: 14 }}>
-            {(["claude-code", "claude-desktop", "cursor", "vscode"] as const).map((c) => (
-              <button key={c} className={client === c ? "on" : ""} onClick={() => setClient(c)}>
-                {{ "claude-code": "Claude Code", "claude-desktop": "Claude Desktop", cursor: "Cursor", vscode: "VS Code" }[c]}
-              </button>
-            ))}
+        </section>
+        <section className="card card-pad step">
+          <div className="step-num">2</div>
+          <div className="step-body">
+            <h3>Choose what it can reach</h3>
+            <select className="input" value={group} onChange={(e) => setGroup(e.target.value)}>
+              <option value="">All tools</option>
+              {(groups ?? []).map((g) => <option key={g.name} value={g.name}>Group: {g.name}</option>)}
+            </select>
+            <div className="mt"><Code>{url}</Code></div>
           </div>
-          <Code>{snippet}</Code>
-          <div className="hint mt">Drop the Authorization header if auth is off. Create tokens on the Tokens page.</div>
-        </div>
+        </section>
+        <section className="card card-pad step">
+          <div className="step-num">3</div>
+          <div className="step-body">
+            <h3>Add it to your client</h3>
+            <div className="seg" style={{ marginBottom: 14 }}>
+              {(["claude-code", "claude-desktop", "cursor", "vscode"] as const).map((c) => (
+                <button key={c} className={client === c ? "on" : ""} onClick={() => setClient(c)}>
+                  {{ "claude-code": "Claude Code", "claude-desktop": "Claude Desktop", cursor: "Cursor", vscode: "VS Code" }[c]}
+                </button>
+              ))}
+            </div>
+            <Code>{snippet}</Code>
+            <div className="hint mt">
+              {where}{" "}
+              {authEnabled
+                ? <>Replace <code>&lt;token&gt;</code> with a token from the <a href="#/tokens">Tokens</a> page.</>
+                : <>Auth is off, so no token is needed.</>}
+            </div>
+          </div>
+        </section>
       </div>
     </>
   );

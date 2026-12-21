@@ -267,10 +267,26 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
   });
 
   // MCP servers already configured in local clients (Claude Code, Cursor, ...)
-  const localView = () => {
+  // An entry that points back at this gateway (for example the "orbit" entry a user adds to
+  // Claude Code) must not be offered for import: the gateway would end up calling itself.
+  const isSelf = (url: string | null | undefined, self: URL) => {
+    if (!url) return false;
+    try {
+      const u = new URL(url);
+      const loopback = (h: string) => ["localhost", "127.0.0.1", "0.0.0.0", "[::1]", "::1"].includes(h);
+      const port = (x: URL) => x.port || (x.protocol === "https:" ? "443" : "80");
+      const sameHost = u.hostname === self.hostname || (loopback(u.hostname) && loopback(self.hostname));
+      return sameHost && port(u) === port(self);
+    } catch {
+      return false;
+    }
+  };
+
+  const localView = (self: URL) => {
     const mine = store.listServers();
     const seenTargets = new Set<string>();
     const unique = discoverLocal().filter((f) => {
+      if (isSelf(f.record.url, self)) return false;
       const key = `${f.record.transport}|${f.record.url ?? [f.record.command, ...f.record.args].join(" ")}`;
       if (seenTargets.has(key)) return false;
       seenTargets.add(key);
@@ -295,13 +311,13 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
     });
   };
 
-  api.get("/discover/local", (c) => c.json(localView()));
+  api.get("/discover/local", (c) => c.json(localView(new URL(c.req.url))));
 
   api.post("/discover/local/import", async (c) => {
     const body = (await c.req.json().catch(() => ({}))) as { ids?: string[]; names?: Record<string, string> };
     const wanted = new Set(body.ids ?? []);
-    const views = new Map(localView().map((v) => [v.id, v]));
-    const picked = discoverLocal().filter((f) => wanted.has(f.id) && !views.get(f.id)?.imported);
+    const views = new Map(localView(new URL(c.req.url)).map((v) => [v.id, v]));
+    const picked = discoverLocal().filter((f) => views.has(f.id) && wanted.has(f.id) && !views.get(f.id)?.imported);
     const seen = new Set<string>();
     const records = [];
     for (const f of picked) {

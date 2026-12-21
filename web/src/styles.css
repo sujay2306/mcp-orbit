@@ -248,3 +248,10 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .theme-toggle { margin-top: 6px; justify-content: flex-start; padding-left: 0; }
 .banner { display: flex; align-items: center; gap: 16px; padding: 18px 22px; margin-bottom: 16px; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: var(--accent-soft); }
 .tint-accent { background: var(--accent-soft); color: var(--accent-text); }
+
+/* Connect page: numbered steps stacked top to bottom */
+.steps { display: flex; flex-direction: column; gap: 16px; max-width: 920px; }
+.step { display: flex; gap: 18px; align-items: flex-start; }
+.step-num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; background: var(--accent-soft); color: var(--accent-text); }
+.step-body { flex: 1; min-width: 0; }
+.step-body h3 { margin: 5px 0 14px; }
