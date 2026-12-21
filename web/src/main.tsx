@@ -28,11 +28,11 @@ function useHashRoute() {
 }
 
 const THEME_KEY = "orbit.theme";
-document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "dark";
+document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "light";
 
 function App() {
   const [route, go] = useHashRoute();
-  const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? "dark");
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? "light");
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
