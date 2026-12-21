@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to mcp-orbit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.1] - 2026-12-21
+
+### Added
+- Published to npm as `mcp-orbit-gateway`: run `npx mcp-orbit-gateway start`, or install it globally for the
+  `mcp-orbit` command.
+- `mcp-orbit -v` prints the version. The version now comes from `package.json` everywhere (CLI, `/api/health`,
+  MCP handshake).
+
+### Changed
+- Smaller npm package: source maps are no longer shipped.
+
+## [0.1.0] - 2026-12-21
+
+First release.
+
+### Added
+- **Discovery mode** (`/mcp/discover`): clients see three meta-tools (`search_tools`, `describe_tool`,
+  `call_tool`) and search for the tool they need, instead of receiving every tool's schema.
+- Full mode (`/mcp`) with namespaced tools (`server__tool`), plus prompts and resources passed through.
+- Streamable HTTP, SSE and stdio upstreams; OAuth sign-in for hosted servers, with tokens refreshed automatically.
+- Import of servers already configured in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI and Codex.
+- Groups (`/groups/<name>/mcp`), per-tool switches, client tokens pinned to a group, and **expiring tokens**
+  (`--ttl 1h`).
+- Activity log with latency, errors and the calling client.
+- Dashboard (light and dark), CLI, REST API, Docker image and docs site.
+
+[0.1.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/sujay2306/mcp-orbit/releases/tag/v0.1.0

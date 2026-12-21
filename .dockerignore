@@ -3,3 +3,6 @@ dist
 web/dist
 *.db*
 .git
+docs/.vitepress/dist
+docs/.vitepress/cache
+.vercel

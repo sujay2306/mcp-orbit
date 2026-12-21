@@ -220,6 +220,7 @@ async function main() {
     }
     case "version":
     case "--version":
+    case "-v":
       return console.log(VERSION);
     default:
       console.log(HELP);

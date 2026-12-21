@@ -3,6 +3,9 @@
 <p align="center"><b>One MCP endpoint for all your MCP servers, without flooding your AI's context window.</b></p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/mcp-orbit-gateway"><img src="https://img.shields.io/npm/v/mcp-orbit-gateway?color=7c3aed&label=npm" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/mcp-orbit-gateway"><img src="https://img.shields.io/npm/dm/mcp-orbit-gateway?color=7c3aed" alt="npm downloads" /></a>
+  <a href="https://github.com/sujay2306/mcp-orbit/actions/workflows/ci.yml"><img src="https://github.com/sujay2306/mcp-orbit/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.13-7c3aed" alt="Node >= 22.13" />
   <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
@@ -45,12 +48,29 @@ The more MCP servers you connect, the worse your AI gets.
 
 ## Quick start
 
+Needs Node.js 22.13 or newer.
+
 ```bash
 npx mcp-orbit-gateway start                  # dashboard at http://127.0.0.1:8080
 npx mcp-orbit-gateway discover --import all  # bring in servers from Claude Code, Cursor, Claude Desktop, ...
 ```
 
 Then add the single `orbit` entry above to your apps and remove the old ones.
+
+**Install it** to get the shorter `mcp-orbit` command:
+
+```bash
+npm install -g mcp-orbit-gateway
+mcp-orbit start
+mcp-orbit -v
+```
+
+**Or with Docker:**
+
+```bash
+git clone https://github.com/sujay2306/mcp-orbit && cd mcp-orbit
+docker compose up -d                         # dashboard at http://localhost:8080, data in a volume
+```
 
 ## Also included
 
@@ -59,6 +79,7 @@ Then add the single `orbit` entry above to your apps and remove the old ones.
 - One Node process with a SQLite file. **No database to run.** Docker image included.
 
 📖 **Docs:** <https://mcp-orbit-docs.vercel.app>. They cover connecting clients, groups, the CLI, the REST API and deployment.
+📝 **Changes:** [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 

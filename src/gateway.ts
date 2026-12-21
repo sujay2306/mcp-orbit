@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
   CallToolRequestSchema,
@@ -23,7 +24,8 @@ export interface GatewayContext {
   client: string | null;
 }
 
-export const VERSION = "0.1.0";
+/** Read from package.json so the CLI, /api/health and the MCP handshake always match the published version. */
+export const VERSION: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
 export const META_TOOLS: Tool[] = [
   {
