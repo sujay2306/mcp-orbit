@@ -48,16 +48,15 @@ export const Icon = {
   ),
 };
 
-/** Hub mark: many servers (outer nodes) routed through one gateway (center). */
-export function Logo({ size = 20 }: { size?: number }) {
+/** Orbit mark: a planet (the gateway) with two orbits, each carrying a moon (your servers). */
+export function Logo({ size = 20, bg = "var(--accent)" }: { size?: number; bg?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <path d="M12 12 5.5 5.5M12 12l6.5-6.5M12 12l-6.5 6.5M12 12l6.5 6.5" opacity=".75" />
-      <rect x="8.6" y="8.6" width="6.8" height="6.8" rx="2" fill="currentColor" stroke="none" />
-      <circle cx="4.5" cy="4.5" r="2" fill="currentColor" stroke="none" />
-      <circle cx="19.5" cy="4.5" r="2" fill="currentColor" stroke="none" />
-      <circle cx="4.5" cy="19.5" r="2" fill="currentColor" stroke="none" />
-      <circle cx="19.5" cy="19.5" r="2" fill="currentColor" stroke="none" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="6.4" stroke="currentColor" strokeWidth="1.4" opacity=".55" />
+      <circle cx="12" cy="12" r="10.2" stroke="currentColor" strokeWidth="1.4" opacity=".55" />
+      <circle cx="12" cy="12" r="3.3" fill="currentColor" />
+      <circle cx="16.90" cy="7.89" r="1.9" fill="currentColor" stroke={bg} strokeWidth="1.4" />
+      <circle cx="3.64" cy="17.85" r="2.3" fill="currentColor" stroke={bg} strokeWidth="1.4" />
     </svg>
   );
 }

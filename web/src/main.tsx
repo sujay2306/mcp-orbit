@@ -106,7 +106,7 @@ function Login({ onDone }: { onDone: () => void }) {
   return (
     <div style={{ display: "grid", placeItems: "center", minHeight: "100%", position: "relative", zIndex: 1 }}>
       <form className="card card-pad" style={{ width: 380 }} onSubmit={submit}>
-        <div className="row" style={{ marginBottom: 18 }}><Logo size={22} /><b style={{ fontSize: 15 }}>mcp-orbit</b></div>
+        <div className="row" style={{ marginBottom: 18 }}><span className="brand-mark"><Logo size={20} /></span><b style={{ fontSize: 17 }}>mcp-orbit</b></div>
         <label className="field">
           <span>Admin token</span>
           <input className="input mono" type="password" value={token} onChange={(e) => setToken(e.target.value)} autoFocus />
