@@ -29,16 +29,16 @@ async function copy() {
   <div class="terminal">
     <div class="bar">
       <span class="dots" aria-hidden="true"><i /><i /><i /></span>
+      <span class="title">Runs on your machine</span>
       <button type="button" aria-label="Copy install command" @click="copy">
         <span aria-live="polite">{{ copied ? "Copied" : "Copy" }}</span>
       </button>
     </div>
     <pre><code><span class="prompt" aria-hidden="true">$ </span><b>{{ command }}</b>
 
-<span class="prompt">◉</span> mcp-orbit listening on http://127.0.0.1:8080
-<span class="dim">  dashboard       http://127.0.0.1:8080/
-  mcp (full)      http://127.0.0.1:8080/mcp
-  mcp (discover)  http://127.0.0.1:8080/mcp/discover</span></code></pre>
+<span class="dim"># Starts the gateway on your own computer.
+# No account. Config and keys are stored locally.
+# Then open the dashboard: localhost:8080</span></code></pre>
     <a class="npm" href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">
       <span>View on npm</span>
       <span v-if="downloads !== null" class="dim">{{ downloads.toLocaleString("en-US") }} downloads in the last 30 days</span>
@@ -64,6 +64,7 @@ async function copy() {
 }
 .bar { border-bottom: 1px solid var(--vp-c-divider); }
 .dots { display: flex; gap: 7px; }
+.title { margin-right: auto; font-size: 13px; font-weight: 500; color: var(--vp-c-text-2); }
 .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--vp-c-divider); }
 button {
   min-width: 70px;
