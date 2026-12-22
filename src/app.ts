@@ -6,6 +6,7 @@ import type { UpstreamManager } from "./upstream.js";
 import { Gateway, META_TOOLS, VERSION, type Mode } from "./gateway.js";
 import { catalog, estimateTokens, exposedTool, searchTools } from "./catalog.js";
 import { parseDuration } from "./duration.js";
+import { browserGuard, escapeHtml, requireJson } from "./security.js";
 import { discoverLocal, expand, expandMap, sameTarget } from "./discover.js";
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -80,14 +81,19 @@ export interface AppOptions {
   manager: UpstreamManager;
   adminToken: string | null;
   defaultMode: Mode;
+  /** Extra hostnames accepted when no admin token is set. */
+  allowedHosts?: string[];
+  publicUrl?: string | null;
   serveStatic?: (app: Hono<any>) => void;
 }
 
 type Vars = { Variables: { tokenGroup: string | null | undefined; client: string | null } };
 
-export function createApp({ store, manager, adminToken, defaultMode, serveStatic }: AppOptions) {
+export function createApp({ store, manager, adminToken, defaultMode, allowedHosts, publicUrl, serveStatic }: AppOptions) {
   const app = new Hono<Vars>();
   const gateway = new Gateway(manager, store);
+
+  if (!adminToken) app.use("*", browserGuard(allowedHosts ?? [], publicUrl));
 
   const bearer = (c: Context) => c.req.header("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
 
@@ -157,7 +163,7 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
     const server = state ? store.oauthServerForState(state) : undefined;
     const page = (msg: string, ok: boolean) =>
       c.html(
-        `<!doctype html><meta charset="utf-8"><title>mcp-orbit</title><body style="font:14px system-ui;background:#0b0b0c;color:#e4e4e7;display:grid;place-items:center;height:100vh;margin:0"><div><b>${ok ? "Signed in" : "Sign-in failed"}</b><p style="color:#a1a1aa">${msg}</p><script>setTimeout(()=>{try{window.opener&&window.opener.focus()}catch{};window.close()},1500)</script></div>`,
+        `<!doctype html><meta charset="utf-8"><title>mcp-orbit</title><body style="font:14px system-ui;background:#0b0b0c;color:#e4e4e7;display:grid;place-items:center;height:100vh;margin:0"><div><b>${ok ? "Signed in" : "Sign-in failed"}</b><p style="color:#a1a1aa">${escapeHtml(msg)}</p><script>setTimeout(()=>{try{window.opener&&window.opener.focus()}catch{};window.close()},1500)</script></div>`,
         ok ? 200 : 400,
       );
     if (!server || !code) return page(c.req.query("error_description") ?? c.req.query("error") ?? "Unknown or expired sign-in request.", false);
@@ -166,13 +172,14 @@ export function createApp({ store, manager, adminToken, defaultMode, serveStatic
       await manager.authorize(server, code);
       return page(`${server} is connected. You can close this tab.`, true);
     } catch (e) {
-      return page(String(e instanceof Error ? e.message : e).replace(/</g, "&lt;"), false);
+      return page(String(e instanceof Error ? e.message : e), false);
     }
   });
 
   // ------------------------------------------------------------------ REST API
   const api = new Hono();
   api.use("*", requireAdmin);
+  api.use("*", requireJson);
 
   api.get("/health", (c) => c.json({ ok: true, version: VERSION }));
 

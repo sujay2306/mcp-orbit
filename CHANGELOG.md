@@ -3,6 +3,18 @@
 All notable changes to mcp-orbit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+- Without an admin token, the gateway now rejects requests from other websites (`Origin`) and unknown hostnames
+  (`Host`). Previously a web page could reach the local API and register a stdio server. Use `ORBIT_ALLOWED_HOSTS` to
+  accept extra hostnames.
+- The REST API accepts only `application/json` request bodies.
+- The OAuth callback page escapes error messages (reflected XSS).
+- Docker Compose publishes the port on `127.0.0.1` by default. Set `ORBIT_BIND=0.0.0.0` with `ORBIT_ADMIN_TOKEN` to
+  serve a network.
+- The database file is readable and writable only by its owner; existing files are fixed at startup.
+
 ## [0.1.1] - 2026-12-21
 
 ### Added

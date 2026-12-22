@@ -15,9 +15,13 @@ description: "Configure mcp-orbit with environment variables and an mcpServers J
 | `ORBIT_MODE` | `full` | mode served at `/mcp` (`full` or `discover`) |
 | `ORBIT_ADMIN_TOKEN` | — | turns auth on |
 | `ORBIT_PUBLIC_URL` | `http://<host>:<port>` | external URL, used for OAuth redirects |
+| `ORBIT_ALLOWED_HOSTS` | — | extra hostnames (comma-separated) accepted when no admin token is set |
 | `ORBIT_URL` | `http://127.0.0.1:8080` | where CLI client commands send requests |
 
 Command-line flags on `start` override these.
+
+Without an admin token, the gateway accepts requests only for `localhost`, IP addresses, the `ORBIT_PUBLIC_URL` host and
+`ORBIT_ALLOWED_HOSTS`, and refuses requests sent by other websites.
 
 ## Server config file
 

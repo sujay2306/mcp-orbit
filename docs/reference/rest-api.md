@@ -5,7 +5,7 @@ description: "REST API reference for the mcp-orbit MCP gateway: servers, tools, 
 # REST API
 
 Everything the dashboard does goes through this API. All paths are under `/api`. When auth is on, send
-`Authorization: Bearer <admin token>`.
+`Authorization: Bearer <admin token>`. Requests with a body must use `Content-Type: application/json`.
 
 ## Overview
 

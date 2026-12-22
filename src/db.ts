@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { securePrivateFile } from "./security.js";
 
 export type Transport = "http" | "sse" | "stdio";
 
@@ -110,6 +111,7 @@ export class Store {
   private db: DatabaseSync;
 
   constructor(path: string) {
+    securePrivateFile(path);
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA journal_mode = WAL;");
     this.db.exec(SCHEMA);

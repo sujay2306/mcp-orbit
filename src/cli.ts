@@ -30,6 +30,7 @@ Environment:
   ORBIT_URL           gateway URL for client commands (default http://127.0.0.1:8080)
   ORBIT_ADMIN_TOKEN   when set on the server, required for the API and MCP endpoints
   ORBIT_PUBLIC_URL    external URL of the gateway (used for OAuth redirects), default http://<host>:<port>
+  ORBIT_ALLOWED_HOSTS extra hostnames to accept when no admin token is set (comma-separated)
   ORBIT_PORT, ORBIT_HOST, ORBIT_DB, ORBIT_CONFIG, ORBIT_MODE   defaults for \`start\`
 `;
 
@@ -111,6 +112,7 @@ async function main() {
         adminToken: process.env.ORBIT_ADMIN_TOKEN || null,
         defaultMode: mode,
         publicUrl: process.env.ORBIT_PUBLIC_URL || null,
+        allowedHosts: process.env.ORBIT_ALLOWED_HOSTS?.split(","),
       });
     }
     case "register": {

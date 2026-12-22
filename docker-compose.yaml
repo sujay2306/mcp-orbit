@@ -2,10 +2,13 @@ services:
   mcp-orbit:
     build: .
     ports:
-      - "8080:8080"
+      # Only this machine by default. To serve a network, set ORBIT_BIND=0.0.0.0 together with ORBIT_ADMIN_TOKEN.
+      - "${ORBIT_BIND:-127.0.0.1}:8080:8080"
     environment:
       # Set a long random value to require tokens for the API and MCP endpoints.
       ORBIT_ADMIN_TOKEN: ${ORBIT_ADMIN_TOKEN:-}
+      ORBIT_PUBLIC_URL: ${ORBIT_PUBLIC_URL:-}
+      ORBIT_ALLOWED_HOSTS: ${ORBIT_ALLOWED_HOSTS:-}
       ORBIT_MODE: ${ORBIT_MODE:-full}
     volumes:
       - orbit-data:/data

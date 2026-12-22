@@ -16,6 +16,7 @@ export interface StartOptions {
   adminToken: string | null;
   defaultMode: Mode;
   publicUrl?: string | null;
+  allowedHosts?: string[];
 }
 
 export async function start(opts: StartOptions) {
@@ -34,6 +35,8 @@ export async function start(opts: StartOptions) {
     manager,
     adminToken: opts.adminToken,
     defaultMode: opts.defaultMode,
+    allowedHosts: [opts.host, ...(opts.allowedHosts ?? [])],
+    publicUrl,
     serveStatic: existsSync(webDir)
       ? (a) => {
           a.use("/*", serveStatic({ root: webDir }));

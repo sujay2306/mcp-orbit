@@ -10,9 +10,9 @@ export default defineConfig({
   build: { outDir: "dist", emptyOutDir: true },
   server: {
     proxy: {
-      "/api": "http://127.0.0.1:8080",
-      "/mcp": "http://127.0.0.1:8080",
-      "/groups": "http://127.0.0.1:8080",
+      "/api": { target: "http://127.0.0.1:8080", changeOrigin: false },
+      "/mcp": { target: "http://127.0.0.1:8080", changeOrigin: false },
+      "/groups": { target: "http://127.0.0.1:8080", changeOrigin: false },
     },
   },
 });

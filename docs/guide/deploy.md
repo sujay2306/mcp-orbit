@@ -11,6 +11,9 @@ git clone https://github.com/sujay2306/mcp-orbit && cd mcp-orbit
 ORBIT_ADMIN_TOKEN="$(openssl rand -hex 24)" docker compose up -d
 ```
 
+Compose publishes the port on `127.0.0.1` only. To let other machines connect, add `ORBIT_BIND=0.0.0.0` and always
+set `ORBIT_ADMIN_TOKEN` with it.
+
 Data is kept in the `orbit-data` volume. Set `ORBIT_PUBLIC_URL` if you will sign in to OAuth servers.
 
 ## Docker
