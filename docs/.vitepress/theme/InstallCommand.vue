@@ -26,59 +26,76 @@ async function copy() {
 </script>
 
 <template>
-  <div class="install">
-    <div class="box">
-      <code><span class="prompt" aria-hidden="true">$ </span>{{ command }}</code>
+  <div class="terminal">
+    <div class="bar">
+      <span class="dots" aria-hidden="true"><i /><i /><i /></span>
       <button type="button" aria-label="Copy install command" @click="copy">
         <span aria-live="polite">{{ copied ? "Copied" : "Copy" }}</span>
       </button>
     </div>
-    <p>
-      <a href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">View on npm</a>
-      <template v-if="downloads !== null"><span aria-hidden="true"> · </span>{{ downloads.toLocaleString("en-US") }} downloads in the last 30 days</template>
-    </p>
-    <p>
-      Needs Node.js 22.13 or newer. Then open the dashboard at http://127.0.0.1:8080
-    </p>
+    <pre><code><span class="prompt" aria-hidden="true">$ </span><b>{{ command }}</b>
+
+<span class="prompt">◉</span> mcp-orbit listening on http://127.0.0.1:8080
+<span class="dim">  dashboard       http://127.0.0.1:8080/
+  mcp (full)      http://127.0.0.1:8080/mcp
+  mcp (discover)  http://127.0.0.1:8080/mcp/discover</span></code></pre>
+    <a class="npm" href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">
+      <span>View on npm</span>
+      <span v-if="downloads !== null" class="dim">{{ downloads.toLocaleString("en-US") }} downloads in the last 30 days</span>
+    </a>
   </div>
 </template>
 
 <style scoped>
-.install { padding: 0 24px 56px; text-align: center; }
-.box {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  max-width: 100%;
-  padding: 8px 8px 8px 18px;
-  border: 1px solid var(--vp-c-brand-1);
+.terminal {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
   background: var(--vp-c-bg-soft);
+  text-align: left;
 }
-code {
-  overflow-x: auto;
-  white-space: nowrap;
-  font-family: var(--vp-font-family-mono);
-  font-size: 18px;
-  color: var(--vp-c-text-1);
+.bar, .npm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
 }
-.prompt { color: var(--vp-c-brand-1); user-select: none; }
+.bar { border-bottom: 1px solid var(--vp-c-divider); }
+.dots { display: flex; gap: 7px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--vp-c-divider); }
 button {
-  flex: none;
-  min-width: 72px;
-  padding: 6px 12px;
-  border-radius: 8px;
+  min-width: 70px;
+  padding: 3px 12px;
+  border-radius: 7px;
   background: var(--vp-c-brand-soft);
   color: var(--vp-c-brand-1);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
-a { color: var(--vp-c-brand-1); font-weight: 600; }
-a:hover { text-decoration: underline; }
 button:hover { color: var(--vp-c-brand-2); }
-p { margin-top: 8px; font-size: 13px; color: var(--vp-c-text-2); }
+pre {
+  margin: 0;
+  padding: 20px 18px;
+  overflow-x: auto;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--vp-c-text-1);
+}
+pre b { font-size: 16px; font-weight: 600; }
+.prompt { color: var(--vp-c-brand-1); user-select: none; }
+.dim { color: var(--vp-c-text-2); }
+.npm { flex-wrap: wrap; gap: 0 12px; padding-right: 18px; border-top: 1px solid var(--vp-c-divider); font-size: 13px; }
+.npm > span:first-child { color: var(--vp-c-brand-1); font-weight: 600; }
+.npm:hover > span:first-child { text-decoration: underline; }
+@media (min-width: 960px) and (max-width: 1150px) {
+  pre { font-size: 11px; }
+  pre b { font-size: 14px; }
+}
 @media (max-width: 640px) {
-  .box { gap: 8px; padding-left: 12px; }
-  code { font-size: 13px; }
+  pre { padding: 16px 14px; font-size: 11.5px; }
+  pre b { font-size: 14px; }
 }
 </style>

@@ -69,16 +69,21 @@
   }
 }
 
-/* Home: centre the hero so it lines up with the install command below it. */
-.VPHome .VPHero .container,
-.VPHome .VPHero .main { text-align: center; margin: 0 auto; }
-.VPHome .VPHero .heading { align-items: center; }
-.VPHome .VPHero .name,
-.VPHome .VPHero .text,
-.VPHome .VPHero .tagline { margin-left: auto; margin-right: auto; }
-.VPHome .VPHero .name,
-.VPHome .VPHero .text { max-width: 800px; }
-.VPHome .VPHero .text,
-.VPHome .VPHero .tagline { text-wrap: balance; }
-.VPHome .VPHero .actions { justify-content: center; }
-.VPHome .VPHero { padding-bottom: 32px; }
+/* Home: the terminal card takes the hero's image slot. Left-aligned text, card beside it, or below it on small screens. */
+.VPHome .VPHero.has-image .container { text-align: left; }
+.VPHome .VPHero.has-image .heading { align-items: flex-start; }
+.VPHome .VPHero.has-image .name,
+.VPHome .VPHero.has-image .text,
+.VPHome .VPHero.has-image .tagline { margin-left: 0; margin-right: 0; }
+.VPHome .VPHero.has-image .actions { justify-content: flex-start; }
+.VPHome .VPHero .main { order: 1; }
+.VPHome .VPHero .image { order: 2; min-width: 0; margin: 40px 0 0; }
+.VPHome .VPHero .image-container { width: 100%; height: auto; margin: 0; transform: none; }
+@media (min-width: 960px) {
+  .VPHome .VPHero .container { align-items: center; gap: 48px; }
+  .VPHome .VPHero.has-image .main { flex: 1 1 0; width: auto; min-width: 0; max-width: none; }
+  .VPHome .VPHero .image { flex: 0 0 min(500px, 44%); min-height: 0; margin: 0; }
+}
+@media (min-width: 960px) and (max-width: 1279px) {
+  .VPHome .VPHero .name, .VPHome .VPHero .text { font-size: 44px; line-height: 52px; }
+}

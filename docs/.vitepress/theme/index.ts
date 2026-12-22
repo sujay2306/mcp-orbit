@@ -6,5 +6,5 @@ import "./custom.css";
 
 export default {
   extends: DefaultTheme,
-  Layout: () => h(DefaultTheme.Layout, null, { "layout-top": () => h(Meteors), "home-hero-after": () => h(InstallCommand) }),
+  Layout: () => h(DefaultTheme.Layout, null, { "layout-top": () => h(Meteors), "home-hero-image": () => h(InstallCommand) }),
 };
