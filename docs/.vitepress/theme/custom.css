@@ -68,3 +68,17 @@
     align-items: center;
   }
 }
+
+/* Home: centre the hero so it lines up with the install command below it. */
+.VPHome .VPHero .container,
+.VPHome .VPHero .main { text-align: center; margin: 0 auto; }
+.VPHome .VPHero .heading { align-items: center; }
+.VPHome .VPHero .name,
+.VPHome .VPHero .text,
+.VPHome .VPHero .tagline { margin-left: auto; margin-right: auto; }
+.VPHome .VPHero .name,
+.VPHome .VPHero .text { max-width: 800px; }
+.VPHome .VPHero .text,
+.VPHome .VPHero .tagline { text-wrap: balance; }
+.VPHome .VPHero .actions { justify-content: center; }
+.VPHome .VPHero { padding-bottom: 32px; }

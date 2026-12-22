@@ -1,8 +1,18 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 
 const command = "npx mcp-orbit-gateway start";
 const copied = ref(false);
+const downloads = ref<number | null>(null);
+
+// Live count from npm. Without an answer the page simply doesn't show it.
+onMounted(async () => {
+  try {
+    const res = await fetch("https://api.npmjs.org/downloads/point/last-month/mcp-orbit-gateway");
+    const n = res.ok ? (await res.json()).downloads : null;
+    if (typeof n === "number" && n > 0) downloads.value = n;
+  } catch {}
+});
 
 async function copy() {
   try {
@@ -25,7 +35,10 @@ async function copy() {
     </div>
     <p>
       <a href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">View on npm</a>
-      <span aria-hidden="true"> · </span>Needs Node.js 22.13 or newer. Then open the dashboard at http://127.0.0.1:8080
+      <template v-if="downloads !== null"><span aria-hidden="true"> · </span>{{ downloads.toLocaleString("en-US") }} downloads in the last 30 days</template>
+    </p>
+    <p>
+      Needs Node.js 22.13 or newer. Then open the dashboard at http://127.0.0.1:8080
     </p>
   </div>
 </template>
@@ -63,7 +76,7 @@ button {
 a { color: var(--vp-c-brand-1); font-weight: 600; }
 a:hover { text-decoration: underline; }
 button:hover { color: var(--vp-c-brand-2); }
-p { margin-top: 10px; font-size: 13px; color: var(--vp-c-text-2); }
+p { margin-top: 8px; font-size: 13px; color: var(--vp-c-text-2); }
 @media (max-width: 640px) {
   .box { gap: 8px; padding-left: 12px; }
   code { font-size: 13px; }
