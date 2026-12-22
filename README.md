@@ -10,7 +10,9 @@
   <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
 </p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/architecture.svg" alt="AI apps connect to mcp-orbit, which routes to all your MCP servers" width="900" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/demo.gif" alt="Demo: 132 tools from 8 MCP servers become 3 in Claude Code, which then searches for the right tool and calls it" width="900" /></p>
+
+<p align="center"><b>Try it in one command:</b> <code>npx mcp-orbit-gateway start</code></p>
 
 ## Why mcp-orbit?
 
@@ -26,6 +28,8 @@ The more MCP servers you connect, the worse your AI gets.
 - 🕶️ **No visibility.** You can't see what the AI actually called, or stop it from using a risky tool
 
 **How mcp-orbit fixes it**
+
+<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/architecture.svg" alt="AI apps connect to mcp-orbit, which routes to all your MCP servers" width="900" /></p>
 
 - ⚡ **Discovery mode.** The model gets 3 tiny tools (`search_tools`, `describe_tool`, `call_tool`) and looks up what it needs. The tool list stays small however many servers you add
 - 🔗 **One URL for every app.** Claude Code, Cursor, Claude Desktop, VS Code / Copilot and your own agents all connect to the same endpoint
@@ -70,6 +74,8 @@ mcp-orbit -v
 git clone https://github.com/sujay2306/mcp-orbit && cd mcp-orbit
 docker compose up -d                         # dashboard at http://localhost:8080, data in a volume
 ```
+
+⭐ **If mcp-orbit cleans up your setup, a star helps other people find it.**
 
 ## Also included
 
