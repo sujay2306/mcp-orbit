@@ -34,11 +34,7 @@ async function copy() {
         <span aria-live="polite">{{ copied ? "Copied" : "Copy" }}</span>
       </button>
     </div>
-    <pre><code><span class="prompt" aria-hidden="true">$ </span><b>{{ command }}</b>
-
-<span class="dim"># Starts the gateway on your own computer.
-# No account. Config and keys are stored locally.
-# Then open the dashboard: localhost:8080</span></code></pre>
+    <pre><code><span class="prompt" aria-hidden="true">$ </span><b>{{ command }}</b></code></pre>
     <a class="npm" href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">
       <span>View on npm</span>
       <span v-if="downloads !== null" class="dim">{{ downloads.toLocaleString("en-US") }} downloads in the last 30 days</span>
