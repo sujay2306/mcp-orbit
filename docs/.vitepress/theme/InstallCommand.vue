@@ -3,14 +3,17 @@ import { onMounted, ref } from "vue";
 
 const command = "npx mcp-orbit-gateway start";
 const copied = ref(false);
-const downloads = ref<number | null>(null);
+const downloads = ref<string | null>(null);
 
 // Live count from npm. Without an answer the page simply doesn't show it.
 onMounted(async () => {
   try {
     const res = await fetch("https://api.npmjs.org/downloads/point/last-week/mcp-orbit-gateway");
     const n = res.ok ? (await res.json()).downloads : null;
-    if (typeof n === "number" && n > 0) downloads.value = n;
+    if (typeof n === "number" && n > 0) {
+      // Round down to the hundred (502 -> "500+"); small counts stay exact.
+      downloads.value = n < 100 ? String(n) : `${(Math.floor(n / 100) * 100).toLocaleString("en-US")}+`;
+    }
   } catch {}
 });
 
@@ -37,7 +40,7 @@ async function copy() {
     <pre><code><span class="prompt" aria-hidden="true">$ </span><b>{{ command }}</b></code></pre>
     <a class="npm" href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">
       <span>View on npm</span>
-      <span v-if="downloads !== null" class="downloads"><b>{{ downloads.toLocaleString("en-US") }}</b> downloads last week</span>
+      <span v-if="downloads !== null" class="downloads"><b>{{ downloads }}</b> downloads last week</span>
     </a>
   </div>
 </template>
