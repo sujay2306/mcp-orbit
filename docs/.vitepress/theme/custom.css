@@ -46,3 +46,25 @@
   .VPFeature .box { padding: 18px; }
   .VPFeatures .item { padding: 6px 0; }
 }
+
+/* GitHub icon sits before the nav links, and stays visible on narrower desktops. */
+.VPNavBar .content-body > .menu,
+.VPNavBar .content-body > .translations,
+.VPNavBar .content-body > .appearance,
+.VPNavBar .content-body > .extra,
+.VPNavBar .content-body > .hamburger {
+  order: 2;
+}
+.VPNavBar .content-body > .VPNavBarSocialLinks.social-links {
+  order: 1;
+  margin-right: 4px;
+}
+.VPNavBar .content-body > .VPNavBarSocialLinks.social-links::before {
+  display: none;
+}
+@media (min-width: 768px) {
+  .VPNavBar .content-body > .VPNavBarSocialLinks.social-links {
+    display: flex;
+    align-items: center;
+  }
+}
