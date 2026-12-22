@@ -10,18 +10,18 @@
   <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
 </p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/demo.gif" alt="Demo: 132 tools from 8 MCP servers become 3 in Claude Code, which then searches for the right tool and calls it" width="900" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/demo.gif" alt="Demo: 8 MCP servers with 132 tools behind mcp-orbit, which lists 3 tools. Claude Code searches for the right one and calls it" width="900" /></p>
 
 <p align="center"><b>Try it in one command:</b> <code>npx mcp-orbit-gateway start</code></p>
 
 ## Why mcp-orbit?
 
-The more MCP servers you connect, the worse your AI gets.
+The more MCP servers you connect, the messier it gets.
 
 **The problem**
 
-- 🧠 **Context overload.** Every tool's description rides along with every message, before the model even sees your question
-- 🐌 **Slower, pricier, dumber.** All that noise costs money and time, and makes the model pick the wrong tool more often
+- 🧠 **Context overload.** Many MCP clients and agents send every tool's description to the model with every request
+- 🐌 **More noise.** A long tool list costs tokens and can make it harder for the model to pick the right tool
 - 🔁 **Same setup, every app.** Each server has to be configured again in Claude Code, Cursor, Claude Desktop, VS Code…
 - 🗝️ **Secrets everywhere.** API keys and logins get copied into every app's config file
 - ⏳ **Access that never ends.** The token in an MCP config usually lives forever. There's no easy way to give a teammate or a CI job access for just an hour
@@ -74,6 +74,14 @@ mcp-orbit -v
 git clone https://github.com/sujay2306/mcp-orbit && cd mcp-orbit
 docker compose up -d                         # dashboard at http://localhost:8080, data in a volume
 ```
+
+## Doesn't Claude Code already search tools?
+
+Yes. Recent versions of Claude Code hold MCP tools back and search them on demand, so discovery mode saves little context there. It helps most in clients and agents that load every tool up front.
+
+What you get in every client, Claude Code included: one endpoint to configure, one place to sign in, groups that limit what each agent can see, tokens that expire, and a log of every call.
+
+Prefer to let your client handle the tools? Use `/mcp` instead of `/mcp/discover` and it gets the full list.
 
 ⭐ **If mcp-orbit cleans up your setup, a star helps other people find it.**
 

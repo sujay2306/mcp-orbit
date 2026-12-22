@@ -6,7 +6,7 @@ description: "Discovery mode gives your AI agent three meta-tools to search MCP 
 
 ## The problem
 
-An MCP client sends the full list of tools, with their descriptions and JSON schemas, to the model on every request.
+Many MCP clients send the full list of tools, with their descriptions and JSON schemas, to the model on every request.
 A handful of servers adds up to hundreds of tools, and every one of their descriptions is sent with each request. This costs money and latency, and
 models get worse at choosing the right tool as the list grows.
 
@@ -49,7 +49,8 @@ There is no embedding model and no network call. Try it with `mcp-orbit search <
 ## When to use which mode
 
 - **Discovery** suits many tools, agents that run long sessions, or cases where you pay per token.
-- **Full** suits a small, fixed set of tools, or clients that work poorly with meta-tools.
+- **Full** suits a small, fixed set of tools, clients that work poorly with meta-tools, or clients that already search
+  tools on demand, such as recent versions of Claude Code.
 
 You can use both at once: they are just different URLs. To make discovery the default for `/mcp`, start with
 `--mode discover`.
