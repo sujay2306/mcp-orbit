@@ -3,7 +3,7 @@
 All notable changes to mcp-orbit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.2] - 2026-12-22
 
 ### Security
 - Without an admin token, the gateway now rejects requests from other websites (`Origin`) and unknown hostnames
@@ -41,5 +41,6 @@ First release.
 - Activity log with latency, errors and the calling client.
 - Dashboard (light and dark), CLI, REST API, Docker image and docs site.
 
+[0.1.2]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sujay2306/mcp-orbit/releases/tag/v0.1.0
