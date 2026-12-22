@@ -10,7 +10,7 @@
   <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
 </p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/demo.gif" alt="Demo: 8 MCP servers with 132 tools behind mcp-orbit, which lists 3 tools. Claude Code searches for the right one and calls it" width="900" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/demo.gif" alt="Demo: 8 MCP servers with 132 tools behind mcp-orbit, which lists 3 tools. John gets a token that expires in 1 hour, John's Claude Code finds and calls a tool, and the activity log shows each call" width="900" /></p>
 
 <p align="center"><b>Try it in one command:</b> <code>npx mcp-orbit-gateway start</code></p>
 
