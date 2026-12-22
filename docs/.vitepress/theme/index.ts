@@ -1,9 +1,10 @@
 import DefaultTheme from "vitepress/theme";
 import { h } from "vue";
 import Meteors from "./Meteors.vue";
+import InstallCommand from "./InstallCommand.vue";
 import "./custom.css";
 
 export default {
   extends: DefaultTheme,
-  Layout: () => h(DefaultTheme.Layout, null, { "layout-top": () => h(Meteors) }),
+  Layout: () => h(DefaultTheme.Layout, null, { "layout-top": () => h(Meteors), "home-hero-info-after": () => h(InstallCommand) }),
 };
