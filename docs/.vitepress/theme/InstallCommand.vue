@@ -8,7 +8,7 @@ const downloads = ref<number | null>(null);
 // Live count from npm. Without an answer the page simply doesn't show it.
 onMounted(async () => {
   try {
-    const res = await fetch("https://api.npmjs.org/downloads/point/last-month/mcp-orbit-gateway");
+    const res = await fetch("https://api.npmjs.org/downloads/point/last-week/mcp-orbit-gateway");
     const n = res.ok ? (await res.json()).downloads : null;
     if (typeof n === "number" && n > 0) downloads.value = n;
   } catch {}
@@ -37,7 +37,7 @@ async function copy() {
     <pre><code><span class="prompt" aria-hidden="true">$ </span><b>{{ command }}</b></code></pre>
     <a class="npm" href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">
       <span>View on npm</span>
-      <span v-if="downloads !== null" class="dim">{{ downloads.toLocaleString("en-US") }} downloads in the last 30 days</span>
+      <span v-if="downloads !== null" class="downloads"><b>{{ downloads.toLocaleString("en-US") }}</b> downloads last week</span>
     </a>
   </div>
 </template>
@@ -61,7 +61,10 @@ async function copy() {
 .bar { border-bottom: 1px solid var(--vp-c-divider); }
 .dots { display: flex; gap: 7px; }
 .title { margin-right: auto; font-size: 13px; font-weight: 500; color: var(--vp-c-text-2); }
-.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--vp-c-divider); }
+.dots i { width: 10px; height: 10px; border-radius: 50%; }
+.dots i:nth-child(1) { background: #ff5f57; }
+.dots i:nth-child(2) { background: #febc2e; }
+.dots i:nth-child(3) { background: #28c840; }
 button {
   min-width: 70px;
   padding: 3px 12px;
@@ -83,9 +86,10 @@ pre {
 }
 pre b { font-size: 16px; font-weight: 600; }
 .prompt { color: var(--vp-c-brand-1); user-select: none; }
-.dim { color: var(--vp-c-text-2); }
 .npm { flex-wrap: wrap; gap: 0 12px; padding-right: 18px; border-top: 1px solid var(--vp-c-divider); font-size: 13px; }
 .npm > span:first-child { color: var(--vp-c-brand-1); font-weight: 600; }
+.downloads { color: var(--vp-c-brand-1); }
+.downloads b { font-size: 17px; font-weight: 700; }
 .npm:hover > span:first-child { text-decoration: underline; }
 @media (min-width: 960px) and (max-width: 1150px) {
   pre { font-size: 11px; }
