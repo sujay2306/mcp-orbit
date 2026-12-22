@@ -80,6 +80,7 @@ export default defineConfig({
         ],
       },
     ],
+    socialLinks: [{ icon: "github", link: "https://github.com/sujay2306/mcp-orbit" }],
     search: { provider: "local" },
     footer: { message: "Released under the MIT License." },
   },
