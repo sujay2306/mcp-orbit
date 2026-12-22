@@ -23,12 +23,15 @@ async function copy() {
         <span aria-live="polite">{{ copied ? "Copied" : "Copy" }}</span>
       </button>
     </div>
-    <p>Needs Node.js 22.13 or newer. Then open the dashboard at http://127.0.0.1:8080</p>
+    <p>
+      <a href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">View on npm</a>
+      <span aria-hidden="true"> · </span>Needs Node.js 22.13 or newer. Then open the dashboard at http://127.0.0.1:8080
+    </p>
   </div>
 </template>
 
 <style scoped>
-.install { margin-top: 28px; }
+.install { padding: 0 24px 56px; text-align: center; }
 .box {
   display: inline-flex;
   align-items: center;
@@ -43,7 +46,7 @@ code {
   overflow-x: auto;
   white-space: nowrap;
   font-family: var(--vp-font-family-mono);
-  font-size: 16px;
+  font-size: 18px;
   color: var(--vp-c-text-1);
 }
 .prompt { color: var(--vp-c-brand-1); user-select: none; }
@@ -57,6 +60,8 @@ button {
   font-size: 14px;
   font-weight: 600;
 }
+a { color: var(--vp-c-brand-1); font-weight: 600; }
+a:hover { text-decoration: underline; }
 button:hover { color: var(--vp-c-brand-2); }
 p { margin-top: 10px; font-size: 13px; color: var(--vp-c-text-2); }
 @media (max-width: 640px) {
