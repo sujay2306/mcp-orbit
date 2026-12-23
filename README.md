@@ -4,9 +4,6 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/mcp-orbit-gateway"><img src="https://img.shields.io/npm/v/mcp-orbit-gateway?color=7c3aed&label=npm" alt="npm version" /></a>
-  <a href="https://github.com/sujay2306/mcp-orbit/actions/workflows/ci.yml"><img src="https://github.com/sujay2306/mcp-orbit/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/sujay2306/mcp-orbit/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D22.13-7c3aed" alt="Node >= 22.13" />
   <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
   <a href="https://mcpservers.org/servers/sujay2306/mcp-orbit"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
 </p>
