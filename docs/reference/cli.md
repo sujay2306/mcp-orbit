@@ -20,6 +20,16 @@ mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config serve
 `--config` loads an `mcpServers` file at startup (the same format as Claude Desktop and Cursor). `--mode` sets what
 `/mcp` serves.
 
+## stdio
+
+```bash
+mcp-orbit stdio [--db orbit.db] [--config servers.json] [--mode full|discover]
+```
+
+Serves the gateway to one client over stdin and stdout, for apps that launch MCP servers themselves. There is no web
+server, so no dashboard, groups or client tokens: use `start` for those. Pass the full path of the `--db` file you use
+with `start` to get the same servers. Servers that need a browser sign-in must be signed in through the dashboard first.
+
 ## Servers
 
 | Command | |
