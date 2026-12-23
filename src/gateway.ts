@@ -33,12 +33,13 @@ export const META_TOOLS: Tool[] = [
     description:
       "Search every tool available through this gateway. Use this first to find the right tool for a task: " +
       "describe what you want to do in plain words (e.g. 'create a github issue', 'query postgres'). " +
-      "Returns the best matching tool names with short descriptions.",
+      "Returns the best matching tool names with short descriptions, best match first, or a message saying nothing matched. " +
+      "It only searches and never runs a tool. If nothing fits, try again with different words.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "What you want to do, in plain words." },
-        limit: { type: "number", description: "Max results (default 8, max 25)." },
+        query: { type: "string", description: "What you want to do, in plain words, e.g. 'list open pull requests'." },
+        limit: { type: "integer", minimum: 1, maximum: 25, default: 8, description: "Max results to return." },
       },
       required: ["query"],
     },
@@ -46,7 +47,10 @@ export const META_TOOLS: Tool[] = [
   },
   {
     name: "describe_tool",
-    description: "Get the full description and JSON input schema of a tool returned by search_tools, before calling it.",
+    description:
+      "Get the full description and JSON input schema of one tool returned by search_tools. Use this before call_tool " +
+      "when you don't already know the tool's arguments. It only reads the definition and never runs the tool. " +
+      "Returns an error if the name is unknown or not available to you.",
     inputSchema: {
       type: "object",
       properties: { name: { type: "string", description: "Exact tool name, e.g. github__create_issue." } },
@@ -56,16 +60,20 @@ export const META_TOOLS: Tool[] = [
   },
   {
     name: "call_tool",
-    description: "Call a tool found with search_tools. Pass its exact name and arguments matching its input schema.",
+    description:
+      "Run a tool found with search_tools and return its result. Pass its exact name and arguments matching its input " +
+      "schema (see describe_tool). Effects depend on the tool: it may change or delete data in the connected service, " +
+      "so check what it does first. Each call to an available tool is recorded in the gateway's activity log. " +
+      "Returns an error if the tool is not available or the call fails.",
     inputSchema: {
       type: "object",
       properties: {
         name: { type: "string", description: "Exact tool name, e.g. github__create_issue." },
-        arguments: { type: "object", description: "Arguments for the tool, matching its input schema." },
+        arguments: { type: "object", description: "Arguments for the tool, matching its input schema. Leave out if it takes none." },
       },
       required: ["name"],
     },
-    annotations: { title: "Call tool" },
+    annotations: { title: "Call tool", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   },
 ];
 
