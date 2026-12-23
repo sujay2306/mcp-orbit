@@ -82,6 +82,6 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: "github", link: "https://github.com/sujay2306/mcp-orbit" }],
     search: { provider: "local" },
-    footer: { message: "Released under the MIT License." },
+    footer: { message: 'Released under the MIT License. Listed on <a href="https://mcpservers.org/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">mcpservers.org</a>.' },
   },
 });
