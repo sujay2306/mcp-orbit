@@ -1,6 +1,6 @@
-<h1 align="center">mcp-orbit</h1>
+<h1 align="center">mcp-orbit: one MCP gateway for all your MCP servers</h1>
 
-<p align="center"><b>One MCP endpoint for all your MCP servers, without flooding your AI's context window.</b><br/>A self-hosted <b>MCP gateway</b> and proxy for Claude Code, Cursor, VS Code, Claude Desktop and your own agents.</p>
+<p align="center"><b>Too many MCP tools? Put them all behind 3, so they don't fill your AI's context window.</b><br/>A self-hosted <b>MCP gateway</b> and proxy for Claude Code, Cursor, VS Code, Claude Desktop and your own agents.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/mcp-orbit-gateway"><img src="https://img.shields.io/npm/v/mcp-orbit-gateway?color=7c3aed&label=npm" alt="npm version" /></a>
