@@ -29,3 +29,7 @@ features:
 <div style="max-width: 1100px; margin: 48px auto 0; padding: 0 24px">
   <picture><source media="(max-width: 640px)" srcset="/architecture-mobile.svg" /><img src="/architecture.svg" alt="mcp-orbit architecture" style="border-radius: 10px; border: 1px solid var(--vp-c-divider); width: 100%" /></picture>
 </div>
+
+<p style="text-align: center; margin: 32px 0 0">
+  <a href="https://mcpservers.org/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" width="163" height="20" style="display: inline-block" /></a>
+</p>
