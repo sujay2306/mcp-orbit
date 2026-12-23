@@ -44,30 +44,44 @@ async function copy() {
         <span v-if="downloads !== null" class="downloads"><b>{{ downloads }}</b> downloads last week</span>
       </a>
     </div>
-    <a class="listed" href="https://mcpservers.org/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
-      <img src="/mcpservers-icon.png" alt="" width="22" height="22" /><span>Listed on <b>mcpservers.org</b></span>
-    </a>
+    <div class="listed">
+      <span>Listed on</span>
+      <a href="https://mcpservers.org/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
+        <img src="/mcpservers-icon.png" alt="" width="22" height="22" />mcpservers.org
+      </a>
+      <a href="https://glama.ai/mcp/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
+        <img src="/glama-icon.svg" alt="" width="22" height="22" />Glama
+      </a>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .install { width: 100%; text-align: center; }
 .listed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  line-height: 22px;
+}
+.listed a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
-  padding: 5px 14px 5px 8px;
+  padding: 4px 13px 4px 6px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 999px;
   background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-2);
-  font-size: 13px;
-  line-height: 20px;
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
   transition: border-color 0.2s;
 }
-.listed:hover { border-color: var(--vp-c-brand-1); }
-.listed b { color: var(--vp-c-brand-1); font-weight: 600; }
+.listed a:hover { border-color: var(--vp-c-brand-1); }
 .listed img { width: 22px; height: 22px; padding: 2px; border-radius: 6px; background: #fff; }
 .terminal {
   width: 100%;
