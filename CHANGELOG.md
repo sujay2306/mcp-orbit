@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-23
+
+### Changed
+- The README, and so the npm page, shows the mcp-orbit logo.
+
 ## [0.1.3] - 2026-12-23
 
 ### Added
