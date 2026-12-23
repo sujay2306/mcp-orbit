@@ -8,6 +8,7 @@
   <a href="https://github.com/sujay2306/mcp-orbit/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.13-7c3aed" alt="Node >= 22.13" />
   <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
+  <a href="https://mcpservers.org/servers/sujay2306/mcp-orbit"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
 </p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/demo.gif" alt="Demo: 8 MCP servers with 132 tools behind mcp-orbit, which lists 3 tools. John gets a token that expires in 1 hour, John's Claude Code finds and calls a tool, and the activity log shows each call" width="900" /></p>
