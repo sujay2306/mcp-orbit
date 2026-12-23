@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/sujay2306/mcp-orbit/main/docs/public/favicon.svg" alt="mcp-orbit logo" width="96" height="96" /></p>
+
 <h1 align="center">mcp-orbit: one MCP gateway for all your MCP servers</h1>
 
 <p align="center"><b>Too many MCP tools? Put them all behind 3, so they don't fill your AI's context window.</b><br/>A self-hosted <b>MCP gateway</b> and proxy for Claude Code, Cursor, VS Code, Claude Desktop and your own agents.</p>
