@@ -5,11 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-23
+
 ### Added
 - `mcp-orbit stdio` serves the gateway to a single client over stdin and stdout, without a web server.
 
 ### Changed
 - Clearer descriptions for `search_tools`, `describe_tool` and `call_tool`.
+- The README and npm description now lead with the problem mcp-orbit solves.
 
 ## [0.1.2] - 2026-12-22
 
