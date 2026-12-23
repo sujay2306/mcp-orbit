@@ -29,23 +29,46 @@ async function copy() {
 </script>
 
 <template>
-  <div class="terminal">
-    <div class="bar">
-      <span class="dots" aria-hidden="true"><i /><i /><i /></span>
-      <span class="title">Runs on your machine</span>
-      <button type="button" aria-label="Copy install command" @click="copy">
-        <span aria-live="polite">{{ copied ? "Copied" : "Copy" }}</span>
-      </button>
+  <div class="install">
+    <div class="terminal">
+      <div class="bar">
+        <span class="dots" aria-hidden="true"><i /><i /><i /></span>
+        <span class="title">Runs on your machine</span>
+        <button type="button" aria-label="Copy install command" @click="copy">
+          <span aria-live="polite">{{ copied ? "Copied" : "Copy" }}</span>
+        </button>
+      </div>
+      <pre><code><span class="prompt" aria-hidden="true">$ </span><b>{{ command }}</b></code></pre>
+      <a class="npm" href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">
+        <span>View on npm</span>
+        <span v-if="downloads !== null" class="downloads"><b>{{ downloads }}</b> downloads last week</span>
+      </a>
     </div>
-    <pre><code><span class="prompt" aria-hidden="true">$ </span><b>{{ command }}</b></code></pre>
-    <a class="npm" href="https://www.npmjs.com/package/mcp-orbit-gateway" target="_blank" rel="noreferrer">
-      <span>View on npm</span>
-      <span v-if="downloads !== null" class="downloads"><b>{{ downloads }}</b> downloads last week</span>
+    <a class="listed" href="https://mcpservers.org/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
+      <img src="/mcpservers-icon.png" alt="" width="22" height="22" /><span>Listed on <b>mcpservers.org</b></span>
     </a>
   </div>
 </template>
 
 <style scoped>
+.install { width: 100%; text-align: center; }
+.listed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 5px 14px 5px 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  line-height: 20px;
+  transition: border-color 0.2s;
+}
+.listed:hover { border-color: var(--vp-c-brand-1); }
+.listed b { color: var(--vp-c-brand-1); font-weight: 600; }
+.listed img { width: 22px; height: 22px; padding: 2px; border-radius: 6px; background: #fff; }
 .terminal {
   width: 100%;
   overflow: hidden;
