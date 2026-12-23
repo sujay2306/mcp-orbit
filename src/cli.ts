@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
-import { start } from "./index.js";
+import { start, startStdio } from "./index.js";
 import { VERSION } from "./gateway.js";
 
 const HELP = `mcp-orbit ${VERSION} — one MCP endpoint for all your MCP servers
 
 Usage:
   mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover]
+  mcp-orbit stdio [--db orbit.db] [--config servers.json] [--mode full|discover]   serve one client over stdin/stdout
 
   mcp-orbit register --name <name> --url <url> [--sse] [--bearer <token>] [--header K=V]... [--description <text>]
   mcp-orbit register --name <name> --command <cmd> [--env K=V]... -- [args...]
@@ -31,7 +32,7 @@ Environment:
   ORBIT_ADMIN_TOKEN   when set on the server, required for the API and MCP endpoints
   ORBIT_PUBLIC_URL    external URL of the gateway (used for OAuth redirects), default http://<host>:<port>
   ORBIT_ALLOWED_HOSTS extra hostnames to accept when no admin token is set (comma-separated)
-  ORBIT_PORT, ORBIT_HOST, ORBIT_DB, ORBIT_CONFIG, ORBIT_MODE   defaults for \`start\`
+  ORBIT_PORT, ORBIT_HOST, ORBIT_DB, ORBIT_CONFIG, ORBIT_MODE   defaults for \`start\` (and \`stdio\`, where they apply)
 `;
 
 const base = (process.env.ORBIT_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
@@ -113,6 +114,15 @@ async function main() {
         defaultMode: mode,
         publicUrl: process.env.ORBIT_PUBLIC_URL || null,
         allowedHosts: process.env.ORBIT_ALLOWED_HOSTS?.split(","),
+      });
+    }
+    case "stdio": {
+      const mode = (o.mode ?? process.env.ORBIT_MODE ?? "full") as "full" | "discover";
+      if (mode !== "full" && mode !== "discover") throw new Error("--mode must be full or discover");
+      return startStdio({
+        dbPath: o.db ?? process.env.ORBIT_DB ?? "orbit.db",
+        configPath: o.config ?? process.env.ORBIT_CONFIG ?? null,
+        mode,
       });
     }
     case "register": {

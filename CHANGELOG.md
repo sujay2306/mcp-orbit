@@ -3,6 +3,14 @@
 All notable changes to mcp-orbit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `mcp-orbit stdio` serves the gateway to a single client over stdin and stdout, without a web server.
+
+### Changed
+- Clearer descriptions for `search_tools`, `describe_tool` and `call_tool`.
+
 ## [0.1.2] - 2026-12-22
 
 ### Security
