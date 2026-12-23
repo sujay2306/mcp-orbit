@@ -45,7 +45,7 @@ async function copy() {
       </a>
     </div>
     <a class="listed" href="https://mcpservers.org/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
-      <span class="check" aria-hidden="true">✓</span>Listed on <b>mcpservers.org</b>
+      <img src="/mcpservers-icon.png" alt="" width="22" height="22" /><span>Listed on <b>mcpservers.org</b></span>
     </a>
   </div>
 </template>
@@ -55,9 +55,9 @@ async function copy() {
 .listed {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 16px;
-  padding: 5px 14px;
+  padding: 5px 14px 5px 8px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 999px;
   background: var(--vp-c-bg-soft);
@@ -68,7 +68,7 @@ async function copy() {
 }
 .listed:hover { border-color: var(--vp-c-brand-1); }
 .listed b { color: var(--vp-c-brand-1); font-weight: 600; }
-.check { color: var(--vp-c-brand-1); font-weight: 700; }
+.listed img { width: 22px; height: 22px; padding: 2px; border-radius: 6px; background: #fff; }
 .terminal {
   width: 100%;
   overflow: hidden;
