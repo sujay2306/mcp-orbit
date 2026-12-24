@@ -26,6 +26,8 @@ Everything the dashboard does goes through this API. All paths are under `/api`.
 | POST | `/servers/:name/authorize` | starts OAuth; returns `{ authUrl }` to open |
 | GET | `/discover/local` | servers found in local app configs |
 | POST | `/discover/local/import` | `{ ids: string[] }` |
+| GET | `/discover/connectors` | claude.ai connectors Claude Code has seen, each `available`, `unknown` or `claude-only` |
+| POST | `/discover/connectors/import` | `{ ids: string[] }`; only `available` ones are added |
 
 Header and env values are never returned, only their names.
 
