@@ -30,6 +30,9 @@ mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config serve
 `--config` loads an `mcpServers` file at startup (the same format as Claude Desktop and Cursor). `--mode` sets what
 `/mcp` serves.
 
+The first start in a terminal plays a second of confetti, then creates `~/.mcp-orbit/welcomed` so it does not repeat.
+It never plays in CI, Docker or piped output, or with `NO_COLOR` set.
+
 In a terminal, each call is printed as it happens. Colours are off when output is piped or `NO_COLOR` is set.
 
 ## stdio
