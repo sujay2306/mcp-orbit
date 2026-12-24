@@ -9,7 +9,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - Clearer steps in `mcp-orbit demo`: use a second terminal, start a new Claude session, and ask for `orbit-demo` by name.
-- Celebrations in the dashboard show a large message in the middle of the page instead of a small one at the bottom.
+- Milestones in the dashboard show a large message in the middle of the page, without confetti. The terminal still has
+  confetti on the first start.
 - The `claude mcp add` command printed by `demo` and `start` uses `-s user`, so it works in every folder.
 
 ## [0.2.0] - 2026-12-24

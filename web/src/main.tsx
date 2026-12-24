@@ -4,7 +4,7 @@ import "./styles.css";
 import { api, TOKEN_KEY, Unauthorized, type Overview } from "./api";
 import { Icon, Logo } from "./icons";
 import { ToastProvider, useData } from "./ui";
-import { celebrate } from "./confetti";
+import { celebrate } from "./celebrate";
 import { ActivityPage, ConnectPage, GroupsPage, OverviewPage, ServersPage, TokensPage, ToolsPage } from "./pages";
 
 const PAGES = [
@@ -48,7 +48,7 @@ function App() {
     setTheme(next);
   };
   const [authKey, setAuthKey] = useState(0);
-  // Check often until the first server connects, so the confetti follows right after.
+  // Check often until the first server connects, so the message follows right after.
   const waiting = !localStorage.getItem(CELEBRATED_KEY);
   const { data: o, error } = useData(() => api<Overview>("GET", "/overview"), [authKey, waiting], waiting ? 1000 : 5000);
 
@@ -60,7 +60,7 @@ function App() {
     celebrate("You're in orbit 🚀");
   }, [o, online]);
 
-  // Then the first, 100th and 1,000th call. A browser new to this gateway notes where it is without a party.
+  // Then the first, 100th and 1,000th call. A browser new to this gateway notes where it is without a message.
   const appCalls = o?.appCalls;
   useEffect(() => {
     if (appCalls === undefined || document.hidden) return;

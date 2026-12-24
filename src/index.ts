@@ -74,7 +74,7 @@ export async function startStdio(opts: StdioOptions) {
   await server.connect(new StdioServerTransport());
 }
 
-/** Successful tool calls from AI apps worth a cheer. The dashboard has the same list, with confetti. */
+/** Successful tool calls from AI apps worth a cheer. The dashboard has the same list. */
 const MILESTONES: Record<number, string> = {
   1: "First tool call from your AI app!",
   100: "100 tool calls!",
