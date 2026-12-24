@@ -36,6 +36,12 @@ Requires Node.js 22.13 or newer.
 - `npm run build && npm test` must pass.
 - Update the docs in `docs/` when you change a flag, endpoint or user-facing behaviour.
 
+## Releases
+
+Add a line under **Unreleased** in `CHANGELOG.md` with each change, and leave the version in `package.json` alone.
+Merging never publishes anything. A maintainer releases from **Actions → Release to npm → Run workflow** by picking
+`patch`, `minor` or `major`. Tick **Preview only** to test it and see the notes without publishing.
+
 ## License of contributions
 
 By submitting a contribution you agree that it is licensed under the project's [MIT License](LICENSE).
