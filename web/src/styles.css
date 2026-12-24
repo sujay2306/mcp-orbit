@@ -245,6 +245,10 @@ pre.code { margin: 0; padding: 12px 14px; border-radius: 6px; overflow: auto; ba
 .checklist label:last-child { border-bottom: 0; }
 .checklist label:hover { background: var(--hover); }
 .checklist .group-head { padding: 8px 16px; font-size: 13px; color: var(--faint); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.checklist .group-head .fs-xs { margin-top: 2px; }
+.checklist .conn-rest { display: grid; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.checklist .conn-rest:last-child { border-bottom: 0; }
+.checklist .conn-rest.dim .pill { opacity: 0.55; }
 input[type="checkbox"] { accent-color: var(--accent); }
 
 /* ---------- color accents ---------- */

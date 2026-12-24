@@ -98,7 +98,7 @@ function tomlValue(v: string): unknown {
   }
 }
 
-const slug = (s: string) =>
+export const slug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "server";
 
 /** Expands ${VAR} and ${VAR:-default} the way Claude Code does in .mcp.json. */
@@ -172,6 +172,13 @@ export function discoverLocal(): Found[] {
   add("Codex", "user", codex, readCodexToml(codex));
 
   return found;
+}
+
+/** Names of the claude.ai connectors Claude Code has seen, such as "claude.ai Linear". Names only: no URLs or tokens. */
+export function discoverClaudeConnectors(): string[] {
+  const names = readJson(join(H, ".claude.json"))?.claudeAiMcpEverConnected;
+  if (!Array.isArray(names)) return [];
+  return [...new Set(names.filter((n): n is string => typeof n === "string" && n.trim() !== ""))];
 }
 
 /** Same server, regardless of name: same URL, or same command line. */

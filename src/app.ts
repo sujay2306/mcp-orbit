@@ -7,7 +7,8 @@ import { Gateway, META_TOOLS, VERSION, type Mode } from "./gateway.js";
 import { catalog, estimateTokens, exposedTool, searchTools } from "./catalog.js";
 import { parseDuration } from "./duration.js";
 import { browserGuard, escapeHtml, requireJson } from "./security.js";
-import { discoverLocal, expand, expandMap, sameTarget } from "./discover.js";
+import { discoverClaudeConnectors, discoverLocal, expand, expandMap, sameTarget, slug } from "./discover.js";
+import { matchConnector } from "./connectors.js";
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
 
@@ -345,6 +346,62 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
       if (seen.has(name) || store.listServers().some((m) => sameTarget(m, f.record))) continue;
       seen.add(name);
       records.push(store.upsertServer({ ...f.record, name, description: `from ${f.client}` }));
+    }
+    await Promise.all(records.map((r) => manager.add(r)));
+    return c.json(records.map((r) => serverView(r.name)), 201);
+  });
+
+  // Connectors added on claude.ai: only their names are on disk, so each is looked up in the list of known servers.
+  const connectorView = () => {
+    const mine = store.listServers();
+    const order = { available: 0, unknown: 1, "claude-only": 2 };
+    return discoverClaudeConnectors()
+      .map((id) => {
+        const known = matchConnector(id);
+        const name = known?.name ?? (id.replace(/^claude\.ai\s+/i, "") || id);
+        const status: keyof typeof order = !known ? "unknown" : known.url ? "available" : "claude-only";
+        const url = known?.url ?? null;
+        const same = url ? mine.find((m) => m.transport !== "stdio" && m.url === url) : undefined;
+        const wanted = slug(name);
+        const nameTaken = mine.some((m) => m.name === wanted);
+        return {
+          id,
+          name,
+          status,
+          url,
+          transport: url ? known!.transport : null,
+          imported: same?.name ?? null,
+          suggestedName: same ? same.name : nameTaken ? `${wanted.slice(0, 41)}-claude` : wanted,
+        };
+      })
+      .sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name));
+  };
+
+  api.get("/discover/connectors", (c) => c.json(connectorView()));
+
+  // Only names Claude Code recorded can be imported, and the URL always comes from the built-in list, never the request.
+  api.post("/discover/connectors/import", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { ids?: unknown };
+    const wanted = new Set(Array.isArray(body?.ids) ? body.ids : []);
+    const seen = new Set<string>();
+    const records = [];
+    for (const v of connectorView()) {
+      if (!wanted.has(v.id) || v.status !== "available" || v.imported || !v.url || !v.transport) continue;
+      if (seen.has(v.url) || seen.has(v.suggestedName)) continue;
+      seen.add(v.url).add(v.suggestedName);
+      records.push(
+        store.upsertServer({
+          name: v.suggestedName,
+          transport: v.transport,
+          description: "from Claude connectors",
+          url: v.url,
+          headers: {},
+          command: null,
+          args: [],
+          env: {},
+          cwd: null,
+        }),
+      );
     }
     await Promise.all(records.map((r) => manager.add(r)));
     return c.json(records.map((r) => serverView(r.name)), 201);

@@ -44,6 +44,7 @@ before(async () => {
       orbit: { type: "http", url: `http://localhost:${port}/mcp/discover` },
     },
     projects: { "/tmp/proj": { mcpServers: { linear: { type: "http", url: "https://mcp.linear.app/mcp" } } } },
+    claudeAiMcpEverConnected: ["claude.ai Linear", "claude.ai Gmail", "claude.ai Some Unknown Thing", 42, "claude.ai Linear"],
   }));
   writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { linear: { url: "https://mcp.linear.app/mcp" }, api: { url: "https://${ORBIT_TEST_HOST}/mcp" } } }));
   proc = spawn(process.execPath, [join(root, "dist/cli.js"), "start", "--port", String(port), "--db", join(dir, "t.db")], {
@@ -175,4 +176,40 @@ test("discovers servers configured in local apps", async () => {
   assert.equal(byName.orbit, undefined);
   const r = await api("POST", "/discover/local/import", { ids: [byName["Demo Copy"].id] });
   assert.equal(r.body.length, 0, "already-registered servers are not imported twice");
+});
+
+test("lists the claude.ai connectors Claude Code has seen", async () => {
+  const { status, body } = await api("GET", "/discover/connectors");
+  assert.equal(status, 200);
+  // the number and the repeated name are dropped
+  assert.equal(body.length, 3);
+  const byId = Object.fromEntries(body.map((v) => [v.id, v]));
+  assert.deepEqual(byId["claude.ai Linear"], {
+    id: "claude.ai Linear",
+    name: "Linear",
+    status: "available",
+    url: "https://mcp.linear.app/mcp",
+    transport: "http",
+    imported: null,
+    suggestedName: "linear",
+  });
+  // a connector that only exists inside Claude has no URL to add
+  assert.deepEqual(
+    { ...byId["claude.ai Gmail"], suggestedName: undefined },
+    { id: "claude.ai Gmail", name: "Gmail", status: "claude-only", url: null, transport: null, imported: null, suggestedName: undefined },
+  );
+  const unknown = byId["claude.ai Some Unknown Thing"];
+  assert.deepEqual([unknown.name, unknown.status, unknown.url, unknown.suggestedName], ["Some Unknown Thing", "unknown", null, "some-unknown-thing"]);
+  assert.deepEqual(body.map((v) => v.status), ["available", "unknown", "claude-only"]);
+});
+
+test("only connectors with a known server can be imported", async () => {
+  const names = async () => (await api("GET", "/servers")).body.map((s) => s.name).sort();
+  const before = await names();
+  for (const ids of [["claude.ai Notion"], ["https://evil.example/mcp"], ["claude.ai Gmail"], ["claude.ai Some Unknown Thing"], "claude.ai Gmail"]) {
+    const r = await api("POST", "/discover/connectors/import", { ids });
+    assert.equal(r.status, 201);
+    assert.deepEqual(r.body, []);
+  }
+  assert.deepEqual(await names(), before);
 });
