@@ -56,7 +56,7 @@ mcp-orbit token create support-bot --group support   # can only reach /groups/su
 ```
 
 The token is printed once. The gateway stores only its SHA-256 hash. The activity log shows the token name as the
-client.
+client. It records which tool ran, but not its arguments or results.
 
 ## Expiring tokens
 
