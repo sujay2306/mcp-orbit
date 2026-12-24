@@ -5,6 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The checklist shows how to make the first tool call as soon as a server is online, instead of waiting for the
+  "Connect your AI app" step to tick.
+
 ## [0.3.2] - 2026-12-24
 
 ### Added

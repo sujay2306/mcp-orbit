@@ -12,6 +12,8 @@ interface Step {
   title: string;
   done: boolean;
   body: ReactNode;
+  /** Shows the body even when an earlier step is still open. */
+  open?: boolean;
 }
 
 function Waiting({ children }: { children: string }) {
@@ -96,6 +98,8 @@ export function Setup({ o, onImport }: { o: Overview; onImport: () => void }) {
     {
       title: "Make your first tool call",
       done: o.setup.call,
+      // A call proves the app is connected, so this never waits for the step before it to tick.
+      open: o.setup.server,
       body: (
         <>
           <p>Ask your AI app something like this. The call shows up here within seconds.</p>
@@ -147,9 +151,9 @@ export function Setup({ o, onImport }: { o: Overview; onImport: () => void }) {
           {complete ? <p className="muted">Everything is set up. Your calls appear below as they happen.</p> : (
             <ul>
               {next.map((s, i) => (
-                <li key={s.title} className={i === 0 ? "setup-now" : "setup-later"}>
+                <li key={s.title} className={i === 0 || s.open ? "setup-now" : "setup-later"}>
                   <span className="setup-tick" />
-                  <div className="grow"><b>{s.title}</b>{i === 0 && s.body}</div>
+                  <div className="grow"><b>{s.title}</b>{(i === 0 || s.open) && s.body}</div>
                 </li>
               ))}
             </ul>
