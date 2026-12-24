@@ -112,6 +112,12 @@ export async function start(opts: StartOptions) {
     publicUrl,
     serveStatic: existsSync(webDir)
       ? (a) => {
+          // Built assets have a hash in their name. Everything else is checked on each load, so an update shows up at once.
+          a.use("/*", async (c, next) => {
+            await next();
+            const asset = c.req.path.startsWith("/assets/") && !c.res.headers.get("content-type")?.includes("text/html");
+            c.header("cache-control", asset ? "public, max-age=31536000, immutable" : "no-cache");
+          });
           a.use("/*", serveStatic({ root: webDir }));
           a.get("*", (c) => c.html(readFileSync(join(webDir, "index.html"), "utf8")));
         }

@@ -5,6 +5,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-24
+
+### Changed
+- Clearer setup steps: connecting Claude Code is now two numbered commands, and the page says what it is waiting for.
+- The checklist says when servers need you to sign in.
+
+### Fixed
+- After an update, the browser could keep showing the old dashboard. It now checks for a new one on each load, and an
+  open dashboard reloads itself when the gateway is updated.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
@@ -96,6 +106,7 @@ First release.
 - Activity log with latency, errors and the calling client.
 - Dashboard (light and dark), CLI, REST API, Docker image and docs site.
 
+[0.3.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.4...v0.2.0
