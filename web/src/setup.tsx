@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { Overview } from "./api";
+import { api, type Overview, type Server } from "./api";
 import { Icon } from "./icons";
-import { Code } from "./ui";
+import { useSignIn } from "./signin";
+import { Code, useData } from "./ui";
 
 // "started" once shown with steps left, "folded" while the steps are hidden, "finished" when all are done, and "closed"
 // once dismissed, which is only possible after finishing.
@@ -15,6 +16,21 @@ interface Step {
 
 function Waiting({ children }: { children: string }) {
   return <div className="setup-wait fs-sm" role="status"><span className="dot" />{children}</div>;
+}
+
+/** The servers waiting for a sign-in, each with its own button, so setup never leaves the page. */
+function SignIns({ count }: { count: number }) {
+  const { data: servers, reload } = useData(() => api<Server[]>("GET", "/servers"), [count], 2000);
+  const signIn = useSignIn(reload);
+  const waiting = (servers ?? []).filter((s) => s.status === "auth");
+  return (
+    <div className="note warn setup-auth">
+      <div>{count === 1 ? "1 server needs" : `${count} servers need`} you to sign in before {count === 1 ? "its" : "their"} tools work. Each opens in a new tab.</div>
+      <div className="setup-signins">
+        {waiting.map((s) => <button key={s.name} className="btn sm" onClick={() => signIn(s.name)}>Sign in to {s.name}</button>)}
+      </div>
+    </div>
+  );
 }
 
 /** After finishing a step on another page, go back to the checklist if it is still in progress. */
@@ -38,7 +54,7 @@ export function SetupBar({ o }: { o: Overview }) {
 }
 
 /** The getting-started checklist. A gateway that was already set up before this browser saw it never shows it. */
-export function Setup({ o }: { o: Overview }) {
+export function Setup({ o, onImport }: { o: Overview; onImport: () => void }) {
   const [state, setState] = useState(() => localStorage.getItem(SETUP_KEY));
   const save = (s: string) => (localStorage.setItem(SETUP_KEY, s), setState(s));
 
@@ -47,10 +63,17 @@ export function Setup({ o }: { o: Overview }) {
     {
       title: "Add your first MCP server",
       done: o.setup.server,
-      body: (
+      body: o.servers.auth > 0 ? (
+        <p>Your servers are added. Sign in to one of them above to finish this step.</p>
+      ) : o.servers.error > 0 ? (
         <>
-          <p>Bring in the servers you already use in Claude Code, Cursor and other apps, or add one by hand.</p>
-          <a className="btn primary" href="#/servers/import">Import from your apps</a>
+          <p>Your servers are added, but none could connect yet.</p>
+          <a className="btn primary" href="#/servers">See what went wrong</a>
+        </>
+      ) : (
+        <>
+          <p>Bring in the servers you already use in Claude Code, Cursor and other apps, or <a href="#/servers">add one by hand</a>.</p>
+          <button className="btn primary" onClick={onImport}>Import from your apps</button>
         </>
       ),
     },
@@ -111,12 +134,7 @@ export function Setup({ o }: { o: Overview }) {
       <div className={`meter ${folded ? "last" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done.length}>
         <div style={{ width: `${(done.length / steps.length) * 100}%` }} />
       </div>
-      {!folded && !complete && o.servers.auth > 0 && (
-        <div className="note warn row between setup-auth">
-          <span>{o.servers.auth === 1 ? "1 server needs" : `${o.servers.auth} servers need`} you to sign in before {o.servers.auth === 1 ? "its" : "their"} tools work.</span>
-          <a className="btn sm" href="#/servers">Sign in</a>
-        </div>
-      )}
+      {!folded && !complete && o.servers.auth > 0 && <SignIns count={o.servers.auth} />}
       {!folded && <div className="setup-cols">
         <div>
           <h4>Completed</h4>

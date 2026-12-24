@@ -2,13 +2,15 @@ import { useMemo, useState } from "react";
 import { api, type Call, type Group, type Overview, type Server, type Token, type ToolInfo } from "./api";
 import { Icon } from "./icons";
 import { backToSetup, Setup } from "./setup";
+import { useSignIn } from "./signin";
 import { Code, Drawer, Empty, Modal, ToolName, fmt, useData, useToast } from "./ui";
 
 const origin = window.location.origin;
 
 // =================================================================== Overview
 export function OverviewPage({ go }: { go: (p: string) => void }) {
-  const { data: o } = useData(() => api<Overview>("GET", "/overview"), [], 2000);
+  const [importing, setImporting] = useState(false);
+  const { data: o, reload } = useData(() => api<Overview>("GET", "/overview"), [], 2000);
   const fresh = useFreshLocal(o?.servers.total);
   if (!o) return <Loading />;
 
@@ -29,8 +31,9 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
       <Head title="Overview" sub="Everything flowing through your gateway.">
         <a className="btn" href="#/connect"><Icon.connect /> Connect a client</a>
       </Head>
-      <Setup o={o} />
-      {o.servers.total > 0 && <ImportBanner fresh={fresh} onImport={() => go("servers/import")} />}
+      <Setup o={o} onImport={() => setImporting(true)} />
+      {o.servers.total > 0 && <ImportBanner fresh={fresh} onImport={() => setImporting(true)} />}
+      {importing && <ImportLocal onClose={() => setImporting(false)} onDone={() => (setImporting(false), reload())} />}
 
       <div className="grid g4">
         <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} icon={Icon.servers} tint="blue" />
@@ -121,22 +124,7 @@ export function ServersPage() {
   };
   const [busy, setBusy] = useState<string | null>(null);
 
-  const signIn = async (name: string) => {
-    // Open the tab synchronously so the browser doesn't block it as a popup.
-    const win = window.open("about:blank", "_blank");
-    try {
-      const r = await api<{ authUrl: string | null }>("POST", `/servers/${name}/authorize`);
-      if (r.authUrl && win) win.location.href = r.authUrl;
-      else {
-        win?.close();
-        toast(`${name} is connected`);
-      }
-      reload();
-    } catch (e) {
-      win?.close();
-      toast((e as Error).message, true);
-    }
-  };
+  const signIn = useSignIn(reload);
 
   const act = async (name: string, fn: () => Promise<unknown>, msg: string) => {
     setBusy(name);
