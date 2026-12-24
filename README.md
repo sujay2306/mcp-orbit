@@ -53,6 +53,14 @@ The more MCP servers you connect, the messier it gets.
 
 Needs Node.js 22.13 or newer.
 
+**Just looking?** Start a throwaway gateway with dice, a magic 8-ball and a rocket countdown. No accounts, nothing saved:
+
+```bash
+npx mcp-orbit-gateway demo
+```
+
+**Set it up for real:**
+
 ```bash
 npx mcp-orbit-gateway start                  # dashboard at http://127.0.0.1:8080
 npx mcp-orbit-gateway discover --import all  # bring in servers from Claude Code, Cursor, Claude Desktop, ...

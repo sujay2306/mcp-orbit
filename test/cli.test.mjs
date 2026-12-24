@@ -1,0 +1,60 @@
+// The parts of the CLI people meet first. Run `npm run build` first.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+const cli = join(dirname(fileURLToPath(import.meta.url)), "..", "dist/cli.js");
+const { FORCE_COLOR, ...env } = process.env;
+const run = (...args) => spawnSync(process.execPath, [cli, ...args], { env, encoding: "utf8", timeout: 10_000 });
+
+test("a mistyped command gets a suggestion and fails", () => {
+  const r = run("strat");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Did you mean `mcp-orbit start`/);
+  assert.doesNotMatch(run("xyzzyplugh").stderr, /Did you mean/);
+});
+
+test("piped output has no colour codes", () => {
+  const r = run("help");
+  assert.equal(r.status, 0);
+  assert.doesNotMatch(r.stdout, /\x1b/);
+});
+
+test("a port that is taken is explained", async () => {
+  const busy = createServer();
+  await new Promise((r) => busy.listen(0, "127.0.0.1", r));
+  try {
+    const r = run("demo", "--port", String(busy.address().port));
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /already in use/);
+    assert.doesNotMatch(r.stderr, /\n\s+at /);
+  } finally {
+    busy.close();
+  }
+});
+
+test("demo serves the toy tools", async () => {
+  const port = 20000 + Math.floor(Math.random() * 1000);
+  const p = spawn(process.execPath, [cli, "demo", "--port", String(port)], { env, stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    let out = "";
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error(`demo did not start:\n${out}`)), 10_000);
+      p.stdout.on("data", (d) => (out += d).includes("✓ toys") && (clearTimeout(t), resolve()));
+    });
+    const c = new Client({ name: "demo-test", version: "1" });
+    await c.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp/discover`)));
+    const found = await c.callTool({ name: "search_tools", arguments: { query: "roll dice" } });
+    assert.match(found.content[0].text.split("\n")[0], /toys__roll_dice/);
+    const r = await c.callTool({ name: "call_tool", arguments: { name: "toys__roll_dice", arguments: { count: 3 } } });
+    assert.match(r.content[0].text, /🎲 \d \+ \d \+ \d = \d+/);
+    await c.close();
+  } finally {
+    p.kill();
+  }
+});
