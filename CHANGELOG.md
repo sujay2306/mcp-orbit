@@ -5,6 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Import now lists the connectors you added on claude.ai. Ones with a known public server, such as Linear, Notion or
+  Atlassian, can be added with one click and a sign-in. The rest are shown with the reason they cannot be added.
+
 ## [0.3.3] - 2026-12-24
 
 ### Changed

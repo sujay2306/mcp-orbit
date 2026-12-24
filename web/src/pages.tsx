@@ -341,13 +341,31 @@ interface LocalServer {
   suggestedName: string;
 }
 
+/** A connector added on claude.ai. Only `available` ones have a known address and can be added here. */
+interface ClaudeConnector {
+  id: string;
+  name: string;
+  status: "available" | "claude-only" | "unknown";
+  url: string | null;
+  transport: "http" | "sse" | null;
+  imported: string | null;
+  suggestedName: string;
+}
+
 function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: (online: boolean) => void }) {
   const toast = useToast();
   const { data: found, error } = useData(() => api<LocalServer[]>("GET", "/discover/local"));
+  // Older gateways don't have this route, so a failure here just means no connectors.
+  const { data: conns } = useData(() => api<ClaudeConnector[]>("GET", "/discover/connectors").then((c) => (Array.isArray(c) ? c : []), () => [] as ClaudeConnector[]));
   const [picked, setPicked] = useState<Set<string> | null>(null);
+  const [cpicked, setCpicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const fresh = (found ?? []).filter((f) => !f.imported);
   const sel = picked ?? new Set(fresh.map((f) => f.id));
+  const available = (conns ?? []).filter((c) => c.status === "available");
+  const unknown = (conns ?? []).filter((c) => c.status === "unknown");
+  const claudeOnly = (conns ?? []).filter((c) => c.status === "claude-only");
+  const total = sel.size + cpicked.size;
   const byClient = useMemo(() => {
     const m = new Map<string, LocalServer[]>();
     for (const f of found ?? []) m.set(f.client, [...(m.get(f.client) ?? []), f]);
@@ -358,29 +376,38 @@ function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: (online
     n.has(id) ? n.delete(id) : n.add(id);
     setPicked(n);
   };
+  const cflip = (id: string) => {
+    const n = new Set(cpicked);
+    n.has(id) ? n.delete(id) : n.add(id);
+    setCpicked(n);
+  };
   const run = async () => {
     setBusy(true);
-    try {
-      const res = await api<Server[]>("POST", "/discover/local/import", { ids: [...sel] });
-      const needAuth = res.filter((s) => s.status === "auth").length;
-      toast(`Imported ${res.length} server${res.length === 1 ? "" : "s"}${needAuth ? `, ${needAuth} ${fmt.plural(needAuth, "needs", "need")} sign-in` : ""}`);
-      onDone(res.some((s) => s.status === "online"));
-    } catch (e) {
-      toast((e as Error).message, true);
-    } finally {
-      setBusy(false);
-    }
+    const res: Server[] = [];
+    const errs: string[] = [];
+    const post = (path: string, ids: Set<string>) =>
+      ids.size === 0 ? null : api<Server[]>("POST", path, { ids: [...ids] }).then((r) => res.push(...r)).catch((e) => errs.push((e as Error).message));
+    await post("/discover/local/import", sel);
+    await post("/discover/connectors/import", cpicked);
+    const needAuth = res.filter((s) => s.status === "auth").length;
+    const done = res.length ? `Imported ${res.length} server${res.length === 1 ? "" : "s"}${needAuth ? `, ${needAuth} ${fmt.plural(needAuth, "needs", "need")} sign-in` : ""}` : "";
+    // One toast at a time, so a partial failure reports both what went in and what failed.
+    if (errs.length) toast([done, ...errs].filter(Boolean).join(". "), true);
+    else toast(done || "Nothing was imported", !done);
+    setBusy(false);
+    if (res.length) onDone(res.some((s) => s.status === "online"));
   };
   return (
     <Modal title="Import from your apps" onClose={onClose} wide>
       <p className="muted" style={{ marginTop: 0 }}>
-        MCP servers found in the config files of apps on this machine. Secrets in their env and headers are copied
-        into the gateway; servers that use OAuth will ask you to sign in once.
+        MCP servers found in the config files of apps on this machine, and connectors from your Claude account. Secrets
+        in env and headers are copied into the gateway; servers that use OAuth will ask you to sign in once.
       </p>
-      {error ? <div className="note err">{error.message}</div> : !found ? <div className="faint">Scanning…</div> : found.length === 0 ? (
-        <Empty title="Nothing found">No MCP servers in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI or Codex configs.</Empty>
+      {error && <div className="note err">{error.message}</div>}
+      {(!found && !error) || (!found?.length && !conns) ? (!error && <div className="faint">Scanning…</div>) : !found?.length && !conns?.length ? (
+        !error && <Empty title="Nothing found">No MCP servers in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI or Codex configs, and no Claude connectors.</Empty>
       ) : (
-        <div className="checklist">
+        <div className={`checklist ${error ? "mt" : ""}`}>
           {byClient.map(([client, list]) => (
             <div key={client}>
               <div className="group-head">{client}</div>
@@ -400,12 +427,47 @@ function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: (online
               ))}
             </div>
           ))}
+          {!!conns?.length && (
+            <div>
+              <div className="group-head">
+                Claude connectors
+                <div className="muted fs-xs">
+                  Connectors added on claude.ai are stored in your Claude account, so their sign-in is not copied. You sign in once here after adding.
+                </div>
+              </div>
+              {available.map((c) => (
+                <label key={c.id} style={{ opacity: c.imported ? 0.55 : 1 }}>
+                  <input type="checkbox" disabled={!!c.imported} checked={!c.imported && cpicked.has(c.id)} onChange={() => cflip(c.id)} />
+                  <div className="grow">
+                    <div className="row" style={{ gap: 8 }}>
+                      <b>{c.name}</b>
+                      {c.transport && <span className="pill">{c.transport}</span>}
+                    </div>
+                    <div className="mono faint ellipsis fs-xs">{c.url}</div>
+                  </div>
+                  {c.imported ? <span className="pill green">added as {c.imported}</span> : c.suggestedName.endsWith("-claude") && <span className="pill">as {c.suggestedName}</span>}
+                </label>
+              ))}
+              {unknown.length > 0 && (
+                <div className="conn-rest">
+                  <div className="muted fs-xs">No known address. Add {fmt.plural(unknown.length, "it", "these")} by hand on the Servers page.</div>
+                  <div className="row wrap">{unknown.map((c) => <span key={c.id} className="pill">{c.name}</span>)}</div>
+                </div>
+              )}
+              {claudeOnly.length > 0 && (
+                <div className="conn-rest dim">
+                  <div className="muted fs-xs">{fmt.plural(claudeOnly.length, "Stays", "Stay")} in Claude. Hosted by Anthropic, so {fmt.plural(claudeOnly.length, "it", "they")} cannot be moved to a gateway.</div>
+                  <div className="row wrap">{claudeOnly.map((c) => <span key={c.id} className="pill">{c.name}</span>)}</div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
       <div className="row mt" style={{ justifyContent: "flex-end" }}>
         <button className="btn ghost" onClick={onClose}>Cancel</button>
-        <button className="btn primary" disabled={busy || sel.size === 0} onClick={run}>
-          {busy ? "Importing…" : `Import ${sel.size} server${sel.size === 1 ? "" : "s"}`}
+        <button className="btn primary" disabled={busy || total === 0} onClick={run}>
+          {busy ? "Importing…" : `Import ${total} server${total === 1 ? "" : "s"}`}
         </button>
       </div>
     </Modal>
