@@ -52,6 +52,9 @@ The gateway starts on `http://127.0.0.1:8080`:
 
 State (servers, groups, tokens, call log) is kept in `orbit.db` in the current directory. Use `--db` to put it elsewhere.
 
+The dashboard's home page has a short checklist: add a server, connect your AI app, make the first tool call. Steps tick
+themselves off as they happen. The sections below cover the same steps.
+
 ## Add your first servers
 
 The quickest way is to [import the servers you already use](./import):
@@ -76,7 +79,9 @@ Each server's tools appear as `<server>__<tool>`, for example `context7__query-d
 ## Point a client at it
 
 ```bash
-claude mcp add --transport http orbit http://127.0.0.1:8080/mcp/discover
+claude mcp add -s user --transport http orbit http://127.0.0.1:8080/mcp/discover ; claude
 ```
+
+This adds the gateway for every folder and opens a new Claude session. Sessions that were already open do not connect.
 
 See [Connect a client](./connect) for Cursor, Claude Desktop and VS Code.

@@ -42,7 +42,7 @@ mcp-orbit discover --import github,linear   # import some
 - The URL and headers of remote servers.
 - `${VAR}` and `${VAR:-default}` references are expanded from the gateway's environment at import time.
 
-Servers that sign in with OAuth (most hosted servers) are imported as **waiting for sign-in**. Press **Sign in** on the
+Servers that sign in with OAuth (most hosted servers) show **Needs sign-in** after the import. Press **Sign in** on the
 server card once. See [Signing in to servers](./oauth).
 
 ::: tip

@@ -774,13 +774,13 @@ export function ConnectPage({ defaultMode, authEnabled }: { defaultMode: "full" 
   const auth = authEnabled ? { Authorization: "Bearer <token>" } : undefined;
 
   const snippet = {
-    "claude-code": `claude mcp add --transport http orbit ${url}` + (authEnabled ? ` \\\n  --header "Authorization: Bearer <token>"` : ""),
+    "claude-code": `claude mcp add -s user --transport http orbit ${url}` + (authEnabled ? ` \\\n  --header "Authorization: Bearer <token>"` : "") + " ; claude",
     "claude-desktop": JSON.stringify({ mcpServers: { orbit: { command: "npx", args: ["-y", "mcp-remote", url, ...(authEnabled ? ["--header", "Authorization: Bearer <token>"] : [])] } } }, null, 2),
     cursor: JSON.stringify({ mcpServers: { orbit: { url, ...(auth ? { headers: auth } : {}) } } }, null, 2),
     vscode: JSON.stringify({ servers: { orbit: { type: "http", url, ...(auth ? { headers: auth } : {}) } } }, null, 2),
   }[client];
   const where = {
-    "claude-code": "Run this in a terminal, then start a new Claude Code session.",
+    "claude-code": "Run this in a terminal. It adds orbit to Claude Code and opens a new session.",
     "claude-desktop": "Add this to claude_desktop_config.json (Settings → Developer → Edit config), then restart Claude Desktop.",
     cursor: "Add this to ~/.cursor/mcp.json, then reload Cursor.",
     vscode: "Add this to .vscode/mcp.json in your project (or your user mcp.json).",

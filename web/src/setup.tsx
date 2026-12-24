@@ -64,10 +64,8 @@ export function Setup({ o }: { o: Overview }) {
         </>
       ) : (
         <>
-          <p><b>1.</b> Run this once in a terminal. <a href="#/connect">Not using Claude Code?</a></p>
-          <Code>{`claude mcp add -s user --transport http orbit ${window.location.origin}/mcp/discover`}</Code>
-          <p className="setup-second"><b>2.</b> Then start a <b>new</b> Claude session. Ones already open won't connect.</p>
-          <Code>claude</Code>
+          <p>Run this in a terminal. It adds orbit to Claude Code and opens a new session. <a href="#/connect">Not using Claude Code?</a></p>
+          <Code>{`claude mcp add -s user --transport http orbit ${window.location.origin}/mcp/discover ; claude`}</Code>
           <Waiting>Waiting for your AI app to connect. This ticks by itself.</Waiting>
         </>
       ),

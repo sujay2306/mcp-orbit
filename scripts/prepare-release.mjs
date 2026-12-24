@@ -1,4 +1,4 @@
-// Prepares a release: bumps the version, dates the "Unreleased" notes and writes them to a file for the GitHub release.
+// Prepares a release: bumps the version, updates server.json, dates the "Unreleased" notes and writes them to a file for the GitHub release.
 //   node scripts/prepare-release.mjs patch|minor|major|retry [notes-file]
 // "retry" keeps the version, for when an earlier release stopped before reaching npm.
 import { execFileSync } from "node:child_process";
@@ -22,6 +22,10 @@ if (kind !== "retry") {
   log = log.replace(found[0], () => `## [Unreleased]\n\n## [${next}] - ${date}\n\n${notes}\n\n`);
   log = log.replace(/^\[\d/m, (m) => `[${next}]: ${REPO}/compare/v${old}...v${next}\n${m}`);
   writeFileSync("CHANGELOG.md", log);
+  const server = JSON.parse(readFileSync("server.json", "utf8"));
+  server.version = next;
+  for (const p of server.packages) p.version = next;
+  writeFileSync("server.json", JSON.stringify(server, null, 2) + "\n");
 }
 
 const current = version();

@@ -5,6 +5,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `mcpName` and `server.json`, for listing mcp-orbit in the official MCP Registry.
+
+### Changed
+- Connecting Claude Code is one command again. It adds orbit and opens a new session.
+
 ## [0.3.1] - 2026-12-24
 
 ### Changed
