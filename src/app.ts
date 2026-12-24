@@ -1,7 +1,7 @@
 import { Hono, type Context, type Next } from "hono";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
-import type { GroupRecord, Store, ServerRecord } from "./db.js";
+import { PLAYGROUND, type GroupRecord, type Store, type ServerRecord } from "./db.js";
 import type { UpstreamManager } from "./upstream.js";
 import { Gateway, META_TOOLS, VERSION, type Mode } from "./gateway.js";
 import { catalog, estimateTokens, exposedTool, searchTools } from "./catalog.js";
@@ -208,6 +208,7 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
         savedPct: fullTokens > 0 ? Math.max(0, Math.floor((1 - discoverTokens / fullTokens) * 100)) : 0,
       },
       calls: store.callStats(since),
+      appCalls: store.appCalls(),
       recent: store.recentCalls(12),
     });
   });
@@ -373,7 +374,7 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
   api.post("/tools/:name/invoke", async (c) => {
     const body = (await c.req.json().catch(() => ({}))) as { arguments?: Record<string, unknown> };
     const started = performance.now();
-    const result = await gateway.callTool(c.req.param("name"), body.arguments ?? {}, { mode: "full", group: null, client: "playground" });
+    const result = await gateway.callTool(c.req.param("name"), body.arguments ?? {}, { mode: "full", group: null, client: PLAYGROUND });
     return c.json({ durationMs: Math.round(performance.now() - started), result });
   });
 

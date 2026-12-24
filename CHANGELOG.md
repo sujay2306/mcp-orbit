@@ -5,11 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Added
 - `mcp-orbit demo` starts a gateway with a few toy tools, so you can try it without setting up a server. Nothing is
   saved.
 - `mcp-orbit start` shows each call in the terminal as it happens, and suggests next steps when no servers are set up.
 - Confetti the first time you start the gateway in a terminal, and when the dashboard first sees a connected server.
+- The dashboard and terminal mark the first, 100th and 1,000th tool call from your AI apps.
 - Mistyped commands get a suggestion, and empty lists say what to run next.
 - `mcp-orbit token create` warns when auth is off, because tokens are not checked then. The REST API returns `enforced`.
 
@@ -75,6 +78,7 @@ First release.
 - Activity log with latency, errors and the calling client.
 - Dashboard (light and dark), CLI, REST API, Docker image and docs site.
 
+[0.2.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.4...v0.2.0
 [0.1.2]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sujay2306/mcp-orbit/releases/tag/v0.1.0

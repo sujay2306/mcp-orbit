@@ -29,6 +29,12 @@ function useHashRoute() {
 }
 
 const CELEBRATED_KEY = "orbit.celebrated";
+const MILESTONE_KEY = "orbit.milestone";
+const MILESTONES: [number, string][] = [
+  [1000, "1,000 tool calls 🎉"],
+  [100, "100 tool calls 🎉"],
+  [1, "First tool call from your AI app 🎉"],
+];
 const THEME_KEY = "orbit.theme";
 document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "light";
 
@@ -55,6 +61,19 @@ function App() {
     confetti();
     toast("You're in orbit 🚀");
   }, [o, online, toast]);
+
+  // Then the first, 100th and 1,000th call. A browser new to this gateway notes where it is without a party.
+  const appCalls = o?.appCalls;
+  useEffect(() => {
+    if (appCalls === undefined || document.hidden) return;
+    const [reached, message] = MILESTONES.find(([n]) => appCalls >= n) ?? [0, ""];
+    const seen = localStorage.getItem(MILESTONE_KEY);
+    if (seen !== null && reached <= Number(seen)) return;
+    localStorage.setItem(MILESTONE_KEY, String(reached));
+    if (seen === null) return;
+    confetti();
+    toast(message);
+  }, [o, appCalls, toast]);
 
   if (error instanceof Unauthorized) return <Login onDone={() => setAuthKey((k) => k + 1)} />;
 

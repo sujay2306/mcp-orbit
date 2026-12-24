@@ -74,6 +74,13 @@ export async function startStdio(opts: StdioOptions) {
   await server.connect(new StdioServerTransport());
 }
 
+/** Successful tool calls from AI apps worth a cheer. The dashboard has the same list, with confetti. */
+const MILESTONES: Record<number, string> = {
+  1: "First tool call from your AI app!",
+  100: "100 tool calls!",
+  1000: "1,000 tool calls!",
+};
+
 /** Whether the gateway answering at `base` is mcp-orbit. */
 async function isOrbit(base: string): Promise<boolean> {
   try {
@@ -151,10 +158,13 @@ export async function start(opts: StartOptions) {
 
   // A live feed for people watching the terminal. Piped output (Docker, systemd) stays as it was.
   if (process.stdout.isTTY) {
-    store.onCall = (c) =>
+    store.onCall = (c, appCalls) => {
       console.log(
         `  ${dim(new Date().toTimeString().slice(0, 8))} ${c.ok ? green("✓") : red("✗")} ${plain(c.target)} ${dim(`${Math.round(c.durationMs)}ms ${plain(c.client ?? "")}`)}`,
       );
+      const milestone = appCalls === null ? undefined : MILESTONES[appCalls];
+      if (milestone) console.log(`\n  ${purple("✦ • ◆")} ${bold(milestone)} ${purple("◆ • ✦")}\n`);
+    };
   }
 
   // Connect upstreams in the background so the dashboard is up immediately.
