@@ -1,8 +1,21 @@
 const COLOURS = ["#7c3aed", "#a78bfa", "#c4b5fd", "#f0abfc", "#fbbf24", "#34d399"];
 const DURATION_MS = 3000;
+const CHEER_MS = 4000;
+
+/** A big message in the middle of the page, with confetti. It never blocks clicks and goes away by itself. */
+export function celebrate(message: string) {
+  document.querySelector(".cheer")?.remove();
+  const el = document.createElement("div");
+  el.className = "cheer";
+  el.setAttribute("role", "status");
+  el.textContent = message;
+  document.body.append(el);
+  setTimeout(() => el.remove(), CHEER_MS);
+  confetti();
+}
 
 /** Two bursts of confetti over the page. Does nothing for people who prefer reduced motion. */
-export function confetti() {
+function confetti() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
