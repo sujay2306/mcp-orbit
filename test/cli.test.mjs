@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -72,5 +74,23 @@ test("starting twice says mcp-orbit is already running", async () => {
     assert.doesNotMatch(r.stderr, /EADDRINUSE|error:/);
   } finally {
     p.kill();
+  }
+});
+
+test("confetti stays out of piped output", async () => {
+  const home = mkdtempSync(join(tmpdir(), "orbit-home-"));
+  const port = 21000 + Math.floor(Math.random() * 1000);
+  const p = spawn(process.execPath, [cli, "demo", "--port", String(port)], { env: { ...env, HOME: home, USERPROFILE: home }, stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    let out = "";
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error(`demo did not start:\n${out}`)), 10_000);
+      p.stdout.on("data", (d) => (out += d).includes("Try it") && (clearTimeout(t), resolve()));
+    });
+    assert.doesNotMatch(out, /\x1b/);
+    assert.equal(existsSync(join(home, ".mcp-orbit")), false);
+  } finally {
+    p.kill();
+    rmSync(home, { recursive: true, force: true });
   }
 });
