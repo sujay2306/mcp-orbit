@@ -13,7 +13,6 @@
 ## Guides
 
 - [Getting started](https://mcp-orbit-docs.vercel.app/guide/getting-started): install, add servers, connect an app
-- [When to use mcp-orbit](https://mcp-orbit-docs.vercel.app/guide/when-to-use): good fits, poor fits and limits
 - [Connect a client](https://mcp-orbit-docs.vercel.app/guide/connect): Claude Code, Cursor, Claude Desktop, VS Code, TypeScript SDK
 - [Import from your apps](https://mcp-orbit-docs.vercel.app/guide/import): move servers you already use
 - [Discovery mode](https://mcp-orbit-docs.vercel.app/guide/discovery-mode): how tool search works and when to use it
