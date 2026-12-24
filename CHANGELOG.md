@@ -5,6 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+### Added
+- A getting-started checklist on the dashboard home page: add a server, connect your AI app, make the first call and
+  create a group. Steps tick themselves off, and you can close it at any time.
+
+### Changed
+- The checklist replaces the messages for the first server and first call. The 100th and 1,000th call still get one.
+
 ## [0.2.1] - 2026-12-24
 
 ### Changed
@@ -86,6 +95,7 @@ First release.
 - Activity log with latency, errors and the calling client.
 - Dashboard (light and dark), CLI, REST API, Docker image and docs site.
 
+[0.3.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.4...v0.2.0
 [0.1.2]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.1...v0.1.2

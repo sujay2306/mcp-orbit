@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { api, type Call, type Group, type Overview, type Server, type Token, type ToolInfo } from "./api";
 import { Icon } from "./icons";
+import { Setup } from "./setup";
 import { Code, Drawer, Empty, Modal, ToolName, fmt, useData, useToast } from "./ui";
 
 const origin = window.location.origin;
 
 // =================================================================== Overview
 export function OverviewPage({ go }: { go: (p: string) => void }) {
-  const { data: o } = useData(() => api<Overview>("GET", "/overview"), [], 4000);
+  const { data: o } = useData(() => api<Overview>("GET", "/overview"), [], 2000);
   const fresh = useFreshLocal();
   if (!o) return <Loading />;
 
@@ -28,7 +29,8 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
       <Head title="Overview" sub="Everything flowing through your gateway.">
         <a className="btn" href="#/connect"><Icon.connect /> Connect a client</a>
       </Head>
-      <ImportBanner fresh={fresh} onImport={() => go("servers/import")} />
+      <Setup o={o} />
+      {o.servers.total > 0 && <ImportBanner fresh={fresh} onImport={() => go("servers/import")} />}
 
       <div className="grid g4">
         <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} icon={Icon.servers} tint="blue" />

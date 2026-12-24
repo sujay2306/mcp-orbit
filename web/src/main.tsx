@@ -28,12 +28,10 @@ function useHashRoute() {
   return [route, (r: string) => (window.location.hash = `/${r}`)] as const;
 }
 
-const CELEBRATED_KEY = "orbit.celebrated";
 const MILESTONE_KEY = "orbit.milestone";
 const MILESTONES: [number, string][] = [
   [1000, "1,000 tool calls 🎉"],
   [100, "100 tool calls 🎉"],
-  [1, "First tool call from your AI app 🎉"],
 ];
 const THEME_KEY = "orbit.theme";
 document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "light";
@@ -48,19 +46,9 @@ function App() {
     setTheme(next);
   };
   const [authKey, setAuthKey] = useState(0);
-  // Check often until the first server connects, so the message follows right after.
-  const waiting = !localStorage.getItem(CELEBRATED_KEY);
-  const { data: o, error } = useData(() => api<Overview>("GET", "/overview"), [authKey, waiting], waiting ? 1000 : 5000);
+  const { data: o, error } = useData(() => api<Overview>("GET", "/overview"), [authKey], 5000);
 
-  // Celebrate the first connected server, once per browser. A hidden tab waits until someone is looking.
-  const online = o?.servers.online ?? 0;
-  useEffect(() => {
-    if (online === 0 || document.hidden || localStorage.getItem(CELEBRATED_KEY)) return;
-    localStorage.setItem(CELEBRATED_KEY, "1");
-    celebrate("You're in orbit 🚀");
-  }, [o, online]);
-
-  // Then the first, 100th and 1,000th call. A browser new to this gateway notes where it is without a message.
+  // Mark the 100th and 1,000th call, once someone is looking. A browser new to this gateway notes where it is without a message.
   const appCalls = o?.appCalls;
   useEffect(() => {
     if (appCalls === undefined || document.hidden) return;

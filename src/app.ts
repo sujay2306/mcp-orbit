@@ -138,6 +138,7 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
     if (c.req.method !== "POST") {
       return c.json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed (stateless gateway)" }, id: null }, 405);
     }
+    store.markClientSeen();
     const server = gateway.createServer({ mode, group, client: c.get("client") });
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
@@ -209,6 +210,13 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
       },
       calls: store.callStats(since),
       appCalls: store.appCalls(),
+      // A successful call proves the earlier steps, also in databases from before they were recorded.
+      setup: {
+        server: store.appCalls() > 0 || ups.some((u) => u.connectedAt),
+        client: store.appCalls() > 0 || store.hasSeenClient(),
+        call: store.appCalls() > 0,
+        group: store.listGroups().length > 0,
+      },
       recent: store.recentCalls(12),
     });
   });
