@@ -1,6 +1,6 @@
 {
   "name": "mcp-orbit-gateway",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "MCP gateway that puts all your MCP servers behind one endpoint and 3 tools, so they don't fill your context window. Self-hosted, with OAuth sign-in, groups, expiring tokens and an activity log.",
   "keywords": [
     "mcp",

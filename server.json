@@ -8,12 +8,12 @@
     "url": "https://github.com/sujay2306/mcp-orbit",
     "source": "github"
   },
-  "version": "0.3.2",
+  "version": "0.3.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "mcp-orbit-gateway",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "transport": {
         "type": "stdio"
       },
