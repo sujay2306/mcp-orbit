@@ -10,6 +10,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - Connecting Claude Code is one command again. It adds orbit and opens a new session.
+- Importing servers and signing in to them now happens on the home page, so setup no longer sends you to Servers.
 
 ## [0.3.1] - 2026-12-24
 
