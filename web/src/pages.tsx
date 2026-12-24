@@ -575,7 +575,7 @@ export function GroupsPage() {
           ))}
         </div>
       )}
-      {creating && <CreateGroup onClose={() => setCreating(false)} onDone={() => (setCreating(false), reload(), backToSetup())} />}
+      {creating && <CreateGroup onClose={() => setCreating(false)} onDone={() => (setCreating(false), reload())} />}
     </>
   );
 }

@@ -274,6 +274,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .setup-bar { display: flex; align-items: center; gap: 16px; padding: 10px 16px; margin-bottom: 16px; }
 .setup h3 { margin: 0; }
 .setup .meter { margin: 14px 0 20px; }
+.setup .meter.last { margin-bottom: 0; }
 .setup .meter > div { transition: width 0.4s ease; }
 .setup h4 { margin: 0 0 10px; font-size: var(--fs-sm); font-weight: 500; color: var(--faint); }
 .setup p { margin: 4px 0 12px; color: var(--muted); }

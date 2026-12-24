@@ -3,8 +3,9 @@ import type { Overview } from "./api";
 import { Icon } from "./icons";
 import { Code } from "./ui";
 
-// "started" once shown with steps left, "finished" when all are done, "closed" once dismissed.
-const SETUP_KEY = "orbit.setup";
+// "started" once shown with steps left, "folded" while the steps are hidden, "finished" when all are done, and "closed"
+// once dismissed, which is only possible after finishing.
+const SETUP_KEY = "orbit.guide";
 
 interface Step {
   title: string;
@@ -19,13 +20,13 @@ export function backToSetup() {
 
 /** On other pages: how far along setup is and what comes next, so nobody gets stranded there. */
 export function SetupBar({ o }: { o: Overview }) {
-  const { server, client, call, group } = o.setup;
-  const next = !server ? "Add your first MCP server" : !client ? "Connect your AI app" : !call ? "Make your first tool call" : !group ? "Create a group" : null;
+  const { server, client, call } = o.setup;
+  const next = !server ? "Add your first MCP server" : !client ? "Connect your AI app" : !call ? "Make your first tool call" : null;
   if (!next || localStorage.getItem(SETUP_KEY) !== "started") return null;
-  const done = 1 + [server, client, call, group].filter(Boolean).length;
+  const done = 1 + [server, client, call].filter(Boolean).length;
   return (
     <div className="card setup-bar">
-      <span className="faint fs-sm">{done} of 5 done</span>
+      <span className="faint fs-sm">{done} of 4 done</span>
       <span className="grow">Next: <b>{next}</b></span>
       <a className="btn sm" href="#/overview">Back to setup</a>
     </div>
@@ -74,16 +75,6 @@ export function Setup({ o }: { o: Overview }) {
         </>
       ),
     },
-    {
-      title: "Create a group",
-      done: o.setup.group,
-      body: (
-        <>
-          <p>Give an agent or a teammate only the tools they need, at their own address.</p>
-          <a className="btn primary" href="#/groups">Create a group</a>
-        </>
-      ),
-    },
   ];
   const done = steps.filter((s) => s.done);
   const next = steps.filter((s) => !s.done);
@@ -91,8 +82,10 @@ export function Setup({ o }: { o: Overview }) {
 
   useEffect(() => {
     if (!complete && state === null) save("started");
-    if (complete && state === "started") save("finished");
+    if (complete && (state === "started" || state === "folded")) save("finished");
   }, [complete, state]);
+
+  const folded = state === "folded" && !complete;
 
   if (state === "closed" || (complete && state === null)) return null;
 
@@ -102,13 +95,17 @@ export function Setup({ o }: { o: Overview }) {
         <h3>{complete ? "You're in orbit 🚀" : "Get your gateway into orbit"}</h3>
         <div className="row" style={{ gap: 8 }}>
           <span className="faint fs-sm">{done.length} of {steps.length} done</span>
-          <button className="btn ghost sm" onClick={() => save("closed")} aria-label="Close getting started"><Icon.close /></button>
+          {complete ? (
+            <button className="btn ghost sm" onClick={() => save("closed")} aria-label="Close getting started"><Icon.close /></button>
+          ) : (
+            <button className="btn ghost sm" aria-expanded={!folded} onClick={() => save(folded ? "started" : "folded")}>{folded ? "Show steps" : "Hide steps"}</button>
+          )}
         </div>
       </div>
-      <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done.length}>
+      <div className={`meter ${folded ? "last" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done.length}>
         <div style={{ width: `${(done.length / steps.length) * 100}%` }} />
       </div>
-      <div className="setup-cols">
+      {!folded && <div className="setup-cols">
         <div>
           <h4>Completed</h4>
           <ul>
@@ -128,7 +125,7 @@ export function Setup({ o }: { o: Overview }) {
             </ul>
           )}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

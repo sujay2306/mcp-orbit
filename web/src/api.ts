@@ -96,6 +96,6 @@ export interface Overview {
   /** Successful tool calls made by AI apps, ever. */
   appCalls: number;
   /** Which getting-started steps are done. */
-  setup: { server: boolean; client: boolean; call: boolean; group: boolean };
+  setup: { server: boolean; client: boolean; call: boolean };
   recent: Call[];
 }
