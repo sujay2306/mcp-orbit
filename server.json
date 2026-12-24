@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sujay2306/mcp-orbit",
+  "title": "mcp-orbit",
+  "description": "Self-hosted MCP gateway: all your MCP servers behind one endpoint, with groups and expiring tokens.",
+  "websiteUrl": "https://mcp-orbit-docs.vercel.app",
+  "repository": { "url": "https://github.com/sujay2306/mcp-orbit", "source": "github" },
+  "version": "0.3.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "mcp-orbit-gateway",
+      "version": "0.3.1",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "stdio" }]
+    }
+  ]
+}

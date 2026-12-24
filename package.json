@@ -30,6 +30,7 @@
     "oauth",
     "access-control"
   ],
+  "mcpName": "io.github.sujay2306/mcp-orbit",
   "homepage": "https://mcp-orbit-docs.vercel.app",
   "bugs": {
     "url": "https://github.com/sujay2306/mcp-orbit/issues"

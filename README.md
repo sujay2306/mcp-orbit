@@ -42,7 +42,7 @@ The more MCP servers you connect, the messier it gets.
 > **The one thing to do:** replace all your MCP entries with a single one:
 >
 > ```bash
-> claude mcp add --transport http orbit http://127.0.0.1:8080/mcp/discover
+> claude mcp add -s user --transport http orbit http://127.0.0.1:8080/mcp/discover ; claude
 > ```
 
 ## The dashboard

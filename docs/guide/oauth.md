@@ -7,7 +7,7 @@ description: "Sign in once to OAuth-protected hosted MCP servers through mcp-orb
 Many hosted MCP servers (Linear, Atlassian, Sentry, Notion and others) ask you to sign in with OAuth instead of using
 an API key. mcp-orbit handles this for you.
 
-1. Add the server by URL, or [import it](./import). It shows **waiting for sign-in**.
+1. Add the server by URL, or [import it](./import). It shows **Needs sign-in**.
 2. Press **Sign in** on its card. A new tab opens on the provider's login page.
 3. After you approve, the provider redirects to the gateway's `/oauth/callback`, and the server comes online.
 

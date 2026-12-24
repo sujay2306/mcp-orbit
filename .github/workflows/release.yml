@@ -24,6 +24,8 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
     env:
       KIND: ${{ inputs.kind }}
       GH_TOKEN: ${{ github.token }}
@@ -37,9 +39,11 @@ jobs:
       - run: npm install -g npm@11
       - run: npm ci
       - name: Prepare the version and notes
+        id: prepare
         run: |
           version="$(node scripts/prepare-release.mjs "$KIND" "$RUNNER_TEMP/notes.md")"
           echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           { echo "## mcp-orbit $version"; echo; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run build
       - run: npm test
@@ -65,3 +69,33 @@ jobs:
         run: |
           gh release view "v$VERSION" >/dev/null 2>&1 ||
             gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+
+  # Lists the new version in the official MCP Registry. If this fails, npm and GitHub are already done: re-run this job.
+  registry:
+    needs: release
+    if: ${{ !inputs.preview }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
+      - name: Wait for npm to show the version (it can take several minutes)
+        run: |
+          for _ in $(seq 60); do
+            curl -sf -o /dev/null "https://registry.npmjs.org/mcp-orbit-gateway/$VERSION" && exit 0
+            sleep 10
+          done
+          echo "npm does not show $VERSION yet" >&2
+          exit 1
+      - name: Install mcp-publisher
+        run: |
+          curl -sSfL -o p.tar.gz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.28/mcp-publisher_linux_amd64.tar.gz
+          echo "8ba42ca239ce11eea875c006dd258e7992ee0bbac2ebc8adcb3a5aeeb9493943  p.tar.gz" | sha256sum -c
+          tar xzf p.tar.gz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish --skip-existing

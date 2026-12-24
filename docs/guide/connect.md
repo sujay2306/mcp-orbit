@@ -7,15 +7,21 @@ description: "Connect Claude Code, Cursor, Claude Desktop, VS Code / Copilot or 
 Use `/mcp/discover` for [discovery mode](./discovery-mode) or `/mcp/full` for the full tool list. For a
 [group](./groups-and-tokens), use `/groups/<name>/mcp` (or `/groups/<name>/mcp/discover`).
 
-If auth is on, add an `Authorization: Bearer <token>` header. The dashboard's **Connect** page builds these snippets
-for you.
+The dashboard's **Connect** page builds these snippets for you.
+
+::: tip Auth
+Auth is off by default, and the examples below work as they are. If you set `ORBIT_ADMIN_TOKEN`, every client also needs
+an `Authorization: Bearer <token>` header, shown under each example.
+:::
 
 ## Claude Code
 
 ```bash
-claude mcp add --transport http orbit http://127.0.0.1:8080/mcp/discover \
-  --header "Authorization: Bearer <token>"
+claude mcp add -s user --transport http orbit http://127.0.0.1:8080/mcp/discover ; claude
 ```
+
+This adds the gateway for every folder (`-s user`) and opens a new session. Sessions that were already open do not
+connect. With auth on, add `--header "Authorization: Bearer <token>"` after the URL.
 
 ## Cursor
 
@@ -25,12 +31,13 @@ claude mcp add --transport http orbit http://127.0.0.1:8080/mcp/discover \
 {
   "mcpServers": {
     "orbit": {
-      "url": "http://127.0.0.1:8080/mcp/discover",
-      "headers": { "Authorization": "Bearer <token>" }
+      "url": "http://127.0.0.1:8080/mcp/discover"
     }
   }
 }
 ```
+
+With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `url`. Reload Cursor afterwards.
 
 ## Claude Desktop
 
@@ -41,11 +48,13 @@ Claude Desktop connects to local commands, so use `mcp-remote` as a bridge:
   "mcpServers": {
     "orbit": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "http://127.0.0.1:8080/mcp/discover", "--header", "Authorization: Bearer <token>"]
+      "args": ["-y", "mcp-remote", "http://127.0.0.1:8080/mcp/discover"]
     }
   }
 }
 ```
+
+With auth on, add `"--header", "Authorization: Bearer <token>"` to the end of `args`. Restart Claude Desktop afterwards.
 
 ## VS Code
 
@@ -56,12 +65,13 @@ Claude Desktop connects to local commands, so use `mcp-remote` as a bridge:
   "servers": {
     "orbit": {
       "type": "http",
-      "url": "http://127.0.0.1:8080/mcp/discover",
-      "headers": { "Authorization": "Bearer <token>" }
+      "url": "http://127.0.0.1:8080/mcp/discover"
     }
   }
 }
 ```
+
+With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `url`.
 
 ## Your own agent
 
@@ -74,7 +84,8 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 const client = new Client({ name: "my-agent", version: "1.0.0" });
 await client.connect(
   new StreamableHTTPClientTransport(new URL("http://127.0.0.1:8080/mcp/discover"), {
-    requestInit: { headers: { Authorization: "Bearer <token>" } },
+    // Only needed when auth is on:
+    // requestInit: { headers: { Authorization: "Bearer <token>" } },
   }),
 );
 const result = await client.callTool({ name: "search_tools", arguments: { query: "send a slack message" } });

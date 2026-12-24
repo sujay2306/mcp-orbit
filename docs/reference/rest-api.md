@@ -12,7 +12,7 @@ Everything the dashboard does goes through this API. All paths are under `/api`.
 | Method | Path | |
 | --- | --- | --- |
 | GET | `/health` | `{ ok, version }` |
-| GET | `/overview` | counts, context sizes, 24h call stats, recent calls |
+| GET | `/overview` | counts, context sizes, 24h call stats, recent calls, `setup` (checklist steps done) and `appCalls` (successful tool calls from AI apps) |
 
 ## Servers
 
@@ -45,7 +45,7 @@ Header and env values are never returned, only their names.
 | --- | --- | --- |
 | GET / POST | `/groups` | `{ name, description?, servers?, tools? }` |
 | DELETE | `/groups/:name` | |
-| GET / POST | `/tokens` | `{ name, group?, ttl? }` → `{ token, record }`; `ttl` like `"1h"`, `"30m"`, `"7d"` or seconds |
+| GET / POST | `/tokens` | `{ name, group?, ttl? }` → `{ token, record, enforced }`; `enforced` is `false` when auth is off and tokens are not checked; `ttl` like `"1h"`, `"30m"`, `"7d"` or seconds |
 | DELETE | `/tokens/:id` | |
 | GET | `/calls?limit=` | newest first, up to 1000 |
 

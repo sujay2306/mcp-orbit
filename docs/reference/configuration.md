@@ -20,6 +20,9 @@ description: "Configure mcp-orbit with environment variables and an mcpServers J
 
 Command-line flags on `start` override these.
 
+`orbit.db` is created in the folder you start the gateway from. Start it from the same folder each time, or set
+`ORBIT_DB` to a full path, to keep your servers.
+
 Without an admin token, the gateway accepts requests only for `localhost`, IP addresses, the `ORBIT_PUBLIC_URL` host and
 `ORBIT_ALLOWED_HOSTS`, and refuses requests sent by other websites.
 

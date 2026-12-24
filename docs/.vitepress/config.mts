@@ -63,6 +63,7 @@ export default defineConfig({
         text: "Guide",
         items: [
           { text: "Getting started", link: "/guide/getting-started" },
+          { text: "When to use it", link: "/guide/when-to-use" },
           { text: "Import from your apps", link: "/guide/import" },
           { text: "Discovery mode", link: "/guide/discovery-mode" },
           { text: "Connect a client", link: "/guide/connect" },

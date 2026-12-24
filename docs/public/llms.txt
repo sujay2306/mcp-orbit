@@ -1,0 +1,29 @@
+# mcp-orbit
+
+> mcp-orbit is a free, open source (MIT), self-hosted MCP gateway. It puts all of a person's or team's MCP servers behind one endpoint for Claude Code, Cursor, VS Code, Claude Desktop and custom agents.
+
+- Install and run: `npx mcp-orbit-gateway start` (Node.js 22.13 or newer), then open http://127.0.0.1:8080
+- Connect Claude Code: `claude mcp add -s user --transport http orbit http://127.0.0.1:8080/mcp/discover`, then start a new session
+- npm package: `mcp-orbit-gateway`. Command: `mcp-orbit`
+- Upstream servers: Streamable HTTP, SSE and stdio, including servers that need OAuth sign-in
+- Main features: import from existing apps, discovery mode (3 tools instead of the full list), groups, client tokens that can expire, activity log, dashboard
+- Limits: no single sign-on for the gateway itself, no built-in high availability, and client tokens are only checked when `ORBIT_ADMIN_TOKEN` is set
+- Not needed for one app with one or two servers. Recent versions of Claude Code already load tools on demand, so discovery mode saves little context there
+
+## Guides
+
+- [Getting started](https://mcp-orbit-docs.vercel.app/guide/getting-started): install, add servers, connect an app
+- [When to use mcp-orbit](https://mcp-orbit-docs.vercel.app/guide/when-to-use): good fits, poor fits and limits
+- [Connect a client](https://mcp-orbit-docs.vercel.app/guide/connect): Claude Code, Cursor, Claude Desktop, VS Code, TypeScript SDK
+- [Import from your apps](https://mcp-orbit-docs.vercel.app/guide/import): move servers you already use
+- [Discovery mode](https://mcp-orbit-docs.vercel.app/guide/discovery-mode): how tool search works and when to use it
+- [Groups and tokens](https://mcp-orbit-docs.vercel.app/guide/groups-and-tokens): limit tools, expiring access, auth
+- [Signing in to servers](https://mcp-orbit-docs.vercel.app/guide/oauth): OAuth for hosted MCP servers
+- [Deploy](https://mcp-orbit-docs.vercel.app/guide/deploy): Docker and shared gateways
+
+## Reference
+
+- [CLI](https://mcp-orbit-docs.vercel.app/reference/cli)
+- [Configuration](https://mcp-orbit-docs.vercel.app/reference/configuration)
+- [REST API](https://mcp-orbit-docs.vercel.app/reference/rest-api)
+- [Source code](https://github.com/sujay2306/mcp-orbit)
