@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-24
+
 ### Added
 - `mcpName` and `server.json`, for listing mcp-orbit in the official MCP Registry.
 
@@ -113,6 +115,7 @@ First release.
 - Activity log with latency, errors and the calling client.
 - Dashboard (light and dark), CLI, REST API, Docker image and docs site.
 
+[0.3.2]: https://github.com/sujay2306/mcp-orbit/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.2.0...v0.2.1
