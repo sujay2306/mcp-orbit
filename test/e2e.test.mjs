@@ -66,6 +66,13 @@ after(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("setup steps are off until they happen", async () => {
+  const setup = async () => (await api("GET", "/overview")).body.setup;
+  assert.deepEqual(await setup(), { server: true, client: false, call: false, group: false });
+  await (await mcp("/mcp")).close();
+  assert.equal((await setup()).client, true);
+});
+
 test("api rejects missing admin token", async () => {
   assert.equal((await api("GET", "/servers", undefined, "nope")).status, 401);
 });
@@ -152,6 +159,7 @@ test("only successful calls from AI apps count towards milestones", async () => 
   await c.callTool({ name: "demo__add", arguments: { a: 1, b: 1 } });
   await c.close();
   assert.equal(await count(), before + 1);
+  assert.equal((await api("GET", "/overview")).body.setup.call, true);
 });
 
 test("discovers servers configured in local apps", async () => {

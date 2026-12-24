@@ -289,6 +289,19 @@ export class Store {
     this.onCall?.(c, appCalls);
   }
 
+  private clientSeen?: boolean;
+
+  /** Remembers that an AI app has connected at least once. Writes only the first time. */
+  markClientSeen() {
+    if (this.hasSeenClient()) return;
+    this.db.prepare("INSERT OR IGNORE INTO counters (name, n) VALUES ('client_seen', 1)").run();
+    this.clientSeen = true;
+  }
+
+  hasSeenClient(): boolean {
+    return (this.clientSeen ??= !!this.db.prepare("SELECT 1 FROM counters WHERE name = 'client_seen'").get());
+  }
+
   /** Successful tool calls made by AI apps since the database was created. */
   appCalls(): number {
     return (this.db.prepare("SELECT n FROM counters WHERE name = 'app_calls'").get() as any).n;

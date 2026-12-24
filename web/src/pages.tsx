@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { api, type Call, type Group, type Overview, type Server, type Token, type ToolInfo } from "./api";
 import { Icon } from "./icons";
+import { backToSetup, Setup } from "./setup";
 import { Code, Drawer, Empty, Modal, ToolName, fmt, useData, useToast } from "./ui";
 
 const origin = window.location.origin;
 
 // =================================================================== Overview
 export function OverviewPage({ go }: { go: (p: string) => void }) {
-  const { data: o } = useData(() => api<Overview>("GET", "/overview"), [], 4000);
-  const fresh = useFreshLocal();
+  const { data: o } = useData(() => api<Overview>("GET", "/overview"), [], 2000);
+  const fresh = useFreshLocal(o?.servers.total);
   if (!o) return <Loading />;
 
   const hours = lastHours(o.calls.series, 24);
@@ -28,7 +29,8 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
       <Head title="Overview" sub="Everything flowing through your gateway.">
         <a className="btn" href="#/connect"><Icon.connect /> Connect a client</a>
       </Head>
-      <ImportBanner fresh={fresh} onImport={() => go("servers/import")} />
+      <Setup o={o} />
+      {o.servers.total > 0 && <ImportBanner fresh={fresh} onImport={() => go("servers/import")} />}
 
       <div className="grid g4">
         <Stat label="Servers online" value={`${o.servers.online}/${o.servers.total}`} sub={o.servers.total - o.servers.online ? `${o.servers.total - o.servers.online} need attention` : "all healthy"} icon={Icon.servers} tint="blue" />
@@ -110,7 +112,7 @@ function lastHours(series: { hour: string; calls: number; errors: number }[], n:
 export function ServersPage() {
   const toast = useToast();
   const { data: servers, reload } = useData(() => api<Server[]>("GET", "/servers"), [], 5000);
-  const fresh = useFreshLocal();
+  const fresh = useFreshLocal(servers?.length);
   const [adding, setAdding] = useState(false);
   const [importing, setImportingState] = useState(() => window.location.hash.includes("import"));
   const setImporting = (v: boolean) => {
@@ -220,13 +222,14 @@ export function ServersPage() {
           ))}
         </div>
       )}
-      {adding && <AddServer onClose={() => setAdding(false)} onDone={() => (setAdding(false), reload())} />}
-      {importing && <ImportLocal onClose={() => setImporting(false)} onDone={() => (setImporting(false), reload())} />}
+      {adding && <AddServer onClose={() => setAdding(false)} onDone={(online) => (setAdding(false), reload(), online && backToSetup())} />}
+      {importing && <ImportLocal onClose={() => setImporting(false)} onDone={(online) => (setImporting(false), reload(), online && backToSetup())} />}
     </>
   );
 }
 
-function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+/** `onDone` gets whether any added server came online: if none did, the errors on this page matter more. */
+function AddServer({ onClose, onDone }: { onClose: () => void; onDone: (online: boolean) => void }) {
   const toast = useToast();
   const [tab, setTab] = useState<"http" | "stdio" | "import">("http");
   const [f, setF] = useState({ name: "", url: "", sse: false, bearer: "", command: "", args: "", env: "", description: "" });
@@ -237,9 +240,11 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
+    let online: boolean;
     try {
       if (tab === "import") {
         const res = await api<Server[]>("POST", "/import", JSON.parse(json));
+        online = res.some((s) => s.status === "online");
         toast(`Imported ${res.length} server${res.length === 1 ? "" : "s"}`);
       } else {
         const env = Object.fromEntries(
@@ -252,10 +257,11 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
             ? { transport: f.sse ? "sse" : "http", url: f.url, bearerToken: f.bearer || undefined }
             : { transport: "stdio", command: f.command, args: splitArgs(f.args), env }),
         });
+        online = s.status === "online";
         if (s.status === "error") toast(`Saved, but connecting failed: ${s.error}`, true);
         else toast(`${s.name} is online with ${s.counts.tools} ${fmt.plural(s.counts.tools, "tool")}`);
       }
-      onDone();
+      onDone(online);
     } catch (err) {
       toast((err as Error).message, true);
     } finally {
@@ -310,8 +316,9 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   );
 }
 
-function useFreshLocal() {
-  const { data } = useData(() => api<LocalServer[]>("GET", "/discover/local"), [], 15000);
+/** Servers in local apps that are not imported yet. Reloads when the number of servers here changes. */
+function useFreshLocal(serverCount?: number) {
+  const { data } = useData(() => api<LocalServer[]>("GET", "/discover/local"), [serverCount], 15000);
   return (data ?? []).filter((f) => !f.imported);
 }
 
@@ -346,7 +353,7 @@ interface LocalServer {
   suggestedName: string;
 }
 
-function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: (online: boolean) => void }) {
   const toast = useToast();
   const { data: found, error } = useData(() => api<LocalServer[]>("GET", "/discover/local"));
   const [picked, setPicked] = useState<Set<string> | null>(null);
@@ -369,7 +376,7 @@ function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: () => v
       const res = await api<Server[]>("POST", "/discover/local/import", { ids: [...sel] });
       const needAuth = res.filter((s) => s.status === "auth").length;
       toast(`Imported ${res.length} server${res.length === 1 ? "" : "s"}${needAuth ? `, ${needAuth} ${fmt.plural(needAuth, "needs", "need")} sign-in` : ""}`);
-      onDone();
+      onDone(res.some((s) => s.status === "online"));
     } catch (e) {
       toast((e as Error).message, true);
     } finally {
@@ -568,7 +575,7 @@ export function GroupsPage() {
           ))}
         </div>
       )}
-      {creating && <CreateGroup onClose={() => setCreating(false)} onDone={() => (setCreating(false), reload())} />}
+      {creating && <CreateGroup onClose={() => setCreating(false)} onDone={() => (setCreating(false), reload(), backToSetup())} />}
     </>
   );
 }
