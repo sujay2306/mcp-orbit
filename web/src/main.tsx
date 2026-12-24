@@ -3,7 +3,8 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 import { api, TOKEN_KEY, Unauthorized, type Overview } from "./api";
 import { Icon, Logo } from "./icons";
-import { ToastProvider, useData } from "./ui";
+import { ToastProvider, useData, useToast } from "./ui";
+import { confetti } from "./confetti";
 import { ActivityPage, ConnectPage, GroupsPage, OverviewPage, ServersPage, TokensPage, ToolsPage } from "./pages";
 
 const PAGES = [
@@ -27,6 +28,13 @@ function useHashRoute() {
   return [route, (r: string) => (window.location.hash = `/${r}`)] as const;
 }
 
+const CELEBRATED_KEY = "orbit.celebrated";
+const MILESTONE_KEY = "orbit.milestone";
+const MILESTONES: [number, string][] = [
+  [1000, "1,000 tool calls 🎉"],
+  [100, "100 tool calls 🎉"],
+  [1, "First tool call from your AI app 🎉"],
+];
 const THEME_KEY = "orbit.theme";
 document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "light";
 
@@ -40,7 +48,32 @@ function App() {
     setTheme(next);
   };
   const [authKey, setAuthKey] = useState(0);
-  const { data: o, error } = useData(() => api<Overview>("GET", "/overview"), [authKey], 5000);
+  // Check often until the first server connects, so the confetti follows right after.
+  const waiting = !localStorage.getItem(CELEBRATED_KEY);
+  const { data: o, error } = useData(() => api<Overview>("GET", "/overview"), [authKey, waiting], waiting ? 1000 : 5000);
+
+  // Celebrate the first connected server, once per browser. A hidden tab waits until someone is looking.
+  const toast = useToast();
+  const online = o?.servers.online ?? 0;
+  useEffect(() => {
+    if (online === 0 || document.hidden || localStorage.getItem(CELEBRATED_KEY)) return;
+    localStorage.setItem(CELEBRATED_KEY, "1");
+    confetti();
+    toast("You're in orbit 🚀");
+  }, [o, online, toast]);
+
+  // Then the first, 100th and 1,000th call. A browser new to this gateway notes where it is without a party.
+  const appCalls = o?.appCalls;
+  useEffect(() => {
+    if (appCalls === undefined || document.hidden) return;
+    const [reached, message] = MILESTONES.find(([n]) => appCalls >= n) ?? [0, ""];
+    const seen = localStorage.getItem(MILESTONE_KEY);
+    if (seen !== null && reached <= Number(seen)) return;
+    localStorage.setItem(MILESTONE_KEY, String(reached));
+    if (seen === null) return;
+    confetti();
+    toast(message);
+  }, [o, appCalls, toast]);
 
   if (error instanceof Unauthorized) return <Login onDone={() => setAuthKey((k) => k + 1)} />;
 

@@ -92,6 +92,10 @@ CREATE TABLE IF NOT EXISTS calls (
   client TEXT
 );
 CREATE INDEX IF NOT EXISTS calls_ts ON calls(ts);
+CREATE TABLE IF NOT EXISTS counters (
+  name TEXT PRIMARY KEY,
+  n INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS oauth (
   server TEXT PRIMARY KEY,
   client_info TEXT,
@@ -107,10 +111,13 @@ const now = () => new Date().toISOString();
 
 const isExpired = (at: string | null | undefined) => !!at && Date.parse(at) <= Date.now();
 
+/** `client` of calls made from the dashboard or the CLI rather than by an AI app. */
+export const PLAYGROUND = "playground";
+
 export class Store {
   private db: DatabaseSync;
-  /** Called after each call is logged. */
-  onCall?: (call: Omit<CallRecord, "id" | "ts">) => void;
+  /** Called after each call is logged. `appCalls` is the new total when an AI app's tool call succeeded, else null. */
+  onCall?: (call: Omit<CallRecord, "id" | "ts">, appCalls: number | null) => void;
 
   constructor(path: string) {
     securePrivateFile(path);
@@ -121,6 +128,10 @@ export class Store {
     if (!cols.includes("cwd")) this.db.exec("ALTER TABLE servers ADD COLUMN cwd TEXT");
     const tcols = (this.db.prepare("PRAGMA table_info(tokens)").all() as any[]).map((c) => c.name);
     if (!tcols.includes("expires_at")) this.db.exec("ALTER TABLE tokens ADD COLUMN expires_at TEXT");
+    // Kept apart from the call log, which is pruned. Existing databases start from the calls they still have.
+    this.db
+      .prepare("INSERT OR IGNORE INTO counters (name, n) SELECT 'app_calls', COUNT(*) FROM calls WHERE kind = 'tool' AND ok = 1 AND client IS NOT ?")
+      .run(PLAYGROUND);
   }
 
   // ---- servers ----
@@ -270,7 +281,17 @@ export class Store {
     this.db
       .prepare("INSERT INTO calls (ts, kind, target, server, duration_ms, ok, error, client) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
       .run(now(), c.kind, c.target, c.server, Math.round(c.durationMs), c.ok ? 1 : 0, c.error, c.client);
-    this.onCall?.(c);
+    let appCalls: number | null = null;
+    if (c.kind === "tool" && c.ok && c.client !== PLAYGROUND) {
+      this.db.prepare("UPDATE counters SET n = n + 1 WHERE name = 'app_calls'").run();
+      appCalls = this.appCalls();
+    }
+    this.onCall?.(c, appCalls);
+  }
+
+  /** Successful tool calls made by AI apps since the database was created. */
+  appCalls(): number {
+    return (this.db.prepare("SELECT n FROM counters WHERE name = 'app_calls'").get() as any).n;
   }
 
   recentCalls(limit = 50): CallRecord[] {

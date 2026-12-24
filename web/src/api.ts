@@ -93,5 +93,7 @@ export interface Overview {
     series: { hour: string; calls: number; errors: number }[];
     top: { target: string; calls: number; avgMs: number }[];
   };
+  /** Successful tool calls made by AI apps, ever. */
+  appCalls: number;
   recent: Call[];
 }

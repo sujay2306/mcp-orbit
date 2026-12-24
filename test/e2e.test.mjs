@@ -142,6 +142,18 @@ test("calls are logged", async () => {
   assert.ok(body.some((c) => c.target === "demo__add" && c.ok));
 });
 
+test("only successful calls from AI apps count towards milestones", async () => {
+  const count = async () => (await api("GET", "/overview")).body.appCalls;
+  const before = await count();
+  await api("POST", "/tools/demo__add/invoke", { arguments: { a: 1, b: 1 } });
+  const c = await mcp("/mcp");
+  await c.callTool({ name: "demo__read_note", arguments: { title: "missing" } });
+  assert.equal(await count(), before, "the playground and failed calls do not count");
+  await c.callTool({ name: "demo__add", arguments: { a: 1, b: 1 } });
+  await c.close();
+  assert.equal(await count(), before + 1);
+});
+
 test("discovers servers configured in local apps", async () => {
   const { body } = await api("GET", "/discover/local");
   const byName = Object.fromEntries(body.map((f) => [f.name, f]));
