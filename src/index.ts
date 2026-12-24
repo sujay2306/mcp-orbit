@@ -145,11 +145,11 @@ export async function start(opts: StartOptions) {
   row(`mcp (${other})`, `${base}/mcp/${other}`);
   if (!opts.adminToken && !opts.demo) row("auth", `${yellow("off")} (set ORBIT_ADMIN_TOKEN to require tokens)`);
 
-  const connect = `claude mcp add --transport http orbit${opts.demo ? "-demo" : ""} ${base}/mcp/discover`;
+  const connect = `claude mcp add -s user --transport http orbit${opts.demo ? "-demo" : ""} ${base}/mcp/discover`;
   if (opts.demo) {
-    console.log(`\n  ${bold("Try it")}\n    1. Connect Claude Code (or any MCP client):\n       ${purple(connect)}`);
-    console.log(`    2. Ask: ${purple('"Roll 3 dice, then ask the magic 8-ball if I should deploy today"')}`);
-    console.log(`    3. Watch the calls land here and on the dashboard\n\n  ${dim("Nothing is saved. Press Ctrl+C to stop, then: claude mcp remove orbit-demo")}`);
+    console.log(`\n  ${bold("Try it")}\n    1. In a second terminal, connect Claude Code (or any MCP client):\n       ${purple(connect)}`);
+    console.log(`    2. Start a new ${purple("claude")} session and ask:\n       ${purple('"Use orbit-demo to roll 3 dice, then ask the magic 8-ball if I should deploy today"')}`);
+    console.log(`    3. Watch the calls land here and on the dashboard\n\n  ${dim("Nothing is saved. Press Ctrl+C to stop, then: claude mcp remove orbit-demo -s user")}`);
   } else if (store.listServers().length === 0) {
     console.log(`\n  ${bold("Next")}\n    ${purple("mcp-orbit discover --import all")}   bring in the servers from your apps`);
     console.log(`    ${purple(connect)}`);

@@ -5,6 +5,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-24
+
+### Changed
+- Clearer steps in `mcp-orbit demo`: use a second terminal, start a new Claude session, and ask for `orbit-demo` by name.
+- The `claude mcp add` command printed by `demo` and `start` uses `-s user`, so it works in every folder.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
@@ -78,6 +84,7 @@ First release.
 - Activity log with latency, errors and the calling client.
 - Dashboard (light and dark), CLI, REST API, Docker image and docs site.
 
+[0.2.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.4...v0.2.0
 [0.1.2]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.1.0...v0.1.1
