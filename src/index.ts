@@ -8,6 +8,7 @@ import { Store } from "./db.js";
 import { UpstreamManager } from "./upstream.js";
 import { createApp, parseClientConfig } from "./app.js";
 import { Gateway, VERSION, type Mode } from "./gateway.js";
+import { welcome } from "./confetti.js";
 import { bold, comet, dim, green, plain, purple, red, yellow } from "./style.js";
 
 export interface StartOptions {
@@ -128,6 +129,7 @@ export async function start(opts: StartOptions) {
   });
   await new Promise<void>((resolve) => (server.listening ? resolve() : server.once("listening", resolve)));
 
+  await welcome();
   const row = (label: string, value: string) => console.log(`    ${dim(label.padEnd(15))} ${value}`);
   const other = opts.defaultMode === "full" ? "discover" : "full";
   console.log(`\n  ${comet()} ${bold("mcp-orbit")} ${dim(VERSION)} listening on ${base}\n`);

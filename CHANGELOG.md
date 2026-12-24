@@ -9,6 +9,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `mcp-orbit demo` starts a gateway with a few toy tools, so you can try it without setting up a server. Nothing is
   saved.
 - `mcp-orbit start` shows each call in the terminal as it happens, and suggests next steps when no servers are set up.
+- Confetti the first time you start the gateway in a terminal, and when the dashboard first sees a connected server.
 - Mistyped commands get a suggestion, and empty lists say what to run next.
 - `mcp-orbit token create` warns when auth is off, because tokens are not checked then. The REST API returns `enforced`.
 
