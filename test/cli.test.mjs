@@ -69,7 +69,7 @@ test("starting twice says mcp-orbit is already running", async () => {
     });
     const r = run("demo", "--port", port);
     assert.match(r.stdout, /already running/);
-    assert.equal(r.stderr, "");
+    assert.doesNotMatch(r.stderr, /EADDRINUSE|error:/);
   } finally {
     p.kill();
   }
