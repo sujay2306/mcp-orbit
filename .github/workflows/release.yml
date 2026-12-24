@@ -1,17 +1,32 @@
-# Publishes to npm when a version tag is pushed (git tag v0.1.2 && git push --tags).
-# Uses npm trusted publishing (OIDC), so no npm token or 2FA code is stored in GitHub.
-# One-time setup on npmjs.com: package settings → Trusted publishing → GitHub Actions,
-# repository sujay2306/mcp-orbit, workflow release.yml.
-name: release
+# Publishes to npm, only when someone runs it: Actions → Release to npm → Run workflow.
+# It bumps the version, dates the "Unreleased" notes in CHANGELOG.md, tests, publishes and creates the GitHub release.
+# Uses npm trusted publishing (OIDC), so no npm token or 2FA code is stored in GitHub. npmjs.com trusts this file by
+# name (package settings → Trusted publishing), so renaming it breaks publishing.
+name: Release to npm
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "patch: fixes (0.3.1 → 0.3.2). minor: features (0.3.1 → 0.4.0). major: breaking (→ 1.0.0). retry: a release that failed."
+        type: choice
+        options: [patch, minor, major, retry]
+        default: patch
+      preview:
+        description: Preview only. Test and show the release, but publish nothing.
+        type: boolean
+        default: false
 permissions:
   contents: write
   id-token: write
+concurrency:
+  group: release
 jobs:
-  publish:
+  release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      KIND: ${{ inputs.kind }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,22 +34,34 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
-      - name: Tag matches package.json
-        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npm install -g npm@11
       - run: npm ci
+      - name: Prepare the version and notes
+        run: |
+          version="$(node scripts/prepare-release.mjs "$KIND" "$RUNNER_TEMP/notes.md")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          { echo "## mcp-orbit $version"; echo; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run build
       - run: npm test
-      - run: npm install -g npm@latest
-      - name: Publish to npm (skipped if this version is already published)
+      - run: npm pack --dry-run
+      - name: Push the version and tag
+        if: ${{ !inputs.preview && inputs.kind != 'retry' }}
         run: |
-          if npm view "mcp-orbit-gateway@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
-            echo "already on npm, skipping publish"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release $VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
+      - name: Publish to npm
+        if: ${{ !inputs.preview }}
+        run: |
+          if npm view "mcp-orbit-gateway@$VERSION" version >/dev/null 2>&1; then
+            echo "$VERSION is already on npm, skipping publish"
           else
-            npm publish --provenance
+            npm publish --provenance --ignore-scripts
           fi
-      - name: GitHub release (skipped if it already exists)
+      - name: Create the GitHub release
+        if: ${{ !inputs.preview }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "See [CHANGELOG.md](https://github.com/sujay2306/mcp-orbit/blob/main/CHANGELOG.md). Install: \`npx mcp-orbit-gateway@${GITHUB_REF_NAME#v} start\`"
-        env:
-          GH_TOKEN: ${{ github.token }}
+          gh release view "v$VERSION" >/dev/null 2>&1 ||
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
