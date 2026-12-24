@@ -199,6 +199,7 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
         total: ups.length,
         online: ups.filter((u) => u.status === "online").length,
         error: ups.filter((u) => u.status === "error").length,
+        auth: ups.filter((u) => u.status === "auth").length,
       },
       tools: { total: all.length, enabled: enabled.length },
       prompts: ups.reduce((n, u) => n + u.prompts.length, 0),

@@ -81,7 +81,7 @@ export interface Overview {
   version: string;
   authEnabled: boolean;
   defaultMode: "full" | "discover";
-  servers: { total: number; online: number; error: number };
+  servers: { total: number; online: number; error: number; auth: number };
   tools: { total: number; enabled: number };
   prompts: number;
   resources: number;

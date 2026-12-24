@@ -13,6 +13,10 @@ interface Step {
   body: ReactNode;
 }
 
+function Waiting({ children }: { children: string }) {
+  return <div className="setup-wait fs-sm" role="status"><span className="dot" />{children}</div>;
+}
+
 /** After finishing a step on another page, go back to the checklist if it is still in progress. */
 export function backToSetup() {
   if (localStorage.getItem(SETUP_KEY) === "started") window.location.hash = "/overview";
@@ -60,8 +64,11 @@ export function Setup({ o }: { o: Overview }) {
         </>
       ) : (
         <>
-          <p>For Claude Code, run this in a terminal and start a new session. <a href="#/connect">Using another app?</a></p>
+          <p><b>1.</b> Run this once in a terminal. <a href="#/connect">Not using Claude Code?</a></p>
           <Code>{`claude mcp add -s user --transport http orbit ${window.location.origin}/mcp/discover`}</Code>
+          <p className="setup-second"><b>2.</b> Then start a <b>new</b> Claude session. Ones already open won't connect.</p>
+          <Code>claude</Code>
+          <Waiting>Waiting for your AI app to connect. This ticks by itself.</Waiting>
         </>
       ),
     },
@@ -72,6 +79,7 @@ export function Setup({ o }: { o: Overview }) {
         <>
           <p>Ask your AI app something like this. The call shows up here within seconds.</p>
           <Code>Use orbit to find a simple read-only tool and try it</Code>
+          <Waiting>Waiting for the first call. Nothing yet? Start a new session in your AI app and ask again.</Waiting>
         </>
       ),
     },
@@ -105,6 +113,12 @@ export function Setup({ o }: { o: Overview }) {
       <div className={`meter ${folded ? "last" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done.length}>
         <div style={{ width: `${(done.length / steps.length) * 100}%` }} />
       </div>
+      {!folded && !complete && o.servers.auth > 0 && (
+        <div className="note warn row between setup-auth">
+          <span>{o.servers.auth === 1 ? "1 server needs" : `${o.servers.auth} servers need`} you to sign in before {o.servers.auth === 1 ? "its" : "their"} tools work.</span>
+          <a className="btn sm" href="#/servers">Sign in</a>
+        </div>
+      )}
       {!folded && <div className="setup-cols">
         <div>
           <h4>Completed</h4>

@@ -56,6 +56,12 @@ test("demo serves the toy tools", async () => {
     const r = await c.callTool({ name: "call_tool", arguments: { name: "toys__roll_dice", arguments: { count: 3 } } });
     assert.match(r.content[0].text, /🎲 \d \+ \d \+ \d = \d+/);
     await c.close();
+    const get = (path) => fetch(`http://127.0.0.1:${port}${path}`);
+    const page = await get("/");
+    assert.equal(page.headers.get("cache-control"), "no-cache", "updates must reach the browser");
+    const [asset] = (await page.text()).match(/\/assets\/[^"]+\.js/);
+    assert.match((await get(asset)).headers.get("cache-control"), /immutable/);
+    assert.equal((await get("/assets/gone.js")).headers.get("cache-control"), "no-cache");
   } finally {
     p.kill();
   }

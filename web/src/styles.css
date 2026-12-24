@@ -287,5 +287,11 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .setup-done { color: var(--muted); }
 .setup-done .setup-tick { background: var(--green-soft); border-color: transparent; color: var(--green); }
 .setup-now .setup-tick { border-color: var(--accent); }
+.setup .setup-second { margin-top: 16px; }
+.setup-auth { margin-bottom: 20px; }
+.setup-wait { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; color: var(--muted); }
+.setup-wait .dot { background: var(--accent); animation: setup-wait 1.4s ease-in-out infinite; }
+@keyframes setup-wait { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .setup-wait .dot { animation: none; } }
 .setup-later { color: var(--muted); }
 @media (max-width: 800px) { .setup-cols { grid-template-columns: 1fr; gap: 20px; } }

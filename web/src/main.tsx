@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import { api, TOKEN_KEY, Unauthorized, type Overview } from "./api";
@@ -48,6 +48,14 @@ function App() {
   };
   const [authKey, setAuthKey] = useState(0);
   const { data: o, error } = useData(() => api<Overview>("GET", "/overview"), [authKey], 5000);
+
+  // The gateway was updated while this page was open: load the new dashboard, but not in the middle of a form.
+  const loaded = useRef<string | null>(null);
+  useEffect(() => {
+    if (!o) return;
+    loaded.current ??= o.version;
+    if (loaded.current !== o.version && !document.querySelector(".modal, .drawer")) window.location.reload();
+  }, [o]);
 
   // Mark the 100th and 1,000th call, once someone is looking. A browser new to this gateway notes where it is without a message.
   const appCalls = o?.appCalls;
