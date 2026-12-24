@@ -3,8 +3,9 @@ import type { Overview } from "./api";
 import { Icon } from "./icons";
 import { Code } from "./ui";
 
-// "started" once shown with steps left, "finished" when all are done, "closed" once dismissed.
-const SETUP_KEY = "orbit.setup";
+// "started" once shown with steps left, "folded" while the steps are hidden, "finished" when all are done, and "closed"
+// once dismissed, which is only possible after finishing.
+const SETUP_KEY = "orbit.guide";
 
 interface Step {
   title: string;
@@ -91,8 +92,10 @@ export function Setup({ o }: { o: Overview }) {
 
   useEffect(() => {
     if (!complete && state === null) save("started");
-    if (complete && state === "started") save("finished");
+    if (complete && (state === "started" || state === "folded")) save("finished");
   }, [complete, state]);
+
+  const folded = state === "folded" && !complete;
 
   if (state === "closed" || (complete && state === null)) return null;
 
@@ -102,13 +105,17 @@ export function Setup({ o }: { o: Overview }) {
         <h3>{complete ? "You're in orbit 🚀" : "Get your gateway into orbit"}</h3>
         <div className="row" style={{ gap: 8 }}>
           <span className="faint fs-sm">{done.length} of {steps.length} done</span>
-          <button className="btn ghost sm" onClick={() => save("closed")} aria-label="Close getting started"><Icon.close /></button>
+          {complete ? (
+            <button className="btn ghost sm" onClick={() => save("closed")} aria-label="Close getting started"><Icon.close /></button>
+          ) : (
+            <button className="btn ghost sm" aria-expanded={!folded} onClick={() => save(folded ? "started" : "folded")}>{folded ? "Show steps" : "Hide steps"}</button>
+          )}
         </div>
       </div>
-      <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done.length}>
+      <div className={`meter ${folded ? "last" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done.length}>
         <div style={{ width: `${(done.length / steps.length) * 100}%` }} />
       </div>
-      <div className="setup-cols">
+      {!folded && <div className="setup-cols">
         <div>
           <h4>Completed</h4>
           <ul>
@@ -128,7 +135,7 @@ export function Setup({ o }: { o: Overview }) {
             </ul>
           )}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }
