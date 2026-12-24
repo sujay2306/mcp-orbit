@@ -8,8 +8,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [0.3.0] - 2026-12-24
 
 ### Added
-- A getting-started checklist on the dashboard home page: add a server, connect your AI app, make the first call and
-  create a group. Steps tick themselves off, and you can hide them and keep just the
+- A getting-started checklist on the dashboard home page: add a server, connect your AI app and make the first
+  call. Steps tick themselves off, and you can hide them and keep just the
   progress bar. Finishing a step on another page takes you back to it, and the other pages show what comes next.
 
 ### Changed

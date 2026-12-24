@@ -215,7 +215,6 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
         server: store.appCalls() > 0 || ups.some((u) => u.connectedAt),
         client: store.appCalls() > 0 || store.hasSeenClient(),
         call: store.appCalls() > 0,
-        group: store.listGroups().length > 0,
       },
       recent: store.recentCalls(12),
     });

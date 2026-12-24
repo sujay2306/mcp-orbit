@@ -68,7 +68,7 @@ after(() => {
 
 test("setup steps are off until they happen", async () => {
   const setup = async () => (await api("GET", "/overview")).body.setup;
-  assert.deepEqual(await setup(), { server: true, client: false, call: false, group: false });
+  assert.deepEqual(await setup(), { server: true, client: false, call: false });
   await (await mcp("/mcp")).close();
   assert.equal((await setup()).client, true);
 });

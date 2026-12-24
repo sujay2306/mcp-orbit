@@ -20,13 +20,13 @@ export function backToSetup() {
 
 /** On other pages: how far along setup is and what comes next, so nobody gets stranded there. */
 export function SetupBar({ o }: { o: Overview }) {
-  const { server, client, call, group } = o.setup;
-  const next = !server ? "Add your first MCP server" : !client ? "Connect your AI app" : !call ? "Make your first tool call" : !group ? "Create a group" : null;
+  const { server, client, call } = o.setup;
+  const next = !server ? "Add your first MCP server" : !client ? "Connect your AI app" : !call ? "Make your first tool call" : null;
   if (!next || localStorage.getItem(SETUP_KEY) !== "started") return null;
-  const done = 1 + [server, client, call, group].filter(Boolean).length;
+  const done = 1 + [server, client, call].filter(Boolean).length;
   return (
     <div className="card setup-bar">
-      <span className="faint fs-sm">{done} of 5 done</span>
+      <span className="faint fs-sm">{done} of 4 done</span>
       <span className="grow">Next: <b>{next}</b></span>
       <a className="btn sm" href="#/overview">Back to setup</a>
     </div>
@@ -72,16 +72,6 @@ export function Setup({ o }: { o: Overview }) {
         <>
           <p>Ask your AI app something like this. The call shows up here within seconds.</p>
           <Code>Use orbit to find a simple read-only tool and try it</Code>
-        </>
-      ),
-    },
-    {
-      title: "Create a group",
-      done: o.setup.group,
-      body: (
-        <>
-          <p>Give an agent or a teammate only the tools they need, at their own address.</p>
-          <a className="btn primary" href="#/groups">Create a group</a>
         </>
       ),
     },
