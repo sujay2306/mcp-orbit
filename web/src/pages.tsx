@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, type Call, type Group, type Overview, type Server, type Token, type ToolInfo } from "./api";
 import { Icon } from "./icons";
-import { Setup } from "./setup";
+import { backToSetup, Setup } from "./setup";
 import { Code, Drawer, Empty, Modal, ToolName, fmt, useData, useToast } from "./ui";
 
 const origin = window.location.origin;
@@ -222,13 +222,14 @@ export function ServersPage() {
           ))}
         </div>
       )}
-      {adding && <AddServer onClose={() => setAdding(false)} onDone={() => (setAdding(false), reload())} />}
-      {importing && <ImportLocal onClose={() => setImporting(false)} onDone={() => (setImporting(false), reload())} />}
+      {adding && <AddServer onClose={() => setAdding(false)} onDone={(online) => (setAdding(false), reload(), online && backToSetup())} />}
+      {importing && <ImportLocal onClose={() => setImporting(false)} onDone={(online) => (setImporting(false), reload(), online && backToSetup())} />}
     </>
   );
 }
 
-function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+/** `onDone` gets whether any added server came online: if none did, the errors on this page matter more. */
+function AddServer({ onClose, onDone }: { onClose: () => void; onDone: (online: boolean) => void }) {
   const toast = useToast();
   const [tab, setTab] = useState<"http" | "stdio" | "import">("http");
   const [f, setF] = useState({ name: "", url: "", sse: false, bearer: "", command: "", args: "", env: "", description: "" });
@@ -239,9 +240,11 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
+    let online: boolean;
     try {
       if (tab === "import") {
         const res = await api<Server[]>("POST", "/import", JSON.parse(json));
+        online = res.some((s) => s.status === "online");
         toast(`Imported ${res.length} server${res.length === 1 ? "" : "s"}`);
       } else {
         const env = Object.fromEntries(
@@ -254,10 +257,11 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
             ? { transport: f.sse ? "sse" : "http", url: f.url, bearerToken: f.bearer || undefined }
             : { transport: "stdio", command: f.command, args: splitArgs(f.args), env }),
         });
+        online = s.status === "online";
         if (s.status === "error") toast(`Saved, but connecting failed: ${s.error}`, true);
         else toast(`${s.name} is online with ${s.counts.tools} ${fmt.plural(s.counts.tools, "tool")}`);
       }
-      onDone();
+      onDone(online);
     } catch (err) {
       toast((err as Error).message, true);
     } finally {
@@ -349,7 +353,7 @@ interface LocalServer {
   suggestedName: string;
 }
 
-function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: (online: boolean) => void }) {
   const toast = useToast();
   const { data: found, error } = useData(() => api<LocalServer[]>("GET", "/discover/local"));
   const [picked, setPicked] = useState<Set<string> | null>(null);
@@ -372,7 +376,7 @@ function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: () => v
       const res = await api<Server[]>("POST", "/discover/local/import", { ids: [...sel] });
       const needAuth = res.filter((s) => s.status === "auth").length;
       toast(`Imported ${res.length} server${res.length === 1 ? "" : "s"}${needAuth ? `, ${needAuth} ${fmt.plural(needAuth, "needs", "need")} sign-in` : ""}`);
-      onDone();
+      onDone(res.some((s) => s.status === "online"));
     } catch (e) {
       toast((e as Error).message, true);
     } finally {
@@ -571,7 +575,7 @@ export function GroupsPage() {
           ))}
         </div>
       )}
-      {creating && <CreateGroup onClose={() => setCreating(false)} onDone={() => (setCreating(false), reload())} />}
+      {creating && <CreateGroup onClose={() => setCreating(false)} onDone={() => (setCreating(false), reload(), backToSetup())} />}
     </>
   );
 }

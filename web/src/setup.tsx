@@ -3,13 +3,33 @@ import type { Overview } from "./api";
 import { Icon } from "./icons";
 import { Code } from "./ui";
 
-// "started" once shown with steps left, "closed" once dismissed.
+// "started" once shown with steps left, "finished" when all are done, "closed" once dismissed.
 const SETUP_KEY = "orbit.setup";
 
 interface Step {
   title: string;
   done: boolean;
   body: ReactNode;
+}
+
+/** After finishing a step on another page, go back to the checklist if it is still in progress. */
+export function backToSetup() {
+  if (localStorage.getItem(SETUP_KEY) === "started") window.location.hash = "/overview";
+}
+
+/** On other pages: how far along setup is and what comes next, so nobody gets stranded there. */
+export function SetupBar({ o }: { o: Overview }) {
+  const { server, client, call, group } = o.setup;
+  const next = !server ? "Add your first MCP server" : !client ? "Connect your AI app" : !call ? "Make your first tool call" : !group ? "Create a group" : null;
+  if (!next || localStorage.getItem(SETUP_KEY) !== "started") return null;
+  const done = 1 + [server, client, call, group].filter(Boolean).length;
+  return (
+    <div className="card setup-bar">
+      <span className="faint fs-sm">{done} of 5 done</span>
+      <span className="grow">Next: <b>{next}</b></span>
+      <a className="btn sm" href="#/overview">Back to setup</a>
+    </div>
+  );
 }
 
 /** The getting-started checklist. A gateway that was already set up before this browser saw it never shows it. */
@@ -71,6 +91,7 @@ export function Setup({ o }: { o: Overview }) {
 
   useEffect(() => {
     if (!complete && state === null) save("started");
+    if (complete && state === "started") save("finished");
   }, [complete, state]);
 
   if (state === "closed" || (complete && state === null)) return null;

@@ -10,6 +10,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 - A getting-started checklist on the dashboard home page: add a server, connect your AI app, make the first call and
   create a group. Steps tick themselves off, and you can close it at any time.
+  Finishing a step on another page takes you back to it, and the other pages show what comes next.
 
 ### Changed
 - The checklist replaces the messages for the first server and first call. The 100th and 1,000th call still get one.

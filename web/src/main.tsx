@@ -5,6 +5,7 @@ import { api, TOKEN_KEY, Unauthorized, type Overview } from "./api";
 import { Icon, Logo } from "./icons";
 import { ToastProvider, useData } from "./ui";
 import { celebrate } from "./celebrate";
+import { SetupBar } from "./setup";
 import { ActivityPage, ConnectPage, GroupsPage, OverviewPage, ServersPage, TokensPage, ToolsPage } from "./pages";
 
 const PAGES = [
@@ -95,6 +96,7 @@ function App() {
         </div>
       </nav>
       <main className="main" key={route}>
+        {route !== "overview" && o && <SetupBar o={o} />}
         {route === "overview" && <OverviewPage go={go} />}
         {route === "servers" && <ServersPage />}
         {route === "tools" && <ToolsPage />}
