@@ -35,6 +35,31 @@ mcp-orbit discover --import all             # import everything new
 mcp-orbit discover --import github,linear   # import some
 ```
 
+## Connectors added on claude.ai
+
+Servers you added with `claude mcp add` are in a config file, so the import can copy them. Connectors you turned on
+at claude.ai (Linear, Notion, Gmail and so on) are different: they live in your Claude account, not on your machine.
+There is no file holding their address or sign-in, so they cannot be copied.
+
+Claude Code does record their names in `~/.claude.json`. The dashboard import uses those names and lists the
+connectors under your apps, in three groups:
+
+| Group | What it means | What to do |
+| --- | --- | --- |
+| Can be added | The vendor runs a public MCP server that mcp-orbit knows, such as Linear, Notion, Atlassian, Sentry or Figma | Tick it, press **Import**, then **Sign in** on the server card |
+| No known address | A connector mcp-orbit does not recognise, including custom ones you added by URL | Add it by hand: `mcp-orbit register --name <name> --url <url>` |
+| Only in Claude | Gmail, Google Drive, Calendar, Docs, Sheets, Slides and Claude's own connectors have no public server | Keep using them from Claude directly |
+
+A few things to know:
+
+- Nothing is carried over from your Claude account. Each connector you add needs its own sign-in on the gateway.
+- The names only exist if you have used Claude Code on this machine. If you only use claude.ai in the browser, the
+  list is empty and you add servers by hand.
+- The address is the vendor's default one. If your account is on another region or site (Datadog EU, Intercom EU,
+  Webflow EU), register the server by hand with the right URL instead.
+- Slack, HubSpot and Box need an app or setting created by an admin on their side before sign-in works.
+- The list is in the dashboard only. `mcp-orbit discover` shows config files, not connectors.
+
 ## What gets copied
 
 - The command, arguments, environment and working directory of stdio servers. Project-scoped servers keep their
