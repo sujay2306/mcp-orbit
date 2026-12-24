@@ -9,7 +9,7 @@ const origin = window.location.origin;
 // =================================================================== Overview
 export function OverviewPage({ go }: { go: (p: string) => void }) {
   const { data: o } = useData(() => api<Overview>("GET", "/overview"), [], 2000);
-  const fresh = useFreshLocal();
+  const fresh = useFreshLocal(o?.servers.total);
   if (!o) return <Loading />;
 
   const hours = lastHours(o.calls.series, 24);
@@ -112,7 +112,7 @@ function lastHours(series: { hour: string; calls: number; errors: number }[], n:
 export function ServersPage() {
   const toast = useToast();
   const { data: servers, reload } = useData(() => api<Server[]>("GET", "/servers"), [], 5000);
-  const fresh = useFreshLocal();
+  const fresh = useFreshLocal(servers?.length);
   const [adding, setAdding] = useState(false);
   const [importing, setImportingState] = useState(() => window.location.hash.includes("import"));
   const setImporting = (v: boolean) => {
@@ -312,8 +312,9 @@ function AddServer({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   );
 }
 
-function useFreshLocal() {
-  const { data } = useData(() => api<LocalServer[]>("GET", "/discover/local"), [], 15000);
+/** Servers in local apps that are not imported yet. Reloads when the number of servers here changes. */
+function useFreshLocal(serverCount?: number) {
+  const { data } = useData(() => api<LocalServer[]>("GET", "/discover/local"), [serverCount], 15000);
   return (data ?? []).filter((f) => !f.imported);
 }
 
