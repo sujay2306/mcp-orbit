@@ -98,8 +98,9 @@ export class Gateway {
     const parts = splitName(qualified)!;
     const started = performance.now();
     try {
-      const client = await this.manager.clientFor(parts.server);
-      const result = (await client.callTool({ name: parts.name, arguments: args })) as CallToolResult;
+      const result = (await this.manager.request(parts.server, (client) =>
+        client.callTool({ name: parts.name, arguments: args }),
+      )) as CallToolResult;
       this.store.logCall({
         kind: "tool",
         target: qualified,
@@ -182,8 +183,9 @@ export class Gateway {
       }
       const started = performance.now();
       try {
-        const client = await this.manager.clientFor(parts.server);
-        const r = await client.getPrompt({ name: parts.name, arguments: req.params.arguments });
+        const r = await this.manager.request(parts.server, (client) =>
+          client.getPrompt({ name: parts.name, arguments: req.params.arguments }),
+        );
         this.store.logCall({ kind: "prompt", target: req.params.name, server: parts.server, durationMs: performance.now() - started, ok: true, error: null, client: ctx.client });
         return r;
       } catch (e) {
@@ -207,9 +209,8 @@ export class Gateway {
         .find((u) => u.resources.some((r) => r.uri === req.params.uri));
       if (!owner) throw new McpError(ErrorCode.InvalidParams, `Unknown resource: ${req.params.uri}`);
       const started = performance.now();
-      const client = await this.manager.clientFor(owner.record.name);
       try {
-        const r = await client.readResource({ uri: req.params.uri });
+        const r = await this.manager.request(owner.record.name, (client) => client.readResource({ uri: req.params.uri }));
         this.store.logCall({ kind: "resource", target: req.params.uri, server: owner.record.name, durationMs: performance.now() - started, ok: true, error: null, client: ctx.client });
         return r;
       } catch (e) {

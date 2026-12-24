@@ -222,6 +222,12 @@ async function main() {
         const r = await api("POST", "/tokens", { name: pos[1], group: o.group ?? null, ttl: o.ttl ?? null });
         const exp = r.record.expiresAt ? `, expires ${new Date(r.record.expiresAt).toLocaleString()}` : "";
         console.log(`token for ${r.record.name}${r.record.group ? ` (group ${r.record.group})` : ""}${exp}:\n\n  ${r.token}\n\nIt is shown only once.`);
+        if (r.enforced === false) {
+          console.error(
+            "\nwarning: auth is off, so the gateway does not check tokens yet. Anyone who can reach it can use every tool." +
+              "\n         Restart it with ORBIT_ADMIN_TOKEN set to enforce tokens, groups and expiry.",
+          );
+        }
         return;
       }
       if (pos[0] === "delete") {

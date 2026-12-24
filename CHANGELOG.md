@@ -5,6 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `mcp-orbit token create` warns when auth is off, because tokens are not checked then. The REST API returns `enforced`.
+
+### Fixed
+- Servers that restart and lose the session are reconnected, and the call is sent again.
+- Servers that were down when the gateway started are retried, after 5 seconds at first and then up to every 5 minutes.
+- Tools, prompts and resources are reloaded when a server announces that its list changed.
+
 ## [0.1.4] - 2026-12-23
 
 ### Changed
