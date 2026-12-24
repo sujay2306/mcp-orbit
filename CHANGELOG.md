@@ -16,7 +16,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - CLI colours are off when output is piped or `NO_COLOR` is set.
 
 ### Fixed
-- `mcp-orbit start` explains when the port is taken instead of printing a stack trace.
+- `mcp-orbit start` says when mcp-orbit is already running, or that something else uses the port, instead of printing a
+  stack trace.
 - Servers that restart and lose the session are reconnected, and the call is sent again.
 - Servers that were down when the gateway started are retried, after 5 seconds at first and then up to every 5 minutes.
 - Tools, prompts and resources are reloaded when a server announces that its list changed.

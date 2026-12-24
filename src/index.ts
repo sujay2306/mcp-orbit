@@ -73,6 +73,16 @@ export async function startStdio(opts: StdioOptions) {
   await server.connect(new StdioServerTransport());
 }
 
+/** Whether the gateway answering at `base` is mcp-orbit. */
+async function isOrbit(base: string): Promise<boolean> {
+  try {
+    const page = await fetch(base, { signal: AbortSignal.timeout(2000) });
+    return /<title>[^<]*mcp-orbit/i.test(await page.text());
+  } catch {
+    return false;
+  }
+}
+
 export async function start(opts: StartOptions) {
   const store = new Store(opts.dbPath);
   const publicUrl = (opts.publicUrl ?? `http://${opts.host === "0.0.0.0" ? "localhost" : opts.host}:${opts.port}`).replace(/\/$/, "");
@@ -102,10 +112,16 @@ export async function start(opts: StartOptions) {
 
   const base = `http://${opts.host === "0.0.0.0" ? "localhost" : opts.host}:${opts.port}`;
   const server = serve({ fetch: app.fetch, port: opts.port, hostname: opts.host });
-  server.on("error", (e: NodeJS.ErrnoException) => {
+  server.on("error", async (e: NodeJS.ErrnoException) => {
+    if (e.code === "EADDRINUSE" && (await isOrbit(base))) {
+      console.log(`\n  ${comet()} ${bold("mcp-orbit is already running")} at ${base}\n`);
+      console.log(`    ${dim("Nothing to do: open that link for the dashboard.")}`);
+      console.log(`    ${dim("Want a second one?")} ${purple(`mcp-orbit start --port ${opts.port + 1} --db other.db`)}\n`);
+      process.exit(1);
+    }
     console.error(
       e.code === "EADDRINUSE"
-        ? `error: port ${opts.port} is already in use. Is mcp-orbit already running? Pick another with --port ${opts.port + 1}`
+        ? `error: port ${opts.port} is already in use. Pick another with --port ${opts.port + 1}`
         : `error: ${e.message}`,
     );
     process.exit(1);

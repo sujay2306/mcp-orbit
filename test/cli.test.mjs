@@ -58,3 +58,19 @@ test("demo serves the toy tools", async () => {
     p.kill();
   }
 });
+
+test("starting twice says mcp-orbit is already running", async () => {
+  const port = String(22000 + Math.floor(Math.random() * 1000));
+  const p = spawn(process.execPath, [cli, "demo", "--port", port], { env, stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error("demo did not start")), 10_000);
+      p.stdout.on("data", (d) => String(d).includes("listening on") && (clearTimeout(t), resolve()));
+    });
+    const r = run("demo", "--port", port);
+    assert.match(r.stdout, /already running/);
+    assert.doesNotMatch(r.stderr, /EADDRINUSE|error:/);
+  } finally {
+    p.kill();
+  }
+});
