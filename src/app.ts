@@ -417,7 +417,8 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
         return c.json({ error: (e as Error).message }, 400);
       }
     }
-    return c.json(store.createToken(body.name, body.group || null, ttl), 201);
+    // Tokens are only checked when an admin token is set, so tell the caller whether this one has any effect yet.
+    return c.json({ ...store.createToken(body.name, body.group || null, ttl), enforced: !!adminToken }, 201);
   });
   api.delete("/tokens/:id", (c) =>
     store.deleteToken(c.req.param("id")) ? c.body(null, 204) : c.json({ error: "not found" }, 404),

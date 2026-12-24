@@ -7,7 +7,8 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { Store } from "./db.js";
 import { UpstreamManager } from "./upstream.js";
 import { createApp, parseClientConfig } from "./app.js";
-import { Gateway, type Mode } from "./gateway.js";
+import { Gateway, VERSION, type Mode } from "./gateway.js";
+import { bold, comet, dim, green, plain, purple, red, yellow } from "./style.js";
 
 export interface StartOptions {
   port: number;
@@ -18,6 +19,8 @@ export interface StartOptions {
   defaultMode: Mode;
   publicUrl?: string | null;
   allowedHosts?: string[];
+  /** Serve the built-in toy server from an in-memory database. */
+  demo?: boolean;
 }
 
 function loadConfig(store: Store, path: string | null) {
@@ -76,6 +79,10 @@ export async function start(opts: StartOptions) {
   const manager = new UpstreamManager(store, `${publicUrl}/oauth/callback`);
 
   loadConfig(store, opts.configPath);
+  if (opts.demo) {
+    const script = fileURLToPath(new URL("./demo-server.js", import.meta.url));
+    store.upsertServer({ name: "toys", transport: "stdio", description: "Demo tools", url: null, headers: {}, command: process.execPath, args: [script], env: {}, cwd: null });
+  }
 
   const webDir = join(dirname(fileURLToPath(import.meta.url)), "..", "web", "dist");
   const app = createApp({
@@ -93,20 +100,50 @@ export async function start(opts: StartOptions) {
       : undefined,
   });
 
-  const server = serve({ fetch: app.fetch, port: opts.port, hostname: opts.host });
   const base = `http://${opts.host === "0.0.0.0" ? "localhost" : opts.host}:${opts.port}`;
-  console.log(`\n  ◉ mcp-orbit listening on ${base}`);
-  console.log(`    ${"dashboard".padEnd(15)} ${base}/`);
-  console.log(`    ${`mcp (${opts.defaultMode})`.padEnd(15)} ${base}/mcp`);
-  console.log(`    ${`mcp (${opts.defaultMode === "full" ? "discover" : "full"})`.padEnd(15)} ${base}/mcp/${opts.defaultMode === "full" ? "discover" : "full"}`);
-  if (!opts.adminToken) console.log("    auth        off (set ORBIT_ADMIN_TOKEN to require tokens)");
+  const server = serve({ fetch: app.fetch, port: opts.port, hostname: opts.host });
+  server.on("error", (e: NodeJS.ErrnoException) => {
+    console.error(
+      e.code === "EADDRINUSE"
+        ? `error: port ${opts.port} is already in use. Is mcp-orbit already running? Pick another with --port ${opts.port + 1}`
+        : `error: ${e.message}`,
+    );
+    process.exit(1);
+  });
+  await new Promise<void>((resolve) => (server.listening ? resolve() : server.once("listening", resolve)));
+
+  const row = (label: string, value: string) => console.log(`    ${dim(label.padEnd(15))} ${value}`);
+  const other = opts.defaultMode === "full" ? "discover" : "full";
+  console.log(`\n  ${comet()} ${bold("mcp-orbit")} ${dim(VERSION)} listening on ${base}\n`);
+  row("dashboard", `${base}/`);
+  row(`mcp (${opts.defaultMode})`, `${base}/mcp`);
+  row(`mcp (${other})`, `${base}/mcp/${other}`);
+  if (!opts.adminToken && !opts.demo) row("auth", `${yellow("off")} (set ORBIT_ADMIN_TOKEN to require tokens)`);
+
+  const connect = `claude mcp add --transport http orbit${opts.demo ? "-demo" : ""} ${base}/mcp/discover`;
+  if (opts.demo) {
+    console.log(`\n  ${bold("Try it")}\n    1. Connect Claude Code (or any MCP client):\n       ${purple(connect)}`);
+    console.log(`    2. Ask: ${purple('"Roll 3 dice, then ask the magic 8-ball if I should deploy today"')}`);
+    console.log(`    3. Watch the calls land here and on the dashboard\n\n  ${dim("Nothing is saved. Press Ctrl+C to stop, then: claude mcp remove orbit-demo")}`);
+  } else if (store.listServers().length === 0) {
+    console.log(`\n  ${bold("Next")}\n    ${purple("mcp-orbit discover --import all")}   bring in the servers from your apps`);
+    console.log(`    ${purple(connect)}`);
+  }
   console.log("");
+
+  // A live feed for people watching the terminal. Piped output (Docker, systemd) stays as it was.
+  if (process.stdout.isTTY) {
+    store.onCall = (c) =>
+      console.log(
+        `  ${dim(new Date().toTimeString().slice(0, 8))} ${c.ok ? green("✓") : red("✗")} ${plain(c.target)} ${dim(`${Math.round(c.durationMs)}ms ${plain(c.client ?? "")}`)}`,
+      );
+  }
 
   // Connect upstreams in the background so the dashboard is up immediately.
   for (const rec of store.listServers()) {
     manager.add(rec).then((u) => {
-      const mark = u.status === "online" ? "✓" : "✗";
-      console.log(`  ${mark} ${rec.name} (${rec.transport}) ${u.status === "online" ? `${u.tools.length} tools` : u.error}`);
+      const online = u.status === "online";
+      console.log(`  ${online ? green("✓") : red("✗")} ${rec.name} (${rec.transport}) ${online ? `${u.tools.length} tools` : u.error}`);
     });
   }
 

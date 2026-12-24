@@ -1,12 +1,19 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { start, startStdio } from "./index.js";
 import { VERSION } from "./gateway.js";
+import { bold, closest, comet, dim, green, purple, red, yellow } from "./style.js";
 
-const HELP = `mcp-orbit ${VERSION} — one MCP endpoint for all your MCP servers
+const COMMANDS = "demo start stdio register import discover deregister reconnect list search enable disable call group token version help".split(" ");
+
+const HELP = `${comet()} ${bold("mcp-orbit")} ${dim(VERSION)}  one MCP endpoint for all your MCP servers
+
+New here? Try ${purple("mcp-orbit demo")}
 
 Usage:
+  mcp-orbit demo [--port 8099]          try it with built-in toy tools; nothing is saved
   mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover]
   mcp-orbit stdio [--db orbit.db] [--config servers.json] [--mode full|discover]   serve one client over stdin/stdout
 
@@ -63,13 +70,26 @@ const kv = (pairs: string[] = []) =>
     }),
   );
 
-const dot = (s: string) => (s === "online" ? "\x1b[32m●\x1b[0m" : s === "connecting" || s === "auth" ? "\x1b[33m●\x1b[0m" : "\x1b[31m●\x1b[0m");
+const dot = (s: string) => (s === "online" ? green : s === "connecting" || s === "auth" ? yellow : red)("●");
 
-function table(rows: string[][]) {
-  if (rows.length === 0) return console.log("(none)");
+function table(rows: string[][], hint?: string) {
+  if (rows.length === 0) return console.log(hint ? `(none)  ${dim("try:")} ${purple(hint)}` : "(none)");
   const strip = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, "");
   const w = rows[0].map((_, i) => Math.max(...rows.map((r) => strip(r[i] ?? "").length)));
   for (const r of rows) console.log(r.map((c, i) => c + " ".repeat(w[i] - strip(c).length)).join("  "));
+}
+
+/** The first free port from `from` upwards, so the demo starts even when its usual port is busy. */
+async function freePort(from: number): Promise<number> {
+  for (let port = from; port < from + 20; port++) {
+    const free = await new Promise<boolean>((resolve) => {
+      const probe = createServer();
+      probe.once("error", () => resolve(false));
+      probe.listen(port, "127.0.0.1", () => probe.close(() => resolve(true)));
+    });
+    if (free) return port;
+  }
+  return from;
 }
 
 async function main() {
@@ -102,6 +122,16 @@ async function main() {
   });
 
   switch (cmd) {
+    case "demo":
+      return start({
+        port: o.port ? Number(o.port) : await freePort(8099),
+        host: "127.0.0.1",
+        dbPath: ":memory:",
+        configPath: null,
+        adminToken: null,
+        defaultMode: "full",
+        demo: true,
+      });
     case "start": {
       const mode = (o.mode ?? process.env.ORBIT_MODE ?? "full") as "full" | "discover";
       if (mode !== "full" && mode !== "discover") throw new Error("--mode must be full or discover");
@@ -175,19 +205,19 @@ async function main() {
           s.url ?? [s.command, ...s.args].join(" "),
           s.status === "online" ? `${s.counts.tools} tools` : (s.error ?? s.status),
         ]);
-        return table(rows);
+        return table(rows, "mcp-orbit discover --import all");
       }
       if (what === "tools") {
-        return table((await api("GET", "/tools")).map((t: any) => [t.enabled ? "✓" : "✗", t.name, `${t.tokens} tok`, t.description.split("\n")[0].slice(0, 70)]));
+        return table((await api("GET", "/tools")).map((t: any) => [t.enabled ? "✓" : "✗", t.name, `${t.tokens} tok`, t.description.split("\n")[0].slice(0, 70)]), "mcp-orbit discover --import all");
       }
       if (what === "groups") {
-        return table((await api("GET", "/groups")).map((g: any) => [g.name, `${g.toolCount} tools`, `${base}/groups/${g.name}/mcp`]));
+        return table((await api("GET", "/groups")).map((g: any) => [g.name, `${g.toolCount} tools`, `${base}/groups/${g.name}/mcp`]), "mcp-orbit group create <name> --servers a,b");
       }
       if (what === "tokens") {
-        return table((await api("GET", "/tokens")).map((t: any) => [t.id, t.name, t.group ?? "(all)", `${t.prefix}…`, t.expired ? "EXPIRED" : t.expiresAt ? `expires ${t.expiresAt}` : "no expiry", t.lastUsedAt ?? "never used"]));
+        return table((await api("GET", "/tokens")).map((t: any) => [t.id, t.name, t.group ?? "(all)", `${t.prefix}…`, t.expired ? "EXPIRED" : t.expiresAt ? `expires ${t.expiresAt}` : "no expiry", t.lastUsedAt ?? "never used"]), "mcp-orbit token create <name> --ttl 1h");
       }
       if (what === "calls") {
-        return table((await api("GET", "/calls?limit=30")).map((c: any) => [c.ts.slice(11, 19), c.ok ? "\x1b[32mok\x1b[0m" : "\x1b[31merr\x1b[0m", c.target, `${c.durationMs}ms`, c.client ?? ""]));
+        return table((await api("GET", "/calls?limit=30")).map((c: any) => [c.ts.slice(11, 19), c.ok ? green("ok") : red("err"), c.target, `${c.durationMs}ms`, c.client ?? ""]));
       }
       throw new Error(`unknown list target: ${what}`);
     }
@@ -222,6 +252,12 @@ async function main() {
         const r = await api("POST", "/tokens", { name: pos[1], group: o.group ?? null, ttl: o.ttl ?? null });
         const exp = r.record.expiresAt ? `, expires ${new Date(r.record.expiresAt).toLocaleString()}` : "";
         console.log(`token for ${r.record.name}${r.record.group ? ` (group ${r.record.group})` : ""}${exp}:\n\n  ${r.token}\n\nIt is shown only once.`);
+        if (r.enforced === false) {
+          console.error(
+            "\nwarning: auth is off, so the gateway does not check tokens yet. Anyone who can reach it can use every tool." +
+              "\n         Restart it with ORBIT_ADMIN_TOKEN set to enforce tokens, groups and expiry.",
+          );
+        }
         return;
       }
       if (pos[0] === "delete") {
@@ -234,9 +270,15 @@ async function main() {
     case "--version":
     case "-v":
       return console.log(VERSION);
-    default:
-      console.log(HELP);
-      if (cmd && cmd !== "help" && cmd !== "--help" && cmd !== "-h") process.exitCode = 1;
+    case undefined:
+    case "help":
+    case "--help":
+    case "-h":
+      return console.log(HELP);
+    default: {
+      const guess = closest(cmd, COMMANDS);
+      throw new Error(`unknown command "${cmd}".${guess ? ` Did you mean \`mcp-orbit ${guess}\`?` : ""} Run \`mcp-orbit help\` to see them all.`);
+    }
   }
 }
 

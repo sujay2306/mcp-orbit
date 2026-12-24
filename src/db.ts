@@ -109,6 +109,8 @@ const isExpired = (at: string | null | undefined) => !!at && Date.parse(at) <= D
 
 export class Store {
   private db: DatabaseSync;
+  /** Called after each call is logged. */
+  onCall?: (call: Omit<CallRecord, "id" | "ts">) => void;
 
   constructor(path: string) {
     securePrivateFile(path);
@@ -268,6 +270,7 @@ export class Store {
     this.db
       .prepare("INSERT INTO calls (ts, kind, target, server, duration_ms, ok, error, client) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
       .run(now(), c.kind, c.target, c.server, Math.round(c.durationMs), c.ok ? 1 : 0, c.error, c.client);
+    this.onCall?.(c);
   }
 
   recentCalls(limit = 50): CallRecord[] {

@@ -11,6 +11,14 @@ servers they use. You register servers once, and every client connects to one UR
 
 - Node.js 22.13 or newer. mcp-orbit uses the built-in `node:sqlite` module, so there is no separate database to install.
 
+## Try the demo
+
+```bash
+npx mcp-orbit-gateway demo
+```
+
+This starts a gateway with a few toy tools and prints how to connect to it. Nothing is saved.
+
 ## Install and run
 
 Run it once with npx:

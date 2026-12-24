@@ -44,6 +44,8 @@ With auth on:
 - the admin token unlocks the dashboard, the REST API and every MCP endpoint,
 - client tokens unlock the MCP endpoints only.
 
+With auth off, client tokens are not checked: groups and expiry limit nobody. `token create` warns you about this.
+
 ## Client tokens
 
 Create one token per client so you can see who called what and revoke them separately:

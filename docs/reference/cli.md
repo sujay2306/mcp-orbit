@@ -11,6 +11,16 @@ mcp-orbit <command> [options]
 Client commands talk to the gateway at `ORBIT_URL` (default `http://127.0.0.1:8080`) and send `ORBIT_ADMIN_TOKEN`
 if it is set.
 
+## demo
+
+```bash
+mcp-orbit demo [--port 8099]
+```
+
+Starts a gateway with a few toy tools (`roll_dice`, `magic_8_ball`, `launch_countdown`), to try it before adding your
+own servers. It listens on `127.0.0.1` only and saves nothing.
+Without `--port` it uses the first free port from 8099.
+
 ## start
 
 ```bash
@@ -19,6 +29,8 @@ mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config serve
 
 `--config` loads an `mcpServers` file at startup (the same format as Claude Desktop and Cursor). `--mode` sets what
 `/mcp` serves.
+
+In a terminal, each call is printed as it happens. Colours are off when output is piped or `NO_COLOR` is set.
 
 ## stdio
 

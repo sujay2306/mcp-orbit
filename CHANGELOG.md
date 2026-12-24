@@ -5,6 +5,22 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `mcp-orbit demo` starts a gateway with a few toy tools, so you can try it without setting up a server. Nothing is
+  saved.
+- `mcp-orbit start` shows each call in the terminal as it happens, and suggests next steps when no servers are set up.
+- Mistyped commands get a suggestion, and empty lists say what to run next.
+- `mcp-orbit token create` warns when auth is off, because tokens are not checked then. The REST API returns `enforced`.
+
+### Changed
+- CLI colours are off when output is piped or `NO_COLOR` is set.
+
+### Fixed
+- `mcp-orbit start` explains when the port is taken instead of printing a stack trace.
+- Servers that restart and lose the session are reconnected, and the call is sent again.
+- Servers that were down when the gateway started are retried, after 5 seconds at first and then up to every 5 minutes.
+- Tools, prompts and resources are reloaded when a server announces that its list changed.
+
 ## [0.1.4] - 2026-12-23
 
 ### Changed
