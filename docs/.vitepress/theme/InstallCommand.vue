@@ -52,8 +52,8 @@ async function copy() {
       <a href="https://glama.ai/mcp/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
         <img src="/glama-icon.svg" alt="" width="22" height="22" />Glama
       </a>
-      <a class="badge" href="https://m8ven.ai/mcp/sujay2306/mcp-orbit?s=docs" target="_blank" rel="noopener">
-        <img src="https://m8ven.ai/badge/mcp/sujay2306/mcp-orbit" alt="M8ven Score" height="20" />
+      <a href="https://m8ven.ai/mcp/sujay2306/mcp-orbit?s=docs" target="_blank" rel="noopener">
+        <img src="/m8ven-icon.png" alt="" width="22" height="22" />M8ven
       </a>
     </div>
   </div>
@@ -86,8 +86,6 @@ async function copy() {
 }
 .listed a:hover { border-color: var(--vp-c-brand-1); }
 .listed img { width: 22px; height: 22px; padding: 2px; border-radius: 6px; background: #fff; }
-.listed a.badge { padding: 0; border: 0; background: none; }
-.listed a.badge img { width: auto; height: 20px; padding: 0; border-radius: 0; background: none; }
 .terminal {
   width: 100%;
   overflow: hidden;
