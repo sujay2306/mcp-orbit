@@ -9,6 +9,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Store } from "../dist/db.js";
 
 const cli = join(dirname(fileURLToPath(import.meta.url)), "..", "dist/cli.js");
 const { FORCE_COLOR, ...env } = process.env;
@@ -99,4 +100,57 @@ test("confetti stays out of piped output", async () => {
     p.kill();
     rmSync(home, { recursive: true, force: true });
   }
+});
+
+test("start rejects invalid --log-keep and ORBIT_LOG_KEEP values", () => {
+  for (const bad of ["0", "-5", "1.5", "abc", ""]) {
+    const r = run("start", `--log-keep=${bad}`);
+    assert.equal(r.status, 1, `expected failure for --log-keep=${JSON.stringify(bad)}`);
+    assert.match(r.stderr, /--log-keep.*positive whole number/);
+  }
+  for (const bad of ["0", "-1", "2.5", "many", ""]) {
+    const r = spawnSync(process.execPath, [cli, "start"], {
+      env: { ...env, ORBIT_LOG_KEEP: bad },
+      encoding: "utf8",
+      timeout: 10_000,
+    });
+    assert.equal(r.status, 1, `expected failure for ORBIT_LOG_KEEP=${JSON.stringify(bad)}`);
+    assert.match(r.stderr, /ORBIT_LOG_KEEP.*positive whole number/);
+  }
+});
+
+test("help lists --log-keep and ORBIT_LOG_KEEP, and start accepts valid values", async () => {
+  const help = run("help");
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /--log-keep/);
+  assert.match(help.stdout, /ORBIT_LOG_KEEP/);
+
+  const port = String(23000 + Math.floor(Math.random() * 1000));
+  const p = spawn(process.execPath, [cli, "start", "--port", port, "--db", ":memory:", "--log-keep", "25"], {
+    env: { ...env, ORBIT_LOG_KEEP: "invalid-overridden-by-flag" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  try {
+    let out = "";
+    let err = "";
+    p.stderr.on("data", (d) => (err += d));
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error(`start did not listen:\nstdout: ${out}\nstderr: ${err}`)), 10_000);
+      p.on("exit", (code) => (clearTimeout(t), reject(new Error(`start exited (${code}): ${err}`))));
+      p.stdout.on("data", (d) => (out += d).includes("listening on") && (clearTimeout(t), resolve()));
+    });
+    assert.match(out, /listening on/);
+  } finally {
+    p.kill();
+  }
+});
+
+test("Store.pruneCalls keeps only the requested number of newest calls", () => {
+  const store = new Store(":memory:");
+  for (let i = 1; i <= 8; i++) {
+    store.logCall({ kind: "tool", target: `demo__t${i}`, server: "demo", durationMs: i, ok: true, error: null, client: "test" });
+  }
+  store.pruneCalls(3);
+  const kept = store.recentCalls(100);
+  assert.deepEqual(kept.map((c) => c.target), ["demo__t8", "demo__t7", "demo__t6"]);
 });

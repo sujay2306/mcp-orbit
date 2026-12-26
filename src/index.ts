@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
-import { Store } from "./db.js";
+import { DEFAULT_LOG_KEEP, Store } from "./db.js";
 import { UpstreamManager } from "./upstream.js";
 import { createApp, parseClientConfig } from "./app.js";
 import { Gateway, VERSION, type Mode } from "./gateway.js";
@@ -20,8 +20,17 @@ export interface StartOptions {
   defaultMode: Mode;
   publicUrl?: string | null;
   allowedHosts?: string[];
+  logKeep?: number;
   /** Serve the built-in toy server from an in-memory database. */
   demo?: boolean;
+}
+
+export function parseLogKeep(raw: string | undefined, source = "--log-keep"): number {
+  if (raw === undefined) return DEFAULT_LOG_KEEP;
+  if (!/^\d+$/.test(raw)) throw new Error(`${source} must be a positive whole number, got "${raw}"`);
+  const n = Number(raw);
+  if (!Number.isSafeInteger(n) || n < 1) throw new Error(`${source} must be a positive whole number, got "${raw}"`);
+  return n;
 }
 
 function loadConfig(store: Store, path: string | null) {
@@ -92,6 +101,10 @@ async function isOrbit(base: string): Promise<boolean> {
 }
 
 export async function start(opts: StartOptions) {
+  const logKeep = opts.logKeep ?? DEFAULT_LOG_KEEP;
+  if (!Number.isSafeInteger(logKeep) || logKeep < 1) {
+    throw new Error(`logKeep must be a positive whole number, got ${logKeep}`);
+  }
   const store = new Store(opts.dbPath);
   const publicUrl = (opts.publicUrl ?? `http://${opts.host === "0.0.0.0" ? "localhost" : opts.host}:${opts.port}`).replace(/\/$/, "");
   const manager = new UpstreamManager(store, `${publicUrl}/oauth/callback`);
@@ -182,7 +195,7 @@ export async function start(opts: StartOptions) {
   }
 
   const prune = setInterval(() => {
-    store.pruneCalls();
+    store.pruneCalls(logKeep);
     store.pruneExpiredTokens();
   }, 10 * 60_000);
   const shutdown = async () => {

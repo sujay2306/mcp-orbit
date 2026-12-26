@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
-import { start, startStdio } from "./index.js";
+import { parseLogKeep, start, startStdio } from "./index.js";
 import { VERSION } from "./gateway.js";
 import { bold, closest, comet, dim, green, purple, red, yellow } from "./style.js";
 
@@ -14,7 +14,7 @@ New here? Try ${purple("mcp-orbit demo")}
 
 Usage:
   mcp-orbit demo [--port 8099]          try it with built-in toy tools; nothing is saved
-  mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover]
+  mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover] [--log-keep 10000]
   mcp-orbit stdio [--db orbit.db] [--config servers.json] [--mode full|discover]   serve one client over stdin/stdout
 
   mcp-orbit register --name <name> --url <url> [--sse] [--bearer <token>] [--header K=V]... [--description <text>]
@@ -39,6 +39,7 @@ Environment:
   ORBIT_ADMIN_TOKEN   when set on the server, required for the API and MCP endpoints
   ORBIT_PUBLIC_URL    external URL of the gateway (used for OAuth redirects), default http://<host>:<port>
   ORBIT_ALLOWED_HOSTS extra hostnames to accept when no admin token is set (comma-separated)
+  ORBIT_LOG_KEEP      activity log calls to keep (default 10000)
   ORBIT_PORT, ORBIT_HOST, ORBIT_DB, ORBIT_CONFIG, ORBIT_MODE   defaults for \`start\` (and \`stdio\`, where they apply)
 `;
 
@@ -104,6 +105,7 @@ async function main() {
       db: { type: "string" },
       config: { type: "string" },
       mode: { type: "string" },
+      "log-keep": { type: "string" },
       name: { type: "string" },
       url: { type: "string" },
       sse: { type: "boolean" },
@@ -135,6 +137,10 @@ async function main() {
     case "start": {
       const mode = (o.mode ?? process.env.ORBIT_MODE ?? "full") as "full" | "discover";
       if (mode !== "full" && mode !== "discover") throw new Error("--mode must be full or discover");
+      const logKeep = parseLogKeep(
+        o["log-keep"] ?? process.env.ORBIT_LOG_KEEP,
+        o["log-keep"] !== undefined ? "--log-keep" : "ORBIT_LOG_KEEP",
+      );
       return start({
         port: Number(o.port ?? process.env.ORBIT_PORT ?? 8080),
         host: o.host ?? process.env.ORBIT_HOST ?? "127.0.0.1",
@@ -144,6 +150,7 @@ async function main() {
         defaultMode: mode,
         publicUrl: process.env.ORBIT_PUBLIC_URL || null,
         allowedHosts: process.env.ORBIT_ALLOWED_HOSTS?.split(","),
+        logKeep,
       });
     }
     case "stdio": {

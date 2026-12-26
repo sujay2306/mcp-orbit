@@ -114,6 +114,9 @@ const isExpired = (at: string | null | undefined) => !!at && Date.parse(at) <= D
 /** `client` of calls made from the dashboard or the CLI rather than by an AI app. */
 export const PLAYGROUND = "playground";
 
+/** Default number of calls kept in the activity log when pruning. */
+export const DEFAULT_LOG_KEEP = 10_000;
+
 export class Store {
   private db: DatabaseSync;
   /** Called after each call is logged. `appCalls` is the new total when an AI app's tool call succeeded, else null. */
@@ -343,7 +346,7 @@ export class Store {
     };
   }
 
-  pruneCalls(keep = 10_000) {
+  pruneCalls(keep = DEFAULT_LOG_KEEP) {
     this.db.prepare("DELETE FROM calls WHERE id <= (SELECT MAX(id) FROM calls) - ?").run(keep);
   }
 }
