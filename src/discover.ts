@@ -5,7 +5,7 @@ import type { ServerRecord, Transport } from "./db.js";
 
 /**
  * Finds MCP servers already configured in the MCP clients on this machine (Claude Code, Claude Desktop,
- * Cursor, VS Code, Windsurf, Gemini CLI, Codex) so they can be moved behind the gateway in one step.
+ * Cursor, VS Code, Windsurf, Gemini CLI, Codex, Zed) so they can be moved behind the gateway in one step.
  */
 
 export interface Found {
@@ -17,13 +17,13 @@ export interface Found {
   record: Omit<ServerRecord, "createdAt">;
 }
 
-const H = homedir();
+const home = () => homedir();
 const appData = () =>
   platform() === "darwin"
-    ? join(H, "Library", "Application Support")
+    ? join(home(), "Library", "Application Support")
     : platform() === "win32"
-      ? (process.env.APPDATA ?? join(H, "AppData", "Roaming"))
-      : (process.env.XDG_CONFIG_HOME ?? join(H, ".config"));
+      ? (process.env.APPDATA ?? join(home(), "AppData", "Roaming"))
+      : (process.env.XDG_CONFIG_HOME ?? join(home(), ".config"));
 
 function readJson(file: string): any {
   if (!existsSync(file)) return undefined;
@@ -111,11 +111,14 @@ export const expandMap = (m: Record<string, unknown> = {}) =>
 function toRecord(name: string, c: any, cwd: string | null): Omit<ServerRecord, "createdAt"> | null {
   if (!c || typeof c !== "object" || c.disabled === true || c.enabled === false) return null;
   const url = c.url ?? c.serverUrl ?? c.httpUrl;
-  const command = c.command;
+  const cmdObj = c.command && typeof c.command === "object" ? c.command : null;
+  const command = cmdObj ? cmdObj.path : c.command;
   if (!url && !command) return null;
   const transport: Transport = command ? "stdio" : c.type === "sse" || c.transport === "sse" ? "sse" : "http";
   const headers = expandMap(c.headers ?? c.http_headers);
   if (c.bearer_token_env_var && process.env[c.bearer_token_env_var]) headers.Authorization = `Bearer ${process.env[c.bearer_token_env_var]}`;
+  const args = cmdObj ? cmdObj.args : c.args;
+  const env = cmdObj ? cmdObj.env : c.env;
   return {
     name: slug(name),
     transport,
@@ -123,13 +126,14 @@ function toRecord(name: string, c: any, cwd: string | null): Omit<ServerRecord, 
     url: command ? null : expand(String(url)),
     headers: command ? {} : headers,
     command: command ? expand(String(command)) : null,
-    args: command ? (c.args ?? []).map((a: unknown) => expand(String(a))) : [],
-    env: command ? expandMap(c.env) : {},
+    args: command ? (args ?? []).map((a: unknown) => expand(String(a))) : [],
+    env: command ? expandMap(env) : {},
     cwd: command ? (c.cwd ? expand(String(c.cwd)) : cwd) : null,
   };
 }
 
 export function discoverLocal(): Found[] {
+  const H = home();
   const found: Found[] = [];
   const add = (client: string, scope: string, file: string, map: Record<string, any> | undefined, cwd: string | null = null) => {
     for (const [name, cfg] of Object.entries(map ?? {})) {
@@ -171,12 +175,18 @@ export function discoverLocal(): Found[] {
   const codex = join(H, ".codex", "config.toml");
   add("Codex", "user", codex, readCodexToml(codex));
 
+  const zed =
+    platform() === "win32"
+      ? join(appData(), "Zed", "settings.json")
+      : join(process.env.XDG_CONFIG_HOME ?? join(H, ".config"), "zed", "settings.json");
+  add("Zed", "user", zed, readJson(zed)?.context_servers);
+
   return found;
 }
 
 /** Names of the claude.ai connectors Claude Code has seen, such as "claude.ai Linear". Names only: no URLs or tokens. */
 export function discoverClaudeConnectors(): string[] {
-  const names = readJson(join(H, ".claude.json"))?.claudeAiMcpEverConnected;
+  const names = readJson(join(home(), ".claude.json"))?.claudeAiMcpEverConnected;
   if (!Array.isArray(names)) return [];
   return [...new Set(names.filter((n): n is string => typeof n === "string" && n.trim() !== ""))];
 }
