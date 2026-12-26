@@ -95,6 +95,28 @@ test("discover mode exposes only meta-tools and finds the right tool", async () 
   const c = await mcp("/mcp/discover");
   const { tools } = await c.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(), ["call_tool", "describe_tool", "search_tools"]);
+  const annotations = Object.fromEntries(tools.map((t) => [t.name, t.annotations]));
+  assert.deepEqual(annotations.search_tools, {
+    title: "Search tools",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  });
+  assert.deepEqual(annotations.describe_tool, {
+    title: "Describe tool",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  });
+  assert.deepEqual(annotations.call_tool, {
+    title: "Call tool",
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true,
+  });
   const s = await c.callTool({ name: "search_tools", arguments: { query: "fahrenheit to celsius" } });
   assert.match(s.content[0].text.split("\n")[0], /demo__convert_temperature/);
   const d = await c.callTool({ name: "describe_tool", arguments: { name: "demo__convert_temperature" } });

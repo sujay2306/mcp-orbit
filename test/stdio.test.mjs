@@ -28,7 +28,13 @@ async function connect(...args) {
 
 test("discover mode lists the meta-tools with no servers set up", async () => {
   const c = await connect("--db", join(dir, "empty.db"), "--mode", "discover");
-  assert.deepEqual((await c.listTools()).tools.map((t) => t.name), ["search_tools", "describe_tool", "call_tool"]);
+  const { tools } = await c.listTools();
+  assert.deepEqual(tools.map((t) => t.name), ["search_tools", "describe_tool", "call_tool"]);
+  for (const t of tools) {
+    for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) {
+      assert.equal(typeof t.annotations?.[hint], "boolean", `${t.name} missing boolean ${hint}`);
+    }
+  }
   await c.close();
 });
 
