@@ -55,6 +55,9 @@ async function copy() {
       <a href="https://m8ven.ai/mcp/sujay2306/mcp-orbit?s=docs" target="_blank" rel="noopener">
         <img src="/m8ven-icon.png" alt="" width="22" height="22" />M8ven
       </a>
+      <a href="https://mcprush.com/to/sujay2306-orbit-mcp?ref=badge" target="_blank" rel="noopener">
+        <img src="/mcprush-icon.png" alt="" width="22" height="22" />mcprush
+      </a>
     </div>
   </div>
 </template>
