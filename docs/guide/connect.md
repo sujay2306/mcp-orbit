@@ -89,6 +89,24 @@ With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `ur
 
 With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `serverUrl`. Restart Windsurf after editing the file.
 
+## Cline
+
+Open Cline's MCP settings (`cline_mcp_settings.json`, from MCP Servers, then Configure) and add:
+
+```json
+{
+  "mcpServers": {
+    "orbit": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:8080/mcp/discover",
+      "disabled": false
+    }
+  }
+}
+```
+
+With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `url`.
+
 ## Your own agent
 
 Any MCP client that speaks Streamable HTTP works. With the TypeScript SDK:
