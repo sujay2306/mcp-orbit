@@ -100,3 +100,50 @@ test("confetti stays out of piped output", async () => {
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("list --json and search --json print valid JSON and nothing else", async () => {
+  const help = run("help");
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /list .*--json/);
+  assert.match(help.stdout, /search .*--json/);
+
+  const port = 24000 + Math.floor(Math.random() * 1000);
+  const url = `http://127.0.0.1:${port}`;
+  const p = spawn(process.execPath, [cli, "demo", "--port", String(port)], { env, stdio: ["ignore", "pipe", "ignore"] });
+  const runJson = (...args) =>
+    spawnSync(process.execPath, [cli, ...args], { env: { ...env, ORBIT_URL: url }, encoding: "utf8", timeout: 10_000 });
+  try {
+    let out = "";
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error(`demo did not start:\n${out}`)), 10_000);
+      p.stdout.on("data", (d) => (out += d).includes("✓ toys") && (clearTimeout(t), resolve()));
+    });
+
+    const serversRes = runJson("list", "--json");
+    assert.equal(serversRes.status, 0, serversRes.stderr);
+    const servers = JSON.parse(serversRes.stdout);
+    assert.ok(Array.isArray(servers) && servers.some((s) => s.name === "toys"));
+
+    const toolsRes = runJson("list", "tools", "--json");
+    assert.equal(toolsRes.status, 0, toolsRes.stderr);
+    const tools = JSON.parse(toolsRes.stdout);
+    assert.ok(Array.isArray(tools) && tools.some((t) => t.name === "toys__roll_dice"));
+
+    for (const target of ["groups", "tokens", "calls"]) {
+      const r = runJson("list", target, "--json");
+      assert.equal(r.status, 0, r.stderr);
+      assert.ok(Array.isArray(JSON.parse(r.stdout)));
+    }
+
+    const searchRes = runJson("search", "roll", "dice", "--json");
+    assert.equal(searchRes.status, 0, searchRes.stderr);
+    const hits = JSON.parse(searchRes.stdout);
+    assert.ok(Array.isArray(hits) && hits[0]?.qualified === "toys__roll_dice");
+
+    const emptySearch = runJson("search", "xyzzyplugh", "--json");
+    assert.equal(emptySearch.status, 0, emptySearch.stderr);
+    assert.deepEqual(JSON.parse(emptySearch.stdout), []);
+  } finally {
+    p.kill();
+  }
+});
