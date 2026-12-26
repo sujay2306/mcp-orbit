@@ -89,6 +89,22 @@ With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `ur
 
 With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `serverUrl`. Restart Windsurf after editing the file.
 
+## Gemini CLI
+
+Add this to `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "orbit": {
+      "httpUrl": "http://127.0.0.1:8080/mcp/discover"
+    }
+  }
+}
+```
+
+With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `httpUrl`. Restart Gemini CLI after editing the file.
+
 ## Your own agent
 
 Any MCP client that speaks Streamable HTTP works. With the TypeScript SDK:
