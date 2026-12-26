@@ -60,8 +60,8 @@ with `start` to get the same servers. Servers that need a browser sign-in must b
 
 | Command | |
 | --- | --- |
-| `list servers\|tools\|groups\|tokens\|calls` | list things |
-| `search <words...>` | search tools the way discovery mode does |
+| `list servers\|tools\|groups\|tokens\|calls [--json]` | list things (`--json` prints JSON instead of a table) |
+| `search <words...> [--json]` | search tools the way discovery mode does (`--json` prints JSON instead of a table) |
 | `enable <tool>` / `disable <tool>` | switch a tool on or off |
 | `call <tool> ['{"json":"args"}']` | run a tool |
 
