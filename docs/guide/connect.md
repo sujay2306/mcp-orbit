@@ -89,6 +89,38 @@ With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `ur
 
 With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `serverUrl`. Restart Windsurf after editing the file.
 
+## Zed
+
+Add this to `context_servers` in your Zed `settings.json`:
+
+```json
+{
+  "context_servers": {
+    "orbit": {
+      "url": "http://127.0.0.1:8080/mcp/discover"
+    }
+  }
+}
+```
+
+With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `url`. Restart Zed after editing the file.
+
+## Zed
+
+Add this to `context_servers` in your Zed `settings.json`:
+
+```json
+{
+  "context_servers": {
+    "orbit": {
+      "url": "http://127.0.0.1:8080/mcp/discover"
+    }
+  }
+}
+```
+
+With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `url`. Restart Zed after editing the file.
+
 ## Your own agent
 
 Any MCP client that speaks Streamable HTTP works. With the TypeScript SDK:
