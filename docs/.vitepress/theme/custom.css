@@ -47,7 +47,7 @@
   .VPFeatures .item { padding: 6px 0; }
 }
 
-/* GitHub icon sits before the nav links, and stays visible on narrower desktops. */
+/* The "Star on GitHub" button sits before the nav links and replaces the bare GitHub icon in the bar. */
 .VPNavBar .content-body > .menu,
 .VPNavBar .content-body > .translations,
 .VPNavBar .content-body > .appearance,
@@ -55,19 +55,7 @@
 .VPNavBar .content-body > .hamburger {
   order: 2;
 }
-.VPNavBar .content-body > .VPNavBarSocialLinks.social-links {
-  order: 1;
-  margin-right: 4px;
-}
-.VPNavBar .content-body > .VPNavBarSocialLinks.social-links::before {
-  display: none;
-}
-@media (min-width: 768px) {
-  .VPNavBar .content-body > .VPNavBarSocialLinks.social-links {
-    display: flex;
-    align-items: center;
-  }
-}
+.VPNavBar .content-body > .VPNavBarSocialLinks.social-links { display: none; }
 
 /* Home: the terminal card takes the hero's image slot. Left-aligned text, card beside it, or below it on small screens. */
 .VPHome .VPHero.has-image .container { text-align: left; }
