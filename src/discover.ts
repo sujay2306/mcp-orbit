@@ -5,7 +5,7 @@ import type { ServerRecord, Transport } from "./db.js";
 
 /**
  * Finds MCP servers already configured in the MCP clients on this machine (Claude Code, Claude Desktop,
- * Cursor, VS Code, Windsurf, Gemini CLI, Codex) so they can be moved behind the gateway in one step.
+ * Cursor, VS Code, Cline, Roo Code, Windsurf, Gemini CLI, Codex) so they can be moved behind the gateway in one step.
  */
 
 export interface Found {
@@ -17,13 +17,13 @@ export interface Found {
   record: Omit<ServerRecord, "createdAt">;
 }
 
-const H = homedir();
+const home = () => homedir();
 const appData = () =>
   platform() === "darwin"
-    ? join(H, "Library", "Application Support")
+    ? join(home(), "Library", "Application Support")
     : platform() === "win32"
-      ? (process.env.APPDATA ?? join(H, "AppData", "Roaming"))
-      : (process.env.XDG_CONFIG_HOME ?? join(H, ".config"));
+      ? (process.env.APPDATA ?? join(home(), "AppData", "Roaming"))
+      : (process.env.XDG_CONFIG_HOME ?? join(home(), ".config"));
 
 function readJson(file: string): any {
   if (!existsSync(file)) return undefined;
@@ -130,6 +130,7 @@ function toRecord(name: string, c: any, cwd: string | null): Omit<ServerRecord, 
 }
 
 export function discoverLocal(): Found[] {
+  const H = home();
   const found: Found[] = [];
   const add = (client: string, scope: string, file: string, map: Record<string, any> | undefined, cwd: string | null = null) => {
     for (const [name, cfg] of Object.entries(map ?? {})) {
@@ -160,6 +161,10 @@ export function discoverLocal(): Found[] {
     const dir = join(appData(), variant, "User");
     add("VS Code", variant, join(dir, "mcp.json"), readJson(join(dir, "mcp.json"))?.servers);
     add("VS Code", `${variant} settings`, join(dir, "settings.json"), readJson(join(dir, "settings.json"))?.mcp?.servers);
+    const cline = join(dir, "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json");
+    add("Cline", variant, cline, readJson(cline)?.mcpServers);
+    const roo = join(dir, "globalStorage", "rooveterinaryinc.roo-cline", "settings", "mcp_settings.json");
+    add("Roo Code", variant, roo, readJson(roo)?.mcpServers);
   }
 
   const windsurf = join(H, ".codeium", "windsurf", "mcp_config.json");
@@ -176,7 +181,7 @@ export function discoverLocal(): Found[] {
 
 /** Names of the claude.ai connectors Claude Code has seen, such as "claude.ai Linear". Names only: no URLs or tokens. */
 export function discoverClaudeConnectors(): string[] {
-  const names = readJson(join(H, ".claude.json"))?.claudeAiMcpEverConnected;
+  const names = readJson(join(home(), ".claude.json"))?.claudeAiMcpEverConnected;
   if (!Array.isArray(names)) return [];
   return [...new Set(names.filter((n): n is string => typeof n === "string" && n.trim() !== ""))];
 }

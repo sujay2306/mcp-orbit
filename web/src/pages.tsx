@@ -405,7 +405,7 @@ function ImportLocal({ onClose, onDone }: { onClose: () => void; onDone: (online
       </p>
       {error && <div className="note err">{error.message}</div>}
       {(!found && !error) || (!found?.length && !conns) ? (!error && <div className="faint">Scanning…</div>) : !found?.length && !conns?.length ? (
-        !error && <Empty title="Nothing found">No MCP servers in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI or Codex configs, and no Claude connectors.</Empty>
+        !error && <Empty title="Nothing found">No MCP servers in Claude Code, Claude Desktop, Cursor, VS Code, Cline, Roo Code, Windsurf, Gemini CLI or Codex configs, and no Claude connectors.</Empty>
       ) : (
         <div className={`checklist ${error ? "mt" : ""}`}>
           {byClient.map(([client, list]) => (
