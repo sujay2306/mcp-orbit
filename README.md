@@ -5,8 +5,6 @@
 <p align="center"><b>Too many MCP tools? Put them all behind 3, so they don't fill your AI's context window.</b><br/>A self-hosted <b>MCP gateway</b> and proxy for Claude Code, Cursor, VS Code, Claude Desktop and your own agents.</p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/mcp-orbit-gateway"><img src="https://img.shields.io/npm/v/mcp-orbit-gateway?color=7c3aed&label=npm" alt="npm version" /></a>
-  <a href="https://mcp-orbit-docs.vercel.app"><img src="https://img.shields.io/badge/docs-online-7c3aed" alt="Docs" /></a>
   <a href="https://mcpservers.org/servers/sujay2306/mcp-orbit"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
   <a href="https://m8ven.ai/mcp/sujay2306/mcp-orbit?s=readme"><img src="https://m8ven.ai/badge/mcp/sujay2306/mcp-orbit" alt="M8ven Score" /></a>
   <a href="https://mcprush.com/to/sujay2306-orbit-mcp?ref=badge"><img src="https://mcprush.com/badge/sujay2306-orbit-mcp/score.svg" alt="Orbit MCP on mcprush" /></a>
