@@ -89,6 +89,21 @@ With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `ur
 
 With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `serverUrl`. Restart Windsurf after editing the file.
 
+## Goose
+
+Add this under `extensions` in `~/.config/goose/config.yaml`:
+
+```yaml
+extensions:
+  orbit:
+    name: orbit
+    type: streamable_http
+    uri: http://127.0.0.1:8080/mcp/discover
+    enabled: true
+```
+
+With auth on, add a `headers` entry with `Authorization: Bearer <token>` under `orbit`.
+
 ## Your own agent
 
 Any MCP client that speaks Streamable HTTP works. With the TypeScript SDK:
