@@ -45,50 +45,64 @@ async function copy() {
       </a>
     </div>
     <div class="listed">
-      <span>Listed on</span>
-      <a href="https://mcpservers.org/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
-        <img src="/mcpservers-icon.png" alt="" width="22" height="22" />mcpservers.org
-      </a>
-      <a href="https://glama.ai/mcp/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
-        <img src="/glama-icon.svg" alt="" width="22" height="22" />Glama
-      </a>
-      <a href="https://m8ven.ai/mcp/sujay2306/mcp-orbit?s=docs" target="_blank" rel="noopener">
-        <img src="/m8ven-icon.png" alt="" width="22" height="22" />M8ven
-      </a>
-      <a href="https://mcprush.com/to/sujay2306-orbit-mcp?ref=badge" target="_blank" rel="noopener">
-        <img src="/mcprush-icon.png" alt="" width="22" height="22" />mcprush
-      </a>
+      <p class="label"><span>Listed on</span></p>
+      <div class="pills">
+        <a href="https://mcpservers.org/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
+          <img src="/mcpservers-icon.png" alt="" width="20" height="20" />mcpservers.org
+        </a>
+        <a href="https://glama.ai/mcp/servers/sujay2306/mcp-orbit" target="_blank" rel="noopener">
+          <img src="/glama-icon.svg" alt="" width="20" height="20" />Glama
+        </a>
+        <a href="https://m8ven.ai/mcp/sujay2306/mcp-orbit?s=docs" target="_blank" rel="noopener">
+          <img src="/m8ven-icon.png" alt="" width="20" height="20" />M8ven
+        </a>
+        <a href="https://mcprush.com/to/sujay2306-orbit-mcp?ref=badge" target="_blank" rel="noopener">
+          <img src="/mcprush-icon.png" alt="" width="20" height="20" />mcprush
+        </a>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.install { width: 100%; text-align: center; }
-.listed {
+.install { width: 100%; text-align: center; container-type: inline-size; }
+.listed { margin-top: 20px; }
+.label {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: var(--vp-c-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.label::before, .label::after { content: ""; flex: 1; height: 1px; background: var(--vp-c-divider); }
+/* Two even columns by default; one row once all four fit. No orphan pill either way. */
+.pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@container (min-width: 470px) {
+  .pills { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+}
+.pills a {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 16px;
-  color: var(--vp-c-text-2);
-  font-size: 13px;
-  line-height: 22px;
-}
-.listed a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 13px 4px 6px;
+  padding: 5px 12px 5px 7px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 999px;
   background: var(--vp-c-bg-soft);
-  color: var(--vp-c-brand-1);
-  font-weight: 600;
-  transition: border-color 0.2s;
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s;
 }
-.listed a:hover { border-color: var(--vp-c-brand-1); }
-.listed img { width: 22px; height: 22px; padding: 2px; border-radius: 6px; background: #fff; }
+.pills a:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.pills img { width: 20px; height: 20px; padding: 2px; border-radius: 6px; background: #fff; }
 .terminal {
   width: 100%;
   overflow: hidden;
