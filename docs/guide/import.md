@@ -1,5 +1,5 @@
 ---
-description: "Import the MCP servers already configured in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI and Codex into one MCP gateway."
+description: "Import the MCP servers already configured in Claude Code, Claude Desktop, Cursor, VS Code, Cline, Roo Code, Windsurf, Gemini CLI and Codex into one MCP gateway."
 ---
 
 # Import from your apps
@@ -15,6 +15,8 @@ those servers behind the gateway without retyping anything.
 | Claude Desktop | `claude_desktop_config.json` in the app's config folder |
 | Cursor | `~/.cursor/mcp.json` |
 | VS Code | `User/mcp.json` and `mcp.servers` in `User/settings.json` |
+| Cline | `User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` in VS Code's config folder |
+| Roo Code | `User/globalStorage/rooveterinaryinc.roo-cline/settings/mcp_settings.json` in VS Code's config folder |
 | Windsurf | `~/.codeium/windsurf/mcp_config.json` |
 | Gemini CLI | `~/.gemini/settings.json` |
 | Codex | `~/.codex/config.toml` |
