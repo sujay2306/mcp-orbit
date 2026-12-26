@@ -39,7 +39,7 @@
     "type": "git",
     "url": "git+https://github.com/sujay2306/mcp-orbit.git"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Sujay KS",
   "type": "module",
   "main": "dist/index.js",

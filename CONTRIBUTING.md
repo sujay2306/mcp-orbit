@@ -44,4 +44,4 @@ Merging never publishes anything. A maintainer releases from **Actions → Relea
 
 ## License of contributions
 
-By submitting a contribution you agree that it is licensed under the project's [MIT License](LICENSE).
+By submitting a contribution you agree that it is licensed under the project's [Apache License 2.0](LICENSE).

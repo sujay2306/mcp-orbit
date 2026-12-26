@@ -104,9 +104,9 @@ Prefer to let your client handle the tools? Use `/mcp` instead of `/mcp/discover
 
 ## License
 
-[MIT](https://github.com/sujay2306/mcp-orbit/blob/main/LICENSE) © 2026 Sujay KS. Free to use, change and redistribute, including commercially, as long as the
-copyright notice stays. No warranty. Contributions are accepted under the same license. All runtime dependencies
-are MIT licensed.
+[Apache-2.0](https://github.com/sujay2306/mcp-orbit/blob/main/LICENSE) © 2026 Sujay KS. Free to use, change and redistribute, including commercially, as long as the
+copyright and license notices stay. Includes a patent grant. No warranty. Contributions are accepted under the same
+license. All runtime dependencies are MIT licensed.
 
 mcp-orbit is independent and not affiliated with Anthropic, Cursor, Microsoft, Google or OpenAI.
 

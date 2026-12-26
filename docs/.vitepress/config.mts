@@ -32,7 +32,7 @@ export default defineConfig({
         url: "https://mcp-orbit-docs.vercel.app",
         downloadUrl: "https://www.npmjs.com/package/mcp-orbit-gateway",
         codeRepository: "https://github.com/sujay2306/mcp-orbit",
-        license: "https://opensource.org/licenses/MIT",
+        license: "https://www.apache.org/licenses/LICENSE-2.0",
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       }),
     ],
@@ -82,6 +82,6 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: "github", link: "https://github.com/sujay2306/mcp-orbit" }],
     search: { provider: "local" },
-    footer: { message: "Released under the MIT License." },
+    footer: { message: "Released under the Apache License 2.0." },
   },
 });

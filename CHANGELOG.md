@@ -5,6 +5,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The license is now Apache-2.0 instead of MIT. It adds an explicit patent grant. Versions up to 0.3.4 stay MIT.
+
 ## [0.3.4] - 2026-12-24
 
 ### Added
