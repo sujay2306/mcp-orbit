@@ -73,6 +73,22 @@ With auth on, add `"--header", "Authorization: Bearer <token>"` to the end of `a
 
 With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `url`.
 
+## Windsurf
+
+`~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "orbit": {
+      "serverUrl": "http://127.0.0.1:8080/mcp/discover"
+    }
+  }
+}
+```
+
+With auth on, add `"headers": { "Authorization": "Bearer <token>" }` next to `serverUrl`. Restart Windsurf after editing the file.
+
 ## Your own agent
 
 Any MCP client that speaks Streamable HTTP works. With the TypeScript SDK:
