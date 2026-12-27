@@ -783,6 +783,8 @@ export function ActivityPage() {
         <div className="seg">
           <button className={only === "all" ? "on" : ""} onClick={() => setOnly("all")}>All</button>
           <button className={only === "errors" ? "on" : ""} onClick={() => setOnly("errors")}>Errors</button>
+          <a className="btn ghost sm" href="/api/calls/export?format=csv" download>Export CSV</a>
+          <a className="btn ghost sm" href="/api/calls/export?format=json" download>Export JSON</a>
         </div>
       </Head>
       <div className="card">{!calls ? <Loading /> : <CallTable calls={shown} />}</div>
