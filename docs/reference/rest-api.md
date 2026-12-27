@@ -50,6 +50,7 @@ Header and env values are never returned, only their names.
 | GET / POST | `/tokens` | `{ name, group?, ttl? }` → `{ token, record, enforced }`; `enforced` is `false` when auth is off and tokens are not checked; `ttl` like `"1h"`, `"30m"`, `"7d"` or seconds |
 | DELETE | `/tokens/:id` | |
 | GET | `/calls?limit=` | newest first, up to 1000 |
+| GET | `/calls/export?format=csv\|json&limit=` | the call log as a CSV download or JSON array with `id, time, client, server, tool, duration_ms, ok, error` per call, newest first, up to 1000; unknown formats get a 400 |
 
 ## MCP endpoints
 

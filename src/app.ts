@@ -492,6 +492,33 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
 
   api.get("/calls", (c) => c.json(store.recentCalls(Math.min(Number(c.req.query("limit")) || 100, 1000))));
 
+  const csvCell = (value: unknown) => {
+    const text = value === null || value === undefined ? "" : String(value);
+    return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  api.get("/calls/export", (c) => {
+    const format = c.req.query("format") ?? "csv";
+    if (format !== "csv" && format !== "json") return c.json({ error: "format must be csv or json" }, 400);
+    const calls = store.recentCalls(Math.min(Number(c.req.query("limit")) || 1000, 1000));
+    const rows = calls.map((call) => ({
+      id: call.id,
+      time: call.ts,
+      client: call.client,
+      server: call.server,
+      tool: call.target,
+      duration_ms: call.durationMs,
+      ok: call.ok,
+      error: call.error,
+    }));
+    if (format === "json") return c.json(rows);
+    const header = "id,time,client,server,tool,duration_ms,ok,error";
+    const body = [header, ...rows.map((row) => Object.values(row).map(csvCell).join(","))].join("\n") + "\n";
+    return c.body(body, 200, {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="mcp-orbit-calls.csv"',
+    });
+  });
+
   app.route("/api", api);
   serveStatic?.(app);
   return app;
