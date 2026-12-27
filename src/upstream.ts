@@ -164,8 +164,8 @@ export class UpstreamManager {
     if (!u) return;
     this.upstreams.delete(name);
     this.clearRetry(u);
-    await u.client?.close().catch(() => {});
     this.emit();
+    await u.client?.close().catch(() => {});
   }
 
   async reconnect(name: string) {

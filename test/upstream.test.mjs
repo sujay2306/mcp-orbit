@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { UpstreamManager } from "../dist/upstream.js";
+import { createApp } from "../dist/app.js";
+import { Store } from "../dist/db.js";
 
 const cli = join(dirname(fileURLToPath(import.meta.url)), "..", "dist/cli.js");
 const reply = (text) => async () => ({ content: [{ type: "text", text }] });
@@ -101,6 +103,79 @@ test("a removed server is not retried", async () => {
     assert.equal(up.stats.initialized, 0);
   } finally {
     await m.closeAll();
+    await up.stop();
+  }
+});
+
+test("search reuses a scoped index and refreshes it when tools or groups change", async () => {
+  const up = await upstream();
+  const manager = new UpstreamManager();
+  const store = new Store(":memory:");
+  const app = createApp({ manager, store, adminToken: "test", defaultMode: "discover" });
+  const request = async (path, method = "GET", body) => {
+    const res = await app.request("/api" + path, {
+      method,
+      headers: { authorization: "Bearer test", "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+  const search = (q, group = "") => request(`/search?q=${q}${group ? "&group=" + group : ""}`);
+  try {
+    await manager.add(record(up.port));
+    const disabled = store.disabledTools.bind(store);
+    let reads = 0;
+    store.disabledTools = () => {
+      reads++;
+      return disabled();
+    };
+    const first = await search("ping");
+    assert.deepEqual(first.map((hit) => hit.qualified), ["up__ping"]);
+    assert.deepEqual(await search("ping"), first);
+    assert.equal(reads, 1, "a repeated search should not read the disabled tools again");
+    const [{ server }] = up.sessions.values();
+    server.registerTool("late", { description: "Added later" }, reply("hi"));
+    await until(async () => {
+      server.sendToolListChanged();
+      return (await search("later")).length > 0;
+    }, "the new tool in search");
+    assert.equal((await search("later"))[0].qualified, "up__late");
+    const group = { name: "limited", description: "", tools: ["up__ping"], servers: [] };
+    store.upsertGroup(group);
+    assert.deepEqual(await search("ping", group.name), first, "group scores use only the group's tools");
+    assert.deepEqual(await search("later", group.name), []);
+    store.upsertGroup({ ...group, tools: ["up__late"] });
+    assert.deepEqual(await search("ping", group.name), []);
+    assert.equal((await search("later", group.name))[0].qualified, "up__late");
+    await request("/tools/up__late", "PATCH", { enabled: false });
+    assert.deepEqual(await search("later", group.name), []);
+    assert.deepEqual(await search("later"), []);
+    assert.equal((await request("/tools?q=later"))[0].enabled, false);
+    await request("/tools/up__late", "PATCH", { enabled: true });
+    assert.equal((await search("later"))[0].qualified, "up__late");
+    assert.equal((await search("later", group.name))[0].qualified, "up__late");
+    const { token } = store.createToken("limited-client", group.name);
+    store.deleteGroup(group.name);
+    const denied = await app.request("/groups/limited/mcp/discover", {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 1, method: "tools/call",
+        params: { name: "search_tools", arguments: { query: "later" } },
+      }),
+    });
+    assert.equal(denied.status, 404);
+    assert.equal((await app.request("/api/search?q=later&group=limited", {
+      headers: { authorization: "Bearer test" },
+    })).status, 404);
+    store.upsertGroup(group);
+    assert.deepEqual(await search("later", group.name), []);
+    assert.deepEqual(await search("ping", group.name), first);
+    await manager.remove("up");
+    assert.deepEqual(await search("ping"), []);
+  } finally {
+    await manager.closeAll();
     await up.stop();
   }
 });

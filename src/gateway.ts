@@ -13,7 +13,7 @@ import {
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import type { GroupRecord, Store } from "./db.js";
-import { catalog, exposedTool, searchTools, type CatalogTool } from "./catalog.js";
+import { buildSearchIndex, catalog, exposedTool, searchTools, type CatalogTool, type SearchIndex } from "./catalog.js";
 import { SEP, splitName, type UpstreamManager } from "./upstream.js";
 
 export type Mode = "full" | "discover";
@@ -78,12 +78,42 @@ export const META_TOOLS: Tool[] = [
 ];
 
 const text = (t: string, isError = false): CallToolResult => ({ content: [{ type: "text", text: t }], isError });
+const MAX_SEARCH_INDEXES = 32;
+const DASHBOARD = Symbol("dashboard");
 
 export class Gateway {
+  private indexes = new Map<string | null | symbol, SearchIndex>();
+
   constructor(
     private manager: UpstreamManager,
     private store: Store,
-  ) {}
+  ) {
+    manager.onChange(() => this.indexes.clear());
+    store.onCatalogChange((group) => {
+      if (group === undefined) this.indexes.clear();
+      else this.indexes.delete(group);
+    });
+  }
+
+  // The dashboard includes disabled tools. Never share its index with MCP clients.
+  searchIndex(scope: GroupRecord | null | "dashboard"): SearchIndex {
+    const key = scope === "dashboard" ? DASHBOARD : scope?.name ?? null;
+    let index = this.indexes.get(key);
+    if (index) {
+      // Refresh insertion order so the least recently used scope is evicted first.
+      this.indexes.delete(key);
+    } else {
+      const tools = scope === "dashboard" ? catalog(this.manager, this.store) : this.tools(scope);
+      index = buildSearchIndex(tools);
+      if (this.indexes.size >= MAX_SEARCH_INDEXES) this.indexes.delete(this.indexes.keys().next().value!);
+    }
+    this.indexes.set(key, index);
+    return index;
+  }
+
+  search(group: GroupRecord | null, query: string, limit: number) {
+    return searchTools(this.searchIndex(group), query, limit);
+  }
 
   tools(group: GroupRecord | null): CatalogTool[] {
     return catalog(this.manager, this.store, { group }).filter((c) => c.enabled);
@@ -150,7 +180,7 @@ export class Gateway {
       if (ctx.mode === "discover") {
         if (name === "search_tools") {
           const limit = Math.min(Math.max(Number(args.limit) || 8, 1), 25);
-          const hits = searchTools(this.tools(ctx.group), String(args.query ?? ""), limit);
+          const hits = this.search(ctx.group, String(args.query ?? ""), limit);
           if (hits.length === 0) return text("No matching tools. Try different words.");
           return text(
             hits.map((h) => `- ${h.qualified}: ${truncate(h.description, 200)}`).join("\n") +

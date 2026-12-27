@@ -6,6 +6,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Reuse a search index per group and refresh it when tools or group membership change. Searching an unknown group now returns 404.
 - `CONTRIBUTING.md`, `SECURITY.md` and `SUPPORT.md` moved to `.github/`, and the FAQ is now a docs page at
   `/guide/faq`, to keep the repository root small.
 - The Docker files moved to `docker/`. Use `docker compose -f docker/docker-compose.yaml up -d` and
