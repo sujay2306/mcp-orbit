@@ -154,6 +154,7 @@ test("the Connect page gives the right endpoint for each mode", async ({ page })
 });
 
 test("dark mode is remembered after a reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto(gw.base);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: /Dark mode/ }).click();
@@ -161,6 +162,18 @@ test("dark mode is remembered after a reload", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("button", { name: /Light mode/ })).toBeVisible();
+});
+
+test("first visit follows a dark system theme, and the light override persists", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(gw.base);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await page.getByRole("button", { name: /Light mode/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByRole("button", { name: /Dark mode/ })).toBeVisible();
 });
 
 test("a server can be removed", async ({ page }) => {

@@ -5,7 +5,7 @@ import type { ServerRecord, Transport } from "./db.js";
 
 /**
  * Finds MCP servers already configured in the MCP clients on this machine (Claude Code, Claude Desktop,
- * Cursor, VS Code, Windsurf, Gemini CLI, Codex, Zed) so they can be moved behind the gateway in one step.
+ * Cursor, VS Code, Cline, Roo Code, Windsurf, Gemini CLI, Codex, Zed) so they can be moved behind the gateway in one step.
  */
 
 export interface Found {
@@ -108,13 +108,19 @@ export function expand(v: string): string {
 export const expandMap = (m: Record<string, unknown> = {}) =>
   Object.fromEntries(Object.entries(m).map(([k, v]) => [k, expand(String(v))]));
 
-function toRecord(name: string, c: any, cwd: string | null): Omit<ServerRecord, "createdAt"> | null {
+function toRecord(
+  name: string,
+  c: any,
+  cwd: string | null,
+  defaultRemoteTransport: "http" | "sse" = "http",
+): Omit<ServerRecord, "createdAt"> | null {
   if (!c || typeof c !== "object" || c.disabled === true || c.enabled === false) return null;
   const url = c.url ?? c.serverUrl ?? c.httpUrl;
   const cmdObj = c.command && typeof c.command === "object" ? c.command : null;
   const command = cmdObj ? cmdObj.path : c.command;
   if (!url && !command) return null;
-  const transport: Transport = command ? "stdio" : c.type === "sse" || c.transport === "sse" ? "sse" : "http";
+  const rawType = c.type ?? c.transport ?? c.transportType;
+  const transport: Transport = command ? "stdio" : rawType === "sse" ? "sse" : rawType ? "http" : defaultRemoteTransport;
   const headers = expandMap(c.headers ?? c.http_headers);
   if (c.bearer_token_env_var && process.env[c.bearer_token_env_var]) headers.Authorization = `Bearer ${process.env[c.bearer_token_env_var]}`;
   const args = cmdObj ? cmdObj.args : c.args;
@@ -135,9 +141,16 @@ function toRecord(name: string, c: any, cwd: string | null): Omit<ServerRecord, 
 export function discoverLocal(): Found[] {
   const H = home();
   const found: Found[] = [];
-  const add = (client: string, scope: string, file: string, map: Record<string, any> | undefined, cwd: string | null = null) => {
+  const add = (
+    client: string,
+    scope: string,
+    file: string,
+    map: Record<string, any> | undefined,
+    cwd: string | null = null,
+    defaultRemoteTransport: "http" | "sse" = "http",
+  ) => {
     for (const [name, cfg] of Object.entries(map ?? {})) {
-      const record = toRecord(name, cfg, cwd);
+      const record = toRecord(name, cfg, cwd, defaultRemoteTransport);
       if (record) found.push({ id: `${client}|${scope}|${name}`, client, scope, file, name, record });
     }
   };
@@ -164,6 +177,10 @@ export function discoverLocal(): Found[] {
     const dir = join(appData(), variant, "User");
     add("VS Code", variant, join(dir, "mcp.json"), readJson(join(dir, "mcp.json"))?.servers);
     add("VS Code", `${variant} settings`, join(dir, "settings.json"), readJson(join(dir, "settings.json"))?.mcp?.servers);
+    const cline = join(dir, "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json");
+    add("Cline", variant, cline, readJson(cline)?.mcpServers, null, "sse");
+    const roo = join(dir, "globalStorage", "rooveterinaryinc.roo-cline", "settings", "mcp_settings.json");
+    add("Roo Code", variant, roo, readJson(roo)?.mcpServers, null, "sse");
   }
 
   const windsurf = join(H, ".codeium", "windsurf", "mcp_config.json");

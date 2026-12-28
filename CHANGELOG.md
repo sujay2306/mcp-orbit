@@ -5,8 +5,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Import finds the MCP servers configured in Cline and Roo Code (from VS Code and VS Code Insiders global storage),
+  on the command line and in the dashboard.
+
 ### Changed
 - Reuse a search index per group and refresh it when tools or group membership change. Searching an unknown group now returns 404.
+- The dashboard follows the system color scheme on first visit; an explicit theme selection still takes precedence.
 - `CONTRIBUTING.md`, `SECURITY.md` and `SUPPORT.md` moved to `.github/`, and the FAQ is now a docs page at
   `/guide/faq`, to keep the repository root small.
 - The Docker files moved to `docker/`. Use `docker compose -f docker/docker-compose.yaml up -d` and

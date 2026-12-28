@@ -35,7 +35,6 @@ const MILESTONES: [number, string][] = [
   [100, "100 tool calls 🎉"],
 ];
 const THEME_KEY = "orbit.theme";
-document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) ?? "light";
 
 function App() {
   const [route, go] = useHashRoute();
@@ -43,7 +42,11 @@ function App() {
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    localStorage.setItem(THEME_KEY, next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // The current session can still switch themes when storage is unavailable.
+    }
     setTheme(next);
   };
   const [authKey, setAuthKey] = useState(0);

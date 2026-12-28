@@ -102,3 +102,148 @@ test("discovers MCP servers from Zed settings.json with JSONC comments", () => {
     rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });
+
+test("discovers MCP servers from Cline and Roo Code VS Code globalStorage settings", () => {
+  const dir = mkdtempSync(join(tmpdir(), "orbit-cline-roo-"));
+  try {
+    const home = join(dir, "home");
+    const appData = join(dir, "appdata");
+    const baseAppData =
+      platform() === "darwin"
+        ? join(home, "Library", "Application Support")
+        : platform() === "win32"
+          ? appData
+          : join(home, ".config");
+
+    const clineDir = join(baseAppData, "Code", "User", "globalStorage", "saoudrizwan.claude-dev", "settings");
+    const clineInsidersDir = join(
+      baseAppData,
+      "Code - Insiders",
+      "User",
+      "globalStorage",
+      "saoudrizwan.claude-dev",
+      "settings",
+    );
+    const rooDir = join(baseAppData, "Code", "User", "globalStorage", "rooveterinaryinc.roo-cline", "settings");
+    mkdirSync(clineDir, { recursive: true });
+    mkdirSync(clineInsidersDir, { recursive: true });
+    mkdirSync(rooDir, { recursive: true });
+
+    writeFileSync(
+      join(clineDir, "cline_mcp_settings.json"),
+      JSON.stringify({
+        mcpServers: {
+          filesystem: {
+            command: "npx",
+            args: ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"],
+            env: { TOKEN: "${ORBIT_CLINE_TOKEN}" },
+            disabled: false,
+            autoApprove: [],
+          },
+          "remote-sse": {
+            type: "sse",
+            url: "https://example.com/sse",
+            headers: { Authorization: "Bearer abc" },
+          },
+          "legacy-url": {
+            url: "https://legacy.example.com/sse",
+          },
+          paused: {
+            command: "npx",
+            args: ["paused"],
+            disabled: true,
+          },
+        },
+      }),
+    );
+
+    writeFileSync(
+      join(clineInsidersDir, "cline_mcp_settings.json"),
+      JSON.stringify({
+        mcpServers: {
+          insiders: {
+            type: "streamableHttp",
+            url: "https://insiders.example.com/mcp",
+          },
+        },
+      }),
+    );
+
+    writeFileSync(
+      join(rooDir, "mcp_settings.json"),
+      JSON.stringify({
+        mcpServers: {
+          github: {
+            command: "node",
+            args: ["/opt/mcp/github.js"],
+            env: { GITHUB_TOKEN: "${ORBIT_ROO_TOKEN:-fallback}" },
+            alwaysAllow: ["list_issues"],
+          },
+          linear: {
+            type: "streamable-http",
+            url: "https://mcp.linear.app/mcp",
+            headers: { "X-Api-Key": "roo-key" },
+          },
+          "legacy-url": {
+            url: "https://roo-legacy.example.com/sse",
+          },
+          disabled: {
+            url: "https://disabled.example.com/mcp",
+            disabled: true,
+          },
+        },
+      }),
+    );
+
+    const found = withFakeEnv(
+      {
+        HOME: home,
+        USERPROFILE: home,
+        APPDATA: appData,
+        XDG_CONFIG_HOME: undefined,
+        ORBIT_CLINE_TOKEN: "cline-secret",
+        ORBIT_ROO_TOKEN: undefined,
+      },
+      () => discoverLocal().filter((f) => f.client === "Cline" || f.client === "Roo Code"),
+    );
+
+    const clineFound = found.filter((f) => f.client === "Cline");
+    const rooFound = found.filter((f) => f.client === "Roo Code");
+
+    assert.equal(clineFound.length, 4);
+    const clineByName = Object.fromEntries(clineFound.map((f) => [f.name, f]));
+    assert.equal(clineByName.filesystem.scope, "Code");
+    assert.equal(clineByName.filesystem.record.transport, "stdio");
+    assert.equal(clineByName.filesystem.record.command, "npx");
+    assert.deepEqual(clineByName.filesystem.record.args, ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"]);
+    assert.deepEqual(clineByName.filesystem.record.env, { TOKEN: "cline-secret" });
+
+    assert.equal(clineByName["remote-sse"].record.transport, "sse");
+    assert.equal(clineByName["remote-sse"].record.url, "https://example.com/sse");
+    assert.deepEqual(clineByName["remote-sse"].record.headers, { Authorization: "Bearer abc" });
+
+    assert.equal(clineByName["legacy-url"].record.transport, "sse");
+    assert.equal(clineByName["legacy-url"].record.url, "https://legacy.example.com/sse");
+
+    assert.equal(clineByName.insiders.scope, "Code - Insiders");
+    assert.equal(clineByName.insiders.record.transport, "http");
+    assert.equal(clineByName.insiders.record.url, "https://insiders.example.com/mcp");
+
+    assert.equal(rooFound.length, 3);
+    const rooByName = Object.fromEntries(rooFound.map((f) => [f.name, f]));
+    assert.equal(rooByName.github.scope, "Code");
+    assert.equal(rooByName.github.record.transport, "stdio");
+    assert.equal(rooByName.github.record.command, "node");
+    assert.deepEqual(rooByName.github.record.args, ["/opt/mcp/github.js"]);
+    assert.deepEqual(rooByName.github.record.env, { GITHUB_TOKEN: "fallback" });
+
+    assert.equal(rooByName.linear.record.transport, "http");
+    assert.equal(rooByName.linear.record.url, "https://mcp.linear.app/mcp");
+    assert.deepEqual(rooByName.linear.record.headers, { "X-Api-Key": "roo-key" });
+
+    assert.equal(rooByName["legacy-url"].record.transport, "sse");
+    assert.equal(rooByName["legacy-url"].record.url, "https://roo-legacy.example.com/sse");
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
+});
