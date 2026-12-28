@@ -24,8 +24,8 @@ Usage:
   mcp-orbit deregister <name>
   mcp-orbit reconnect <name>
 
-  mcp-orbit list servers|tools|groups|tokens|calls
-  mcp-orbit search <query...>           search tools the way discovery mode does
+  mcp-orbit list servers|tools|groups|tokens|calls [--json]
+  mcp-orbit search <query...> [--json]  search tools the way discovery mode does
   mcp-orbit enable <tool> | disable <tool>
   mcp-orbit call <tool> ['{"json":"args"}']
 
@@ -117,6 +117,7 @@ async function main() {
       group: { type: "string" },
       ttl: { type: "string" },
       import: { type: "string" },
+      json: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -199,7 +200,9 @@ async function main() {
     case "list": {
       const what = pos[0] ?? "servers";
       if (what === "servers") {
-        const rows = (await api("GET", "/servers")).map((s: any) => [
+        const items = await api("GET", "/servers");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        const rows = items.map((s: any) => [
           `${dot(s.status)} ${s.name}`,
           s.transport,
           s.url ?? [s.command, ...s.args].join(" "),
@@ -208,21 +211,30 @@ async function main() {
         return table(rows, "mcp-orbit discover --import all");
       }
       if (what === "tools") {
-        return table((await api("GET", "/tools")).map((t: any) => [t.enabled ? "✓" : "✗", t.name, `${t.tokens} tok`, t.description.split("\n")[0].slice(0, 70)]), "mcp-orbit discover --import all");
+        const items = await api("GET", "/tools");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        return table(items.map((t: any) => [t.enabled ? "✓" : "✗", t.name, `${t.tokens} tok`, t.description.split("\n")[0].slice(0, 70)]), "mcp-orbit discover --import all");
       }
       if (what === "groups") {
-        return table((await api("GET", "/groups")).map((g: any) => [g.name, `${g.toolCount} tools`, `${base}/groups/${g.name}/mcp`]), "mcp-orbit group create <name> --servers a,b");
+        const items = await api("GET", "/groups");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        return table(items.map((g: any) => [g.name, `${g.toolCount} tools`, `${base}/groups/${g.name}/mcp`]), "mcp-orbit group create <name> --servers a,b");
       }
       if (what === "tokens") {
-        return table((await api("GET", "/tokens")).map((t: any) => [t.id, t.name, t.group ?? "(all)", `${t.prefix}…`, t.expired ? "EXPIRED" : t.expiresAt ? `expires ${t.expiresAt}` : "no expiry", t.lastUsedAt ?? "never used"]), "mcp-orbit token create <name> --ttl 1h");
+        const items = await api("GET", "/tokens");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        return table(items.map((t: any) => [t.id, t.name, t.group ?? "(all)", `${t.prefix}…`, t.expired ? "EXPIRED" : t.expiresAt ? `expires ${t.expiresAt}` : "no expiry", t.lastUsedAt ?? "never used"]), "mcp-orbit token create <name> --ttl 1h");
       }
       if (what === "calls") {
-        return table((await api("GET", "/calls?limit=30")).map((c: any) => [c.ts.slice(11, 19), c.ok ? green("ok") : red("err"), c.target, `${c.durationMs}ms`, c.client ?? ""]));
+        const items = await api("GET", "/calls?limit=30");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        return table(items.map((c: any) => [c.ts.slice(11, 19), c.ok ? green("ok") : red("err"), c.target, `${c.durationMs}ms`, c.client ?? ""]));
       }
       throw new Error(`unknown list target: ${what}`);
     }
     case "search": {
       const hits = await api("GET", `/search?q=${encodeURIComponent(pos.join(" "))}`);
+      if (o.json) return console.log(JSON.stringify(hits, null, 2));
       return table(hits.map((h: any) => [h.score.toFixed(2), h.qualified, h.description.split("\n")[0].slice(0, 80)]));
     }
     case "enable":

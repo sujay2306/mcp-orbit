@@ -48,7 +48,8 @@ before(async () => {
   }));
   writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { linear: { url: "https://mcp.linear.app/mcp" }, api: { url: "https://${ORBIT_TEST_HOST}/mcp" } } }));
   proc = spawn(process.execPath, [join(root, "dist/cli.js"), "start", "--port", String(port), "--db", join(dir, "t.db")], {
-    env: { ...process.env, ORBIT_ADMIN_TOKEN: ADMIN, HOME: join(dir, "home"), ORBIT_TEST_HOST: "example.com" },
+    // os.homedir() reads USERPROFILE on Windows and HOME elsewhere.
+    env: { ...process.env, ORBIT_ADMIN_TOKEN: ADMIN, HOME: join(dir, "home"), USERPROFILE: join(dir, "home"), ORBIT_TEST_HOST: "example.com" },
     stdio: "ignore",
   });
   for (let i = 0; i < 50; i++) {
@@ -64,7 +65,7 @@ before(async () => {
 
 after(() => {
   proc?.kill();
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 test("setup steps are off until they happen", async () => {
@@ -95,6 +96,28 @@ test("discover mode exposes only meta-tools and finds the right tool", async () 
   const c = await mcp("/mcp/discover");
   const { tools } = await c.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(), ["call_tool", "describe_tool", "search_tools"]);
+  const annotations = Object.fromEntries(tools.map((t) => [t.name, t.annotations]));
+  assert.deepEqual(annotations.search_tools, {
+    title: "Search tools",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  });
+  assert.deepEqual(annotations.describe_tool, {
+    title: "Describe tool",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  });
+  assert.deepEqual(annotations.call_tool, {
+    title: "Call tool",
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true,
+  });
   const s = await c.callTool({ name: "search_tools", arguments: { query: "fahrenheit to celsius" } });
   assert.match(s.content[0].text.split("\n")[0], /demo__convert_temperature/);
   const d = await c.callTool({ name: "describe_tool", arguments: { name: "demo__convert_temperature" } });

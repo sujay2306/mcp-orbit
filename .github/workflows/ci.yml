@@ -4,6 +4,7 @@ on:
     branches: [main]
   pull_request:
 jobs:
+  # Build and the full test suite, on both supported Node versions.
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -20,3 +21,89 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+
+  # Clicks through the dashboard in a real browser against a real gateway.
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install -g npm@11
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  # The docs site must build. VitePress fails the build on a dead link.
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install -g npm@11
+      - run: npm ci
+      - run: npm run docs:build
+
+  # Installs the packed tarball the way `npm install -g mcp-orbit-gateway` would, and runs it.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install -g npm@11
+      - run: npm ci
+      - run: npm run build
+      - name: Pack and install
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          npm install -g ./mcp-orbit-gateway-*.tgz
+      - name: Run the installed command
+        working-directory: ${{ runner.temp }}
+        env:
+          ORBIT_URL: http://127.0.0.1:8099
+        run: |
+          test "$(mcp-orbit -v)" = "$(node -p "require('$GITHUB_WORKSPACE/package.json').version")"
+          mcp-orbit-gateway -v
+          mcp-orbit demo --port 8099 > demo.log 2>&1 &
+          for i in $(seq 1 50); do curl -fsS "$ORBIT_URL/api/health" > /dev/null 2>&1 && break; sleep 0.2; done
+          curl -fsS "$ORBIT_URL/api/health"
+          curl -fsS "$ORBIT_URL/" | grep -q '<div id="root">'
+          mcp-orbit list tools --json | node -e 'const t = JSON.parse(require("fs").readFileSync(0, "utf8")); if (!t.some((x) => x.name === "toys__roll_dice")) process.exit(1)'
+          mcp-orbit call toys__roll_dice '{"count":2}'
+      - if: failure()
+        run: cat "$RUNNER_TEMP/demo.log" || true
+
+  # The Docker image must build, start and answer.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile -t mcp-orbit:ci .
+      - run: docker compose -f docker/docker-compose.yaml build   # the compose file must find the Dockerfile too
+      - name: Start the container and call it
+        run: |
+          docker run -d --name orbit -p 8080:8080 mcp-orbit:ci
+          for i in $(seq 1 50); do curl -fsS http://127.0.0.1:8080/api/health > /dev/null 2>&1 && break; sleep 0.2; done
+          curl -fsS http://127.0.0.1:8080/api/health
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="root">'
+          docker exec orbit node dist/cli.js list servers --json
+      - if: failure()
+        run: docker logs orbit || true

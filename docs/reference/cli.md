@@ -60,10 +60,18 @@ with `start` to get the same servers. Servers that need a browser sign-in must b
 
 | Command | |
 | --- | --- |
-| `list servers\|tools\|groups\|tokens\|calls` | list things |
-| `search <words...>` | search tools the way discovery mode does |
+| `list servers\|tools\|groups\|tokens\|calls [--json]` | list things (`--json` prints JSON instead of a table) |
+| `search <words...> [--json]` | search tools the way discovery mode does (`--json` prints JSON instead of a table) |
 | `enable <tool>` / `disable <tool>` | switch a tool on or off |
 | `call <tool> ['{"json":"args"}']` | run a tool |
+
+With `--json`, `list` and `search` print the same data the REST API returns and nothing else, so the output can go
+straight into a script. Stored header and environment values are masked, as they are in the API.
+
+```bash
+mcp-orbit list tools --json | jq -r '.[].name'
+mcp-orbit search create issue --json | jq '.[0].qualified'
+```
 
 ## Groups and tokens
 

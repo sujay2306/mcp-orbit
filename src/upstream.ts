@@ -45,6 +45,14 @@ function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
 
 const hasAuthHeader = (r: ServerRecord) => Object.keys(r.headers).some((k) => k.toLowerCase() === "authorization");
 
+/**
+ * Some servers, GitHub's among them, only accept apps that were registered with them by hand, so the gateway cannot
+ * start a sign-in by itself. The SDK reports that in protocol terms; say what to do instead.
+ */
+export const NO_AUTO_SIGN_IN =
+  "This server does not offer automatic sign-in. Add it again with an access token: the Bearer token field in the dashboard, or --bearer <token> on the command line.";
+const noAutoSignIn = (e: unknown) => /dynamic client registration/i.test(String((e as Error)?.message ?? e));
+
 function makeTransport(r: ServerRecord, authProvider?: StoreOAuthProvider) {
   switch (r.transport) {
     case "http":
@@ -108,7 +116,9 @@ export class UpstreamManager {
     if (!u) throw new Error(`unknown server: ${name}`);
     const provider = this.oauthFor(u.record);
     if (!provider) throw new Error(`${name} does not use OAuth`);
-    const result = await auth(provider, { serverUrl: u.record.url!, authorizationCode: code });
+    const result = await auth(provider, { serverUrl: u.record.url!, authorizationCode: code }).catch((e) => {
+      throw noAutoSignIn(e) ? new Error(NO_AUTO_SIGN_IN) : e;
+    });
     if (result === "REDIRECT") return this.store!.oauthGet(name).authUrl;
     await this.reconnect(name);
     return null;
@@ -196,11 +206,12 @@ export class UpstreamManager {
     } catch (e) {
       const needsAuth = e instanceof UnauthorizedError || /\b401\b|unauthorized/i.test(String((e as Error)?.message));
       u.status = needsAuth && this.oauthFor(u.record) ? "auth" : "error";
-      u.error = u.status === "auth" ? "Sign-in required" : e instanceof Error ? e.message : String(e);
+      const manual = u.status === "error" && noAutoSignIn(e);
+      u.error = u.status === "auth" ? "Sign-in required" : manual ? NO_AUTO_SIGN_IN : e instanceof Error ? e.message : String(e);
       u.client = null;
       await client.close().catch(() => {});
-      // A server waiting for sign-in needs a person, so only other failures are retried.
-      if (u.status === "error") this.scheduleRetry(u);
+      // A server waiting for sign-in, or for a token, needs a person, so only other failures are retried.
+      if (u.status === "error" && !manual) this.scheduleRetry(u);
       else this.clearRetry(u);
     }
     this.emit();

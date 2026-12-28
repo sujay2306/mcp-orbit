@@ -173,13 +173,27 @@ export async function start(opts: StartOptions) {
     };
   }
 
-  // Connect upstreams in the background so the dashboard is up immediately.
-  for (const rec of store.listServers()) {
-    manager.add(rec).then((u) => {
+  // One line per server, and a new one whenever its state changes later: a sign-in from the dashboard, a server
+  // that came back or dropped, one added while running. Without this the terminal keeps saying "Sign-in required".
+  const shown = new Map<string, string>();
+  const report = () => {
+    const names = new Set<string>();
+    for (const rec of store.listServers()) {
+      names.add(rec.name);
+      const u = manager.get(rec.name);
+      if (!u || u.status === "connecting") continue;
       const online = u.status === "online";
-      console.log(`  ${online ? green("✓") : red("✗")} ${rec.name} (${rec.transport}) ${online ? `${u.tools.length} tools` : u.error}`);
-    });
-  }
+      const text = online ? `${u.tools.length} tools` : (u.error ?? u.status);
+      if (shown.get(rec.name) === `${u.status} ${text}`) continue;
+      shown.set(rec.name, `${u.status} ${text}`);
+      console.log(`  ${online ? green("✓") : red("✗")} ${rec.name} (${rec.transport}) ${text}`);
+    }
+    for (const name of shown.keys()) if (!names.has(name)) shown.delete(name);
+  };
+  const stopReporting = manager.onChange(report);
+
+  // Connect upstreams in the background so the dashboard is up immediately.
+  for (const rec of store.listServers()) manager.add(rec).then(report);
 
   const prune = setInterval(() => {
     store.pruneCalls();
@@ -187,6 +201,7 @@ export async function start(opts: StartOptions) {
   }, 10 * 60_000);
   const shutdown = async () => {
     clearInterval(prune);
+    stopReporting(); // closing every server is not news
     server.close();
     await manager.closeAll();
     process.exit(0);

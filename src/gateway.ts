@@ -43,7 +43,7 @@ export const META_TOOLS: Tool[] = [
       },
       required: ["query"],
     },
-    annotations: { title: "Search tools", readOnlyHint: true },
+    annotations: { title: "Search tools", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "describe_tool",
@@ -56,7 +56,7 @@ export const META_TOOLS: Tool[] = [
       properties: { name: { type: "string", description: "Exact tool name, e.g. github__create_issue." } },
       required: ["name"],
     },
-    annotations: { title: "Describe tool", readOnlyHint: true },
+    annotations: { title: "Describe tool", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "call_tool",
@@ -73,7 +73,7 @@ export const META_TOOLS: Tool[] = [
       },
       required: ["name"],
     },
-    annotations: { title: "Call tool", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    annotations: { title: "Call tool", readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   },
 ];
 

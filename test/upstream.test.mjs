@@ -134,7 +134,7 @@ for (const admin of ["", "secret"]) {
       assert.equal(/auth is off/.test(r.stderr), !admin);
     } finally {
       proc.kill();
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 }

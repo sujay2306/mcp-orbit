@@ -80,7 +80,7 @@ mcp-orbit -v
 
 ```bash
 git clone https://github.com/sujay2306/mcp-orbit && cd mcp-orbit
-docker compose up -d                         # dashboard at http://localhost:8080, data in a volume
+docker compose -f docker/docker-compose.yaml up -d   # dashboard at http://localhost:8080, data in a volume
 ```
 
 ## Doesn't Claude Code already search tools?
@@ -96,18 +96,20 @@ Prefer to let your client handle the tools? Use `/mcp` instead of `/mcp/discover
 ## Also included
 
 - A dashboard for servers, tools, groups, tokens and activity, in light and dark modes
-- Import from Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI and Codex
+- Import from Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex and Zed
+- JSON output for scripts and CI: `mcp-orbit list --json` and `mcp-orbit search "github issues" --json`
 - One Node process with a SQLite file. **No database to run.** Docker image included.
 
 📖 **Docs:** <https://mcp-orbit-docs.vercel.app>. They cover connecting clients, groups, the CLI, the REST API and deployment.
 📝 **Changes:** [CHANGELOG.md](https://github.com/sujay2306/mcp-orbit/blob/main/CHANGELOG.md)
+💬 **Help:** [SUPPORT.md](https://github.com/sujay2306/mcp-orbit/blob/main/.github/SUPPORT.md)
 
 ## License
 
-[MIT](https://github.com/sujay2306/mcp-orbit/blob/main/LICENSE) © 2026 Sujay KS. Free to use, change and redistribute, including commercially, as long as the
-copyright notice stays. No warranty. Contributions are accepted under the same license. All runtime dependencies
-are MIT licensed.
+[Apache-2.0](https://github.com/sujay2306/mcp-orbit/blob/main/LICENSE) © 2026 Sujay KS. Free to use, change and redistribute, including commercially, as long as the
+copyright and license notices stay. Includes a patent grant. No warranty. Contributions are accepted under the same
+license. All runtime dependencies are MIT licensed.
 
 mcp-orbit is independent and not affiliated with Anthropic, Cursor, Microsoft, Google or OpenAI.
 
-[Contributing](https://github.com/sujay2306/mcp-orbit/blob/main/CONTRIBUTING.md) · [Security](https://github.com/sujay2306/mcp-orbit/blob/main/SECURITY.md)
+[Contributing](https://github.com/sujay2306/mcp-orbit/blob/main/.github/CONTRIBUTING.md) · [Security](https://github.com/sujay2306/mcp-orbit/blob/main/.github/SECURITY.md)

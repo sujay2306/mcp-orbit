@@ -15,7 +15,7 @@ features:
   - title: Discovery mode
     details: Clients see three meta-tools instead of every tool. The agent searches for what it needs, so context stays flat as you add servers.
   - title: Import what you already use
-    details: Finds the MCP servers already configured in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI and Codex, and moves them behind the gateway in one step.
+    details: Finds the MCP servers already configured in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex and Zed, and moves them behind the gateway in one step.
   - title: Remote, local and OAuth servers
     details: Streamable HTTP, SSE and stdio upstreams. Servers that need sign-in get a Sign in button, and tokens are refreshed for you.
   - title: Groups and tokens

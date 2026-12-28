@@ -20,6 +20,10 @@ On `/mcp/discover` the gateway exposes three tools instead of all of them:
 | `describe_tool(name)` | Returns one tool's full description and input schema |
 | `call_tool(name, arguments)` | Calls the tool through the gateway |
 
+Each tool sets all four MCP tool hints. `search_tools` and `describe_tool` are marked read-only, because they only read
+the gateway's own catalog. `call_tool` is marked as possibly destructive and open-world, because it can run any tool
+upstream. Clients that use the hints can run the first two without asking and still ask before a call.
+
 A typical exchange looks like this:
 
 ```text
