@@ -81,8 +81,17 @@ const text = (t: string, isError = false): CallToolResult => ({ content: [{ type
 const MAX_SEARCH_INDEXES = 32;
 const DASHBOARD = Symbol("dashboard");
 
+interface CachedIndex {
+  index: SearchIndex;
+  membership: Pick<GroupRecord, "tools" | "servers"> | null;
+}
+
+function sameMembers(a: string[], b: string[]) {
+  return a.length === b.length && a.every((name, i) => name === b[i]);
+}
+
 export class Gateway {
-  private indexes = new Map<string | null | symbol, SearchIndex>();
+  private indexes = new Map<string | null | symbol, CachedIndex>();
 
   constructor(
     private manager: UpstreamManager,
@@ -98,17 +107,24 @@ export class Gateway {
   // The dashboard includes disabled tools. Never share its index with MCP clients.
   searchIndex(scope: GroupRecord | null | "dashboard"): SearchIndex {
     const key = scope === "dashboard" ? DASHBOARD : scope?.name ?? null;
-    let index = this.indexes.get(key);
-    if (index) {
-      // Refresh insertion order so the least recently used scope is evicted first.
-      this.indexes.delete(key);
-    } else {
+    const group = scope === "dashboard" ? null : scope;
+    let cached = this.indexes.get(key);
+    // An in-flight request can populate the cache with an older group after invalidation.
+    const matches = !group || (cached?.membership &&
+      sameMembers(cached.membership.tools, group.tools) &&
+      sameMembers(cached.membership.servers, group.servers));
+    // Refresh insertion order on a hit or replacement before considering eviction.
+    this.indexes.delete(key);
+    if (!cached || !matches) {
       const tools = scope === "dashboard" ? catalog(this.manager, this.store) : this.tools(scope);
-      index = buildSearchIndex(tools);
+      cached = {
+        index: buildSearchIndex(tools),
+        membership: group ? { tools: group.tools.slice(), servers: group.servers.slice() } : null,
+      };
       if (this.indexes.size >= MAX_SEARCH_INDEXES) this.indexes.delete(this.indexes.keys().next().value!);
     }
-    this.indexes.set(key, index);
-    return index;
+    this.indexes.set(key, cached);
+    return cached.index;
   }
 
   search(group: GroupRecord | null, query: string, limit: number) {

@@ -107,6 +107,43 @@ test("a removed server is not retried", async () => {
   }
 });
 
+test("an in-flight group search cannot leave stale membership in later searches", async () => {
+  const up = await upstream();
+  const manager = new UpstreamManager();
+  const store = new Store(":memory:");
+  const app = createApp({ manager, store, adminToken: "test", defaultMode: "discover" });
+  const headers = { authorization: "Bearer test", "content-type": "application/json", accept: "application/json, text/event-stream" };
+  const searchMcp = async () => {
+    const response = await app.request("/groups/g/mcp/discover", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 1, method: "tools/call",
+        params: { name: "search_tools", arguments: { query: "ping" } },
+      }),
+    });
+    assert.equal(response.status, 200);
+    return (await response.json()).result.content[0].text;
+  };
+  try {
+    await manager.add(record(up.port));
+    const empty = { name: "g", description: "", tools: [], servers: [] };
+    for (const membership of [{ tools: ["up__ping"] }, { servers: ["up"] }]) {
+      store.upsertGroup({ ...empty, ...membership });
+      const inFlight = searchMcp();
+      store.upsertGroup(empty);
+      assert.match(await inFlight, /up__ping/, "the request captured the old group");
+      const fresh = await app.request("/api/search?q=ping&group=g", { headers });
+      assert.equal(fresh.status, 200);
+      assert.deepEqual(await fresh.json(), []);
+      assert.match(await searchMcp(), /No matching tools/);
+    }
+  } finally {
+    await manager.closeAll();
+    await up.stop();
+  }
+});
+
 test("search reuses a scoped index and refreshes it when tools or groups change", async () => {
   const up = await upstream();
   const manager = new UpstreamManager();
