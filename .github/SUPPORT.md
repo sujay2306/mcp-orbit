@@ -8,10 +8,10 @@ Check the [README](../README.md), the guides in the `docs` folder, and the confi
 
 ## Before opening an issue
 
-1. Check the [README](../README.md) for setup and configuration guidance.
-2. Confirm the gateway is running and reachable from your MCP client.
-3. Try one upstream server at a time to isolate whether the problem is in MCP Orbit or in that server.
-4. Search existing issues to see whether the problem has already been reported.
+1. Check the setup and configuration guidance in the [README](../README.md).
+2. Confirm the gateway is running and reachable at the endpoint configured in your client.
+3. Try the same request with one upstream MCP server enabled at a time, so you can tell whether the problem is in mcp-orbit or in a single server.
+4. Search existing issues for the same error message.
 
 ## Asking a question
 
