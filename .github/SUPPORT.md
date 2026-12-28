@@ -6,6 +6,13 @@ Thanks for using MCP Orbit. This page explains where to look first and what to i
 
 Check the [README](../README.md), the guides in the `docs` folder, and the configurations in `examples`. Search existing issues before opening a new one, especially for client connection and OAuth problems that may already have a documented fix.
 
+## Before opening an issue
+
+1. Check the [README](../README.md) for setup and configuration guidance.
+2. Confirm the gateway is running and reachable from your MCP client.
+3. Try one upstream server at a time to isolate whether the problem is in MCP Orbit or in that server.
+4. Search existing issues to see whether the problem has already been reported.
+
 ## Asking a question
 
 Open an issue with a clear title. Say which client you are connecting, such as Claude Code, Cursor, VS Code, or Claude Desktop, and explain whether MCP Orbit runs locally, in Docker, or on another host.
