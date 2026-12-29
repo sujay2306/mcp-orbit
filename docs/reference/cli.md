@@ -24,11 +24,11 @@ Without `--port` it uses the first free port from 8099.
 ## start
 
 ```bash
-mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover]
+mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover] [--log-keep 10000]
 ```
 
 `--config` loads an `mcpServers` file at startup (the same format as Claude Desktop and Cursor). `--mode` sets what
-`/mcp` serves.
+`/mcp` serves. `--log-keep` sets how many calls are kept in the activity log (default `10000`).
 
 The first start in a terminal plays a second of confetti, then creates `~/.mcp-orbit/welcomed` so it does not repeat.
 It never plays in CI, Docker or piped output, or with `NO_COLOR` set.

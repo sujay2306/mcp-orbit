@@ -8,6 +8,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 - Import finds the MCP servers configured in Cline and Roo Code (from VS Code and VS Code Insiders global storage),
   on the command line and in the dashboard.
+- `--log-keep <n>` and `ORBIT_LOG_KEEP` set how many recent activity log calls the gateway keeps (default 10000).
 
 ### Changed
 - The dashboard follows the system color scheme on first visit; an explicit theme selection still takes precedence.
