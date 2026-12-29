@@ -42,7 +42,7 @@ export default defineConfig({
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
     const url = `https://mcp-orbit-docs.vercel.app/${path}`;
     const title = pageData.frontmatter.title ?? pageData.title ?? "mcp-orbit";
-    const desc = pageData.frontmatter.description ?? pageData.description ?? "Self-hosted MCP gateway and proxy: one endpoint for all your MCP servers in Claude Code, Cursor, VS Code and Claude Desktop. Discovery mode keeps tools out of the context window.";
+    const desc = pageData.frontmatter.description || pageData.description || "Self-hosted MCP gateway and proxy: one endpoint for all your MCP servers in Claude Code, Cursor, VS Code and Claude Desktop. Discovery mode keeps tools out of the context window.";
     return [
       ["link", { rel: "canonical", href: url }],
       ["meta", { property: "og:url", content: url }],
