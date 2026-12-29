@@ -12,6 +12,8 @@ export default defineConfig({
     ["link", { rel: "icon", href: "/favicon.svg?v=3" }],
     ["meta", { name: "keywords", content: "MCP gateway, MCP proxy, MCP server, Model Context Protocol, Claude Code MCP, Cursor MCP, MCP aggregator, MCP hub, tool discovery, context window, self-hosted, OAuth, AI agents" }],
     ["meta", { name: "author", content: "Sujay KS" }],
+    // Google Search Console: removing this un-verifies the site.
+    ["meta", { name: "google-site-verification", content: "PyvGCs4SYyRJ4SanxV-MxyBcmiUBa5MmrcWeW14MyUc" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: "mcp-orbit" }],
     ["meta", { property: "og:image", content: "https://mcp-orbit-docs.vercel.app/og.png" }],
@@ -42,7 +44,7 @@ export default defineConfig({
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
     const url = `https://mcp-orbit-docs.vercel.app/${path}`;
     const title = pageData.frontmatter.title ?? pageData.title ?? "mcp-orbit";
-    const desc = pageData.frontmatter.description ?? pageData.description ?? "Self-hosted MCP gateway and proxy: one endpoint for all your MCP servers in Claude Code, Cursor, VS Code and Claude Desktop. Discovery mode keeps tools out of the context window.";
+    const desc = pageData.frontmatter.description || pageData.description || "Self-hosted MCP gateway and proxy: one endpoint for all your MCP servers in Claude Code, Cursor, VS Code and Claude Desktop. Discovery mode keeps tools out of the context window.";
     return [
       ["link", { rel: "canonical", href: url }],
       ["meta", { property: "og:url", content: url }],

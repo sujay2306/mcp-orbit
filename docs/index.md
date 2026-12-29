@@ -1,5 +1,7 @@
 ---
 layout: home
+title: "mcp-orbit: self-hosted MCP gateway and proxy"
+titleTemplate: false
 hero:
   name: mcp-orbit
   text: One MCP endpoint for all your servers

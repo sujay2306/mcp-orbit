@@ -114,6 +114,9 @@ const isExpired = (at: string | null | undefined) => !!at && Date.parse(at) <= D
 /** `client` of calls made from the dashboard or the CLI rather than by an AI app. */
 export const PLAYGROUND = "playground";
 
+/** Default number of calls kept in the activity log when pruning. */
+export const DEFAULT_LOG_KEEP = 10_000;
+
 export class Store {
   private db: DatabaseSync;
   private catalogListeners = new Set<(group?: string) => void>();
@@ -181,10 +184,11 @@ export class Store {
 
   deleteServer(name: string): boolean {
     const r = this.db.prepare("DELETE FROM servers WHERE name = ?").run(name);
-    const disabled = this.db.prepare("DELETE FROM disabled_tools WHERE name LIKE ?").run(`${name}__%`);
+    if (!r.changes) return false;
+    const disabled = this.db.prepare("DELETE FROM disabled_tools WHERE instr(name, ?) = 1").run(`${name}__`);
     if (disabled.changes) this.catalogChanged();
     this.db.prepare("DELETE FROM oauth WHERE server = ?").run(name);
-    return r.changes > 0;
+    return true;
   }
 
   // ---- upstream OAuth state ----
@@ -358,7 +362,7 @@ export class Store {
     };
   }
 
-  pruneCalls(keep = 10_000) {
+  pruneCalls(keep = DEFAULT_LOG_KEEP) {
     this.db.prepare("DELETE FROM calls WHERE id <= (SELECT MAX(id) FROM calls) - ?").run(keep);
   }
 }
