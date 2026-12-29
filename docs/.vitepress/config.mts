@@ -12,6 +12,8 @@ export default defineConfig({
     ["link", { rel: "icon", href: "/favicon.svg?v=3" }],
     ["meta", { name: "keywords", content: "MCP gateway, MCP proxy, MCP server, Model Context Protocol, Claude Code MCP, Cursor MCP, MCP aggregator, MCP hub, tool discovery, context window, self-hosted, OAuth, AI agents" }],
     ["meta", { name: "author", content: "Sujay KS" }],
+    // Google Search Console: removing this un-verifies the site.
+    ["meta", { name: "google-site-verification", content: "PyvGCs4SYyRJ4SanxV-MxyBcmiUBa5MmrcWeW14MyUc" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: "mcp-orbit" }],
     ["meta", { property: "og:image", content: "https://mcp-orbit-docs.vercel.app/og.png" }],
