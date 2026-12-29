@@ -18,7 +18,7 @@ before(() => {
   config = join(dir, "servers.json");
   writeFileSync(config, JSON.stringify({ mcpServers: { demo: { command: process.execPath, args: [join(root, "examples/demo-server.mjs")] } } }));
 });
-after(() => rmSync(dir, { recursive: true, force: true }));
+after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 async function connect(...args) {
   const client = new Client({ name: "stdio-test", version: "1" });
@@ -28,7 +28,13 @@ async function connect(...args) {
 
 test("discover mode lists the meta-tools with no servers set up", async () => {
   const c = await connect("--db", join(dir, "empty.db"), "--mode", "discover");
-  assert.deepEqual((await c.listTools()).tools.map((t) => t.name), ["search_tools", "describe_tool", "call_tool"]);
+  const { tools } = await c.listTools();
+  assert.deepEqual(tools.map((t) => t.name), ["search_tools", "describe_tool", "call_tool"]);
+  for (const t of tools) {
+    for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) {
+      assert.equal(typeof t.annotations?.[hint], "boolean", `${t.name} missing boolean ${hint}`);
+    }
+  }
   await c.close();
 });
 

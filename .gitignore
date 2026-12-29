@@ -10,3 +10,7 @@ web/dist/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
 .vercel
+
+# Playwright
+test-results/
+playwright-report/

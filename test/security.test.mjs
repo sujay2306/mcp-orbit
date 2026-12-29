@@ -29,7 +29,7 @@ before(async () => {
   db = join(dir, "t.db");
   writeFileSync(db, "");
   chmodSync(db, 0o644); // a database left behind by an older version
-  const env = { ...process.env, HOME: dir, ORBIT_ALLOWED_HOSTS: "orbit.lan", ORBIT_PUBLIC_URL: "https://orbit.example.com" };
+  const env = { ...process.env, HOME: dir, USERPROFILE: dir, ORBIT_ALLOWED_HOSTS: "orbit.lan", ORBIT_PUBLIC_URL: "https://orbit.example.com" };
   delete env.ORBIT_ADMIN_TOKEN;
   proc = spawn(process.execPath, [join(root, "dist/cli.js"), "start", "--port", String(port), "--db", db], { env, stdio: "ignore" });
   for (let i = 0; i < 50; i++) {
@@ -41,7 +41,7 @@ before(async () => {
 
 after(() => {
   proc?.kill();
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 test("a cross-site request cannot register a stdio server", async () => {

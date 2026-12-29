@@ -81,10 +81,8 @@ export interface SearchHit {
   description: string;
 }
 
-export function searchTools(tools: CatalogTool[], query: string, limit = 8): SearchHit[] {
-  const q = [...new Set(tokenize(query))];
-  if (q.length === 0 || tools.length === 0) return [];
-
+/** Compute BM25 statistics once for exactly the tools visible in this scope. */
+export function buildSearchIndex(tools: CatalogTool[]) {
   // Name tokens count triple: a match in the tool's name is a much stronger signal.
   const docs = tools.map((c) => {
     const { name, body } = docText(c);
@@ -93,9 +91,18 @@ export function searchTools(tools: CatalogTool[], query: string, limit = 8): Sea
     for (const t of terms) tf.set(t, (tf.get(t) ?? 0) + 1);
     return { c, tf, len: terms.length };
   });
-  const avgLen = docs.reduce((s, d) => s + d.len, 0) / docs.length;
+  const avgLen = docs.reduce((s, d) => s + d.len, 0) / (docs.length || 1);
   const df = new Map<string, number>();
   for (const d of docs) for (const t of d.tf.keys()) df.set(t, (df.get(t) ?? 0) + 1);
+  return { tools, docs, avgLen, df };
+}
+
+export type SearchIndex = ReturnType<typeof buildSearchIndex>;
+
+export function searchTools(index: SearchIndex, query: string, limit = 8): SearchHit[] {
+  const { docs, avgLen, df } = index;
+  const q = [...new Set(tokenize(query))];
+  if (q.length === 0 || docs.length === 0) return [];
 
   const k1 = 1.2;
   const b = 0.75;

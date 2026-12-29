@@ -5,6 +5,80 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
+### Added
+- Import finds the MCP servers configured in Cline and Roo Code (from VS Code and VS Code Insiders global storage),
+  on the command line and in the dashboard.
+- `--log-keep <n>` and `ORBIT_LOG_KEEP` set how many recent activity log calls the gateway keeps (default 10000).
+
+### Changed
+- Reuse a search index per group and refresh it when tools or group membership change. Searching an unknown group now returns 404.
+- The dashboard follows the system color scheme on first visit; an explicit theme selection still takes precedence.
+- `CONTRIBUTING.md`, `SECURITY.md` and `SUPPORT.md` moved to `.github/`, and the FAQ is now a docs page at
+  `/guide/faq`, to keep the repository root small.
+- The Docker files moved to `docker/`. Use `docker compose -f docker/docker-compose.yaml up -d` and
+  `docker build -f docker/Dockerfile -t mcp-orbit .` from the repository root. The compose project keeps the name
+  `mcp-orbit`, so the existing data volume is still used.
+- README: the Zed import, JSON output and Help lines are back. Removing them in 1.0.3 did not bring the README
+  back on npmjs.com, so they were not the cause.
+
+## [1.0.3] - 2026-12-27
+
+### Changed
+- README: back to the 0.3.5 text for now, to test whether npmjs.com shows it again. The Zed, JSON output and Help
+  lines return once it does.
+
+## [1.0.2] - 2026-12-27
+
+### Fixed
+- README: the search example no longer uses an angle-bracket placeholder. The README has not rendered on npmjs.com
+  since 0.4.0, where that placeholder was added.
+
+## [1.0.1] - 2026-12-27
+
+### Changed
+- Maintenance release.
+
+## [1.0.0] - 2026-12-27
+
+### Fixed
+- The terminal running `mcp-orbit start` prints a new line when a server's state changes, for example after you sign
+  in from the dashboard. It used to keep showing "Sign-in required" from startup.
+
+## [0.4.2] - 2026-12-27
+
+### Changed
+- A server that does not offer automatic sign-in, such as GitHub's, now says to add it with an access token
+  (`--bearer <token>`) instead of showing a protocol error, and is no longer retried in the background.
+
+## [0.4.1] - 2026-12-27
+
+### Changed
+- Maintenance release.
+
+## [0.4.0] - 2026-12-27
+
+### Added
+- Import finds the MCP servers configured in Zed (`context_servers` in Zed's `settings.json`), on the command line
+  and in the dashboard.
+- `mcp-orbit list` and `mcp-orbit search` take `--json` and print JSON instead of a table, for scripts and CI.
+- A support guide, `SUPPORT.md`, on where to look first and what to include in a bug report.
+- Docs: connect examples for Windsurf and Gemini CLI.
+
+### Changed
+- The three discovery tools set all four MCP tool hints. `search_tools` and `describe_tool` are read-only;
+  `call_tool` is marked as possibly destructive and open-world.
+
+### Fixed
+- Dashboard: the name field in Add server and New group checks the name in the browser again. Current Chrome
+  rejected the pattern, so a bad name was only caught after submitting.
+
+## [0.3.5] - 2026-12-26
+
+### Changed
+- The license is now Apache-2.0 instead of MIT. It adds an explicit patent grant. Versions up to 0.3.4 stay MIT.
+
 ## [0.3.4] - 2026-12-24
 
 ### Added
@@ -127,6 +201,15 @@ First release.
 - Activity log with latency, errors and the calling client.
 - Dashboard (light and dark), CLI, REST API, Docker image and docs site.
 
+[1.1.0]: https://github.com/sujay2306/mcp-orbit/compare/v1.0.3...v1.1.0
+[1.0.3]: https://github.com/sujay2306/mcp-orbit/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/sujay2306/mcp-orbit/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/sujay2306/mcp-orbit/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.4.2...v1.0.0
+[0.4.2]: https://github.com/sujay2306/mcp-orbit/compare/v0.4.1...v0.4.2
+[0.4.1]: https://github.com/sujay2306/mcp-orbit/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/sujay2306/mcp-orbit/compare/v0.3.5...v0.4.0
+[0.3.5]: https://github.com/sujay2306/mcp-orbit/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/sujay2306/mcp-orbit/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/sujay2306/mcp-orbit/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/sujay2306/mcp-orbit/compare/v0.3.1...v0.3.2

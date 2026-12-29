@@ -15,6 +15,17 @@ Behind the scenes the gateway uses MCP's standard OAuth flow: it discovers the a
 as a client, and uses PKCE. Access and refresh tokens are stored in the gateway's database and refreshed
 automatically, so you only sign in once.
 
+## Servers without automatic sign-in
+
+A few servers, GitHub's among them, only accept apps that were registered with them by hand, so the gateway cannot
+start a sign-in. The server's card says so. Add it with an access token instead:
+
+```bash
+mcp-orbit register --name github --url https://api.githubcopilot.com/mcp/ --bearer <your token>
+```
+
+In the dashboard, use the **Bearer token** field when you add the server.
+
 ## Running on a server
 
 The provider redirects your browser to the gateway, so the gateway must know its public address. Set

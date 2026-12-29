@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
-import { Store } from "./db.js";
+import { DEFAULT_LOG_KEEP, Store } from "./db.js";
 import { UpstreamManager } from "./upstream.js";
 import { createApp, parseClientConfig } from "./app.js";
 import { Gateway, VERSION, type Mode } from "./gateway.js";
@@ -20,8 +20,17 @@ export interface StartOptions {
   defaultMode: Mode;
   publicUrl?: string | null;
   allowedHosts?: string[];
+  logKeep?: number;
   /** Serve the built-in toy server from an in-memory database. */
   demo?: boolean;
+}
+
+export function parseLogKeep(raw: string | undefined, source = "--log-keep"): number {
+  if (raw === undefined) return DEFAULT_LOG_KEEP;
+  if (!/^\d+$/.test(raw)) throw new Error(`${source} must be a positive whole number, got "${raw}"`);
+  const n = Number(raw);
+  if (!Number.isSafeInteger(n) || n < 1) throw new Error(`${source} must be a positive whole number, got "${raw}"`);
+  return n;
 }
 
 function loadConfig(store: Store, path: string | null) {
@@ -92,6 +101,10 @@ async function isOrbit(base: string): Promise<boolean> {
 }
 
 export async function start(opts: StartOptions) {
+  const logKeep = opts.logKeep ?? DEFAULT_LOG_KEEP;
+  if (!Number.isSafeInteger(logKeep) || logKeep < 1) {
+    throw new Error(`logKeep must be a positive whole number, got ${logKeep}`);
+  }
   const store = new Store(opts.dbPath);
   const publicUrl = (opts.publicUrl ?? `http://${opts.host === "0.0.0.0" ? "localhost" : opts.host}:${opts.port}`).replace(/\/$/, "");
   const manager = new UpstreamManager(store, `${publicUrl}/oauth/callback`);
@@ -173,20 +186,35 @@ export async function start(opts: StartOptions) {
     };
   }
 
-  // Connect upstreams in the background so the dashboard is up immediately.
-  for (const rec of store.listServers()) {
-    manager.add(rec).then((u) => {
+  // One line per server, and a new one whenever its state changes later: a sign-in from the dashboard, a server
+  // that came back or dropped, one added while running. Without this the terminal keeps saying "Sign-in required".
+  const shown = new Map<string, string>();
+  const report = () => {
+    const names = new Set<string>();
+    for (const rec of store.listServers()) {
+      names.add(rec.name);
+      const u = manager.get(rec.name);
+      if (!u || u.status === "connecting") continue;
       const online = u.status === "online";
-      console.log(`  ${online ? green("✓") : red("✗")} ${rec.name} (${rec.transport}) ${online ? `${u.tools.length} tools` : u.error}`);
-    });
-  }
+      const text = online ? `${u.tools.length} tools` : (u.error ?? u.status);
+      if (shown.get(rec.name) === `${u.status} ${text}`) continue;
+      shown.set(rec.name, `${u.status} ${text}`);
+      console.log(`  ${online ? green("✓") : red("✗")} ${rec.name} (${rec.transport}) ${text}`);
+    }
+    for (const name of shown.keys()) if (!names.has(name)) shown.delete(name);
+  };
+  const stopReporting = manager.onChange(report);
+
+  // Connect upstreams in the background so the dashboard is up immediately.
+  for (const rec of store.listServers()) manager.add(rec).then(report);
 
   const prune = setInterval(() => {
-    store.pruneCalls();
+    store.pruneCalls(logKeep);
     store.pruneExpiredTokens();
   }, 10 * 60_000);
   const shutdown = async () => {
     clearInterval(prune);
+    stopReporting(); // closing every server is not news
     server.close();
     await manager.closeAll();
     process.exit(0);

@@ -114,8 +114,22 @@ const isExpired = (at: string | null | undefined) => !!at && Date.parse(at) <= D
 /** `client` of calls made from the dashboard or the CLI rather than by an AI app. */
 export const PLAYGROUND = "playground";
 
+/** Default number of calls kept in the activity log when pruning. */
+export const DEFAULT_LOG_KEEP = 10_000;
+
 export class Store {
   private db: DatabaseSync;
+  private catalogListeners = new Set<(group?: string) => void>();
+
+  /** A group edit affects just that scope. Tool changes affect all scopes. */
+  onCatalogChange(listener: (group?: string) => void) {
+    this.catalogListeners.add(listener);
+    return () => this.catalogListeners.delete(listener);
+  }
+
+  private catalogChanged(group?: string) {
+    for (const listener of this.catalogListeners) listener(group);
+  }
   /** Called after each call is logged. `appCalls` is the new total when an AI app's tool call succeeded, else null. */
   onCall?: (call: Omit<CallRecord, "id" | "ts">, appCalls: number | null) => void;
 
@@ -170,9 +184,11 @@ export class Store {
 
   deleteServer(name: string): boolean {
     const r = this.db.prepare("DELETE FROM servers WHERE name = ?").run(name);
-    this.db.prepare("DELETE FROM disabled_tools WHERE name LIKE ?").run(`${name}__%`);
+    if (!r.changes) return false;
+    const disabled = this.db.prepare("DELETE FROM disabled_tools WHERE instr(name, ?) = 1").run(`${name}__`);
+    if (disabled.changes) this.catalogChanged();
     this.db.prepare("DELETE FROM oauth WHERE server = ?").run(name);
-    return r.changes > 0;
+    return true;
   }
 
   // ---- upstream OAuth state ----
@@ -203,8 +219,8 @@ export class Store {
   }
 
   setToolEnabled(name: string, enabled: boolean) {
-    if (enabled) this.db.prepare("DELETE FROM disabled_tools WHERE name = ?").run(name);
-    else this.db.prepare("INSERT OR IGNORE INTO disabled_tools (name) VALUES (?)").run(name);
+    const sql = enabled ? "DELETE FROM disabled_tools WHERE name = ?" : "INSERT OR IGNORE INTO disabled_tools (name) VALUES (?)";
+    if (this.db.prepare(sql).run(name).changes) this.catalogChanged();
   }
 
   // ---- groups ----
@@ -224,11 +240,14 @@ export class Store {
          ON CONFLICT(name) DO UPDATE SET description=excluded.description, tools=excluded.tools, servers=excluded.servers`,
       )
       .run(g.name, g.description, JSON.stringify(g.tools), JSON.stringify(g.servers), now());
+    this.catalogChanged(g.name);
     return this.getGroup(g.name)!;
   }
 
   deleteGroup(name: string): boolean {
-    return this.db.prepare("DELETE FROM groups WHERE name = ?").run(name).changes > 0;
+    const deleted = this.db.prepare("DELETE FROM groups WHERE name = ?").run(name).changes > 0;
+    if (deleted) this.catalogChanged(name);
+    return deleted;
   }
 
   // ---- tokens ----
@@ -343,7 +362,7 @@ export class Store {
     };
   }
 
-  pruneCalls(keep = 10_000) {
+  pruneCalls(keep = DEFAULT_LOG_KEEP) {
     this.db.prepare("DELETE FROM calls WHERE id <= (SELECT MAX(id) FROM calls) - ?").run(keep);
   }
 }

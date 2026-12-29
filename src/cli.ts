@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
-import { start, startStdio } from "./index.js";
+import { parseLogKeep, start, startStdio } from "./index.js";
 import { VERSION } from "./gateway.js";
 import { bold, closest, comet, dim, green, purple, red, yellow } from "./style.js";
 
@@ -14,7 +14,7 @@ New here? Try ${purple("mcp-orbit demo")}
 
 Usage:
   mcp-orbit demo [--port 8099]          try it with built-in toy tools; nothing is saved
-  mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover]
+  mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover] [--log-keep 10000]
   mcp-orbit stdio [--db orbit.db] [--config servers.json] [--mode full|discover]   serve one client over stdin/stdout
 
   mcp-orbit register --name <name> --url <url> [--sse] [--bearer <token>] [--header K=V]... [--description <text>]
@@ -24,8 +24,8 @@ Usage:
   mcp-orbit deregister <name>
   mcp-orbit reconnect <name>
 
-  mcp-orbit list servers|tools|groups|tokens|calls
-  mcp-orbit search <query...>           search tools the way discovery mode does
+  mcp-orbit list servers|tools|groups|tokens|calls [--json]
+  mcp-orbit search <query...> [--json]  search tools the way discovery mode does
   mcp-orbit enable <tool> | disable <tool>
   mcp-orbit call <tool> ['{"json":"args"}']
 
@@ -39,6 +39,7 @@ Environment:
   ORBIT_ADMIN_TOKEN   when set on the server, required for the API and MCP endpoints
   ORBIT_PUBLIC_URL    external URL of the gateway (used for OAuth redirects), default http://<host>:<port>
   ORBIT_ALLOWED_HOSTS extra hostnames to accept when no admin token is set (comma-separated)
+  ORBIT_LOG_KEEP      activity log calls to keep (default 10000)
   ORBIT_PORT, ORBIT_HOST, ORBIT_DB, ORBIT_CONFIG, ORBIT_MODE   defaults for \`start\` (and \`stdio\`, where they apply)
 `;
 
@@ -104,6 +105,7 @@ async function main() {
       db: { type: "string" },
       config: { type: "string" },
       mode: { type: "string" },
+      "log-keep": { type: "string" },
       name: { type: "string" },
       url: { type: "string" },
       sse: { type: "boolean" },
@@ -117,6 +119,7 @@ async function main() {
       group: { type: "string" },
       ttl: { type: "string" },
       import: { type: "string" },
+      json: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -135,6 +138,10 @@ async function main() {
     case "start": {
       const mode = (o.mode ?? process.env.ORBIT_MODE ?? "full") as "full" | "discover";
       if (mode !== "full" && mode !== "discover") throw new Error("--mode must be full or discover");
+      const logKeep = parseLogKeep(
+        o["log-keep"] ?? (process.env.ORBIT_LOG_KEEP || undefined),
+        o["log-keep"] !== undefined ? "--log-keep" : "ORBIT_LOG_KEEP",
+      );
       return start({
         port: Number(o.port ?? process.env.ORBIT_PORT ?? 8080),
         host: o.host ?? process.env.ORBIT_HOST ?? "127.0.0.1",
@@ -144,6 +151,7 @@ async function main() {
         defaultMode: mode,
         publicUrl: process.env.ORBIT_PUBLIC_URL || null,
         allowedHosts: process.env.ORBIT_ALLOWED_HOSTS?.split(","),
+        logKeep,
       });
     }
     case "stdio": {
@@ -199,7 +207,9 @@ async function main() {
     case "list": {
       const what = pos[0] ?? "servers";
       if (what === "servers") {
-        const rows = (await api("GET", "/servers")).map((s: any) => [
+        const items = await api("GET", "/servers");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        const rows = items.map((s: any) => [
           `${dot(s.status)} ${s.name}`,
           s.transport,
           s.url ?? [s.command, ...s.args].join(" "),
@@ -208,21 +218,30 @@ async function main() {
         return table(rows, "mcp-orbit discover --import all");
       }
       if (what === "tools") {
-        return table((await api("GET", "/tools")).map((t: any) => [t.enabled ? "✓" : "✗", t.name, `${t.tokens} tok`, t.description.split("\n")[0].slice(0, 70)]), "mcp-orbit discover --import all");
+        const items = await api("GET", "/tools");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        return table(items.map((t: any) => [t.enabled ? "✓" : "✗", t.name, `${t.tokens} tok`, t.description.split("\n")[0].slice(0, 70)]), "mcp-orbit discover --import all");
       }
       if (what === "groups") {
-        return table((await api("GET", "/groups")).map((g: any) => [g.name, `${g.toolCount} tools`, `${base}/groups/${g.name}/mcp`]), "mcp-orbit group create <name> --servers a,b");
+        const items = await api("GET", "/groups");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        return table(items.map((g: any) => [g.name, `${g.toolCount} tools`, `${base}/groups/${g.name}/mcp`]), "mcp-orbit group create <name> --servers a,b");
       }
       if (what === "tokens") {
-        return table((await api("GET", "/tokens")).map((t: any) => [t.id, t.name, t.group ?? "(all)", `${t.prefix}…`, t.expired ? "EXPIRED" : t.expiresAt ? `expires ${t.expiresAt}` : "no expiry", t.lastUsedAt ?? "never used"]), "mcp-orbit token create <name> --ttl 1h");
+        const items = await api("GET", "/tokens");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        return table(items.map((t: any) => [t.id, t.name, t.group ?? "(all)", `${t.prefix}…`, t.expired ? "EXPIRED" : t.expiresAt ? `expires ${t.expiresAt}` : "no expiry", t.lastUsedAt ?? "never used"]), "mcp-orbit token create <name> --ttl 1h");
       }
       if (what === "calls") {
-        return table((await api("GET", "/calls?limit=30")).map((c: any) => [c.ts.slice(11, 19), c.ok ? green("ok") : red("err"), c.target, `${c.durationMs}ms`, c.client ?? ""]));
+        const items = await api("GET", "/calls?limit=30");
+        if (o.json) return console.log(JSON.stringify(items, null, 2));
+        return table(items.map((c: any) => [c.ts.slice(11, 19), c.ok ? green("ok") : red("err"), c.target, `${c.durationMs}ms`, c.client ?? ""]));
       }
       throw new Error(`unknown list target: ${what}`);
     }
     case "search": {
       const hits = await api("GET", `/search?q=${encodeURIComponent(pos.join(" "))}`);
+      if (o.json) return console.log(JSON.stringify(hits, null, 2));
       return table(hits.map((h: any) => [h.score.toFixed(2), h.qualified, h.description.split("\n")[0].slice(0, 80)]));
     }
     case "enable":

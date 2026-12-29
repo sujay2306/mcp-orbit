@@ -1,6 +1,11 @@
+# Run from the repository root: docker compose -f docker/docker-compose.yaml up -d
+# The fixed name keeps the data volume (mcp-orbit_orbit-data) from before this file moved into docker/.
+name: mcp-orbit
 services:
   mcp-orbit:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     ports:
       # Only this machine by default. To serve a network, set ORBIT_BIND=0.0.0.0 together with ORBIT_ADMIN_TOKEN.
       - "${ORBIT_BIND:-127.0.0.1}:8080:8080"

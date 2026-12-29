@@ -1,6 +1,6 @@
 {
   "name": "mcp-orbit-gateway",
-  "version": "0.3.4",
+  "version": "1.1.0",
   "description": "MCP gateway that puts all your MCP servers behind one endpoint and 3 tools, so they don't fill your context window. Self-hosted, with OAuth sign-in, groups, expiring tokens and an activity log.",
   "keywords": [
     "mcp",
@@ -39,7 +39,7 @@
     "type": "git",
     "url": "git+https://github.com/sujay2306/mcp-orbit.git"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Sujay KS",
   "type": "module",
   "main": "dist/index.js",
@@ -63,6 +63,7 @@
     "build": "tsc && tsc -p web/tsconfig.json && vite build --config web/vite.config.ts",
     "start": "node dist/cli.js start",
     "test": "node --test test/*.test.mjs",
+    "test:ui": "playwright test -c web/e2e/playwright.config.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
@@ -78,6 +79,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
