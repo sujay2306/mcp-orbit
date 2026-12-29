@@ -11,6 +11,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `--log-keep <n>` and `ORBIT_LOG_KEEP` set how many recent activity log calls the gateway keeps (default 10000).
 
 ### Changed
+- Reuse a search index per group and refresh it when tools or group membership change. Searching an unknown group now returns 404.
 - The dashboard follows the system color scheme on first visit; an explicit theme selection still takes precedence.
 - `CONTRIBUTING.md`, `SECURITY.md` and `SUPPORT.md` moved to `.github/`, and the FAQ is now a docs page at
   `/guide/faq`, to keep the repository root small.

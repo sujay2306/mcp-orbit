@@ -13,7 +13,7 @@ import {
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import type { GroupRecord, Store } from "./db.js";
-import { catalog, exposedTool, searchTools, type CatalogTool } from "./catalog.js";
+import { buildSearchIndex, catalog, exposedTool, searchTools, type CatalogTool, type SearchIndex } from "./catalog.js";
 import { SEP, splitName, type UpstreamManager } from "./upstream.js";
 
 export type Mode = "full" | "discover";
@@ -78,12 +78,58 @@ export const META_TOOLS: Tool[] = [
 ];
 
 const text = (t: string, isError = false): CallToolResult => ({ content: [{ type: "text", text: t }], isError });
+const MAX_SEARCH_INDEXES = 32;
+const DASHBOARD = Symbol("dashboard");
+
+interface CachedIndex {
+  index: SearchIndex;
+  membership: Pick<GroupRecord, "tools" | "servers"> | null;
+}
+
+function sameMembers(a: string[], b: string[]) {
+  return a.length === b.length && a.every((name, i) => name === b[i]);
+}
 
 export class Gateway {
+  private indexes = new Map<string | null | symbol, CachedIndex>();
+
   constructor(
     private manager: UpstreamManager,
     private store: Store,
-  ) {}
+  ) {
+    manager.onChange(() => this.indexes.clear());
+    store.onCatalogChange((group) => {
+      if (group === undefined) this.indexes.clear();
+      else this.indexes.delete(group);
+    });
+  }
+
+  // The dashboard includes disabled tools. Never share its index with MCP clients.
+  searchIndex(scope: GroupRecord | null | "dashboard"): SearchIndex {
+    const key = scope === "dashboard" ? DASHBOARD : scope?.name ?? null;
+    const group = scope === "dashboard" ? null : scope;
+    let cached = this.indexes.get(key);
+    // An in-flight request can populate the cache with an older group after invalidation.
+    const matches = !group || (cached?.membership &&
+      sameMembers(cached.membership.tools, group.tools) &&
+      sameMembers(cached.membership.servers, group.servers));
+    // Refresh insertion order on a hit or replacement before considering eviction.
+    this.indexes.delete(key);
+    if (!cached || !matches) {
+      const tools = scope === "dashboard" ? catalog(this.manager, this.store) : this.tools(scope);
+      cached = {
+        index: buildSearchIndex(tools),
+        membership: group ? { tools: group.tools.slice(), servers: group.servers.slice() } : null,
+      };
+      if (this.indexes.size >= MAX_SEARCH_INDEXES) this.indexes.delete(this.indexes.keys().next().value!);
+    }
+    this.indexes.set(key, cached);
+    return cached.index;
+  }
+
+  search(group: GroupRecord | null, query: string, limit: number) {
+    return searchTools(this.searchIndex(group), query, limit);
+  }
 
   tools(group: GroupRecord | null): CatalogTool[] {
     return catalog(this.manager, this.store, { group }).filter((c) => c.enabled);
@@ -150,7 +196,7 @@ export class Gateway {
       if (ctx.mode === "discover") {
         if (name === "search_tools") {
           const limit = Math.min(Math.max(Number(args.limit) || 8, 1), 25);
-          const hits = searchTools(this.tools(ctx.group), String(args.query ?? ""), limit);
+          const hits = this.search(ctx.group, String(args.query ?? ""), limit);
           if (hits.length === 0) return text("No matching tools. Try different words.");
           return text(
             hits.map((h) => `- ${h.qualified}: ${truncate(h.description, 200)}`).join("\n") +

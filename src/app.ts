@@ -410,8 +410,9 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
   // tools
   api.get("/tools", (c) => {
     const q = c.req.query("q");
-    const all = catalog(manager, store);
-    const scores = q ? new Map(searchTools(all, q, 500).map((h) => [h.qualified, h.score])) : null;
+    const index = q ? gateway.searchIndex("dashboard") : null;
+    const all = index?.tools ?? catalog(manager, store);
+    const scores = index && q ? new Map(searchTools(index, q, 500).map((h) => [h.qualified, h.score])) : null;
     const list = all
       .filter((t) => !scores || scores.has(t.qualified))
       .map((t) => ({
@@ -445,8 +446,10 @@ export function createApp({ store, manager, adminToken, defaultMode, allowedHost
 
   api.get("/search", (c) => {
     const q = c.req.query("q") ?? "";
-    const group = c.req.query("group") ? (store.getGroup(c.req.query("group")!) ?? null) : null;
-    return c.json(searchTools(gateway.tools(group), q, Number(c.req.query("limit")) || 8));
+    const name = c.req.query("group");
+    const group = name ? store.getGroup(name) : null;
+    if (name && !group) return c.json({ error: `unknown group "${name}"` }, 404);
+    return c.json(gateway.search(group ?? null, q, Number(c.req.query("limit")) || 8));
   });
 
   api.get("/prompts", (c) =>
