@@ -1,49 +1,39 @@
 # Troubleshooting
 
-This guide covers common setup, server, tool discovery, and dashboard problems in mcp-orbit.
+Most people run mcp-orbit with `npx mcp-orbit-gateway start`, or with Docker. Building from source is contributor territory and lives in CONTRIBUTING.md. The `start` command serves both the gateway and the dashboard on the same port, so there is no separate dashboard process to check.
 
-## Before you start
+## Port already in use
 
-1. Confirm that Node.js and npm are available with `node --version` and `npm --version`.
-2. Install dependencies from the repository root with `npm install`.
-3. Build the project with `npm run build` before starting the server from compiled output.
-4. Keep the full terminal output. The first error usually identifies the missing file, port, or configuration value.
+If the default port is taken, start on another one:
 
-## The server does not start
+```bash
+npx mcp-orbit-gateway start --port 8081
+```
 
-- Check that the build completed without TypeScript errors.
-- Confirm that the start command points to the built entry file named in the README.
-- Make sure no other process is using the configured port.
-- If you use Docker, check container logs and confirm that required environment variables are set.
+Then set `ORBIT_URL` for CLI commands so they talk to the gateway on that port.
 
-## A downstream MCP server is not discovered
+## My servers disappeared
 
-- Check the server name, command, arguments, and working directory in your mcp-orbit configuration.
-- Start the downstream server on its own to confirm that it works outside mcp-orbit.
-- Confirm that environment variables needed by the downstream server are passed through.
-- Restart mcp-orbit after changing server configuration.
+The `orbit.db` database is created in the folder you start mcp-orbit from. If you start it from a different folder, you get a fresh database with none of your servers in it. Start from the same folder each time, or set `ORBIT_DB` to a full path so the location does not depend on where you run the command.
 
-## Tools are missing or stale
+## Requests refused on a custom hostname
 
-- Refresh or restart the gateway after adding or removing a downstream server.
-- Check whether the downstream server failed during startup or tool listing.
-- Look for duplicate tool names across servers and rename or filter tools if your configuration supports it.
-- Compare the tool list in the dashboard with the list returned by the downstream server directly.
+If you reach the gateway through a custom hostname and requests are refused, set `ORBIT_ALLOWED_HOSTS` to include that hostname, or turn auth on with `ORBIT_ADMIN_TOKEN`.
 
-## The dashboard does not load
+## 401 from a client
 
-- Confirm that the web or dashboard process is running and that you opened the correct local URL.
-- Hard refresh the browser to clear stale assets after a rebuild.
-- Check the browser console and server logs for failed API requests.
-- If you changed ports, update both the server configuration and the dashboard configuration.
+A 401 means auth is on. The client needs to send an `Authorization: Bearer <token>` header with a valid token.
 
-## Tests or builds fail
+## One server is offline
 
-- Run the failing command from a clean checkout to see whether the failure exists without your changes.
-- Reinstall dependencies if `node_modules` may be incomplete.
-- Check the Node.js version against `package.json`.
-- Run a single failing test first to get a shorter error.
+Run that server's command on its own, outside mcp-orbit, and fix whatever it complains about. Then reload just that server's tools:
 
-## Reporting a problem
+```bash
+mcp-orbit reconnect <name>
+```
 
-Open an issue with your operating system, Node.js version, the command you ran, relevant configuration with secrets removed, full logs, and steps to reproduce the problem.
+You do not need to restart the gateway when you add or remove a server in the dashboard, or with `register` and `deregister`. Only a changed `--config` file needs a restart. Tool names cannot clash across servers either, because each tool is prefixed with its server name, like `github__create_issue`.
+
+## Still stuck
+
+The full list of flags and environment variables is in the configuration and CLI reference pages. When you report a problem, include the command you ran, the first error in the terminal output, and your Node.js version, with tokens and secrets removed.
