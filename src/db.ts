@@ -173,9 +173,10 @@ export class Store {
 
   deleteServer(name: string): boolean {
     const r = this.db.prepare("DELETE FROM servers WHERE name = ?").run(name);
-    this.db.prepare("DELETE FROM disabled_tools WHERE name LIKE ?").run(`${name}__%`);
+    if (!r.changes) return false;
+    this.db.prepare("DELETE FROM disabled_tools WHERE instr(name, ?) = 1").run(`${name}__`);
     this.db.prepare("DELETE FROM oauth WHERE server = ?").run(name);
-    return r.changes > 0;
+    return true;
   }
 
   // ---- upstream OAuth state ----

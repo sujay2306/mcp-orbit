@@ -211,6 +211,25 @@ test("help lists --log-keep and ORBIT_LOG_KEEP, and start accepts valid or empty
   assert.match(emptyEnvOut, /listening on/);
 });
 
+test("Store.deleteServer only clears disabled tools for the deleted server", () => {
+  const store = new Store(":memory:");
+  for (const name of ["git", "github", "git-lab"]) {
+    store.upsertServer({ name, transport: "stdio", description: "", url: null, headers: {}, command: "node", args: [], env: {}, cwd: null });
+    store.setToolEnabled(`${name}__push`, false);
+  }
+  store.setToolEnabled("git__repo__delete", false);
+
+  assert.equal(store.deleteServer("git"), true);
+  assert.deepEqual(store.disabledTools(), new Set(["github__push", "git-lab__push"]));
+});
+
+test("Store.deleteServer leaves tool settings alone when the server is missing", () => {
+  const store = new Store(":memory:");
+  store.setToolEnabled("git__push", false);
+  assert.equal(store.deleteServer("git"), false);
+  assert.ok(store.disabledTools().has("git__push"));
+});
+
 test("Store.pruneCalls keeps only the requested number of newest calls", () => {
   const store = new Store(":memory:");
   for (let i = 1; i <= 8; i++) {
