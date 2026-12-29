@@ -69,6 +69,7 @@ export default defineConfig({
           { text: "Groups and tokens", link: "/guide/groups-and-tokens" },
           { text: "Signing in to servers (OAuth)", link: "/guide/oauth" },
           { text: "Deploy", link: "/guide/deploy" },
+          { text: "Troubleshooting", link: "/guide/troubleshooting" },
         ],
       },
       {
