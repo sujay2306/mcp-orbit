@@ -247,3 +247,55 @@ test("discovers MCP servers from Cline and Roo Code VS Code globalStorage settin
     rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });
+
+test("discovery preserves string contents that look like JSONC/TOML punctuation", () => {
+  const dir = mkdtempSync(join(tmpdir(), "orbit-strings-"));
+  try {
+    const home = join(dir, "home");
+    const appData = join(dir, "appdata");
+    const zedDir = platform() === "win32" ? join(appData, "Zed") : join(home, ".config", "zed");
+    mkdirSync(zedDir, { recursive: true });
+    // Trailing commas are JSONC syntax, but ",}" / ",]" inside a string is data.
+    writeFileSync(
+      join(zedDir, "settings.json"),
+      `{
+  "context_servers": {
+    "demo": {
+      "command": "npx",
+      "args": ["-y", "demo", "--format", "{a,}", "--list", "[1,]"],
+      "env": { "PATTERN": "x,]", },
+    },
+  },
+}
+`,
+    );
+    // A "#" inside a quoted TOML string is data too, not the start of a comment.
+    // In args it used to leave an unparseable value that crashed discoverLocal().
+    const codexDir = join(home, ".codex");
+    mkdirSync(codexDir, { recursive: true });
+    writeFileSync(
+      join(codexDir, "config.toml"),
+      `[mcp_servers.demo]
+command = "npx"
+args = ["-y", "demo", "--label", "team #1"] # the demo server
+[mcp_servers.demo.env]
+GREETING = "hello # world" # a comment
+QUOTED = 'single # quoted'
+`,
+    );
+
+    const found = withFakeEnv(
+      { HOME: home, USERPROFILE: home, APPDATA: appData, XDG_CONFIG_HOME: undefined },
+      () => discoverLocal(),
+    );
+    const zed = found.find((f) => f.client === "Zed");
+    assert.deepEqual(zed.record.args, ["-y", "demo", "--format", "{a,}", "--list", "[1,]"]);
+    assert.deepEqual(zed.record.env, { PATTERN: "x,]" });
+
+    const codex = found.find((f) => f.client === "Codex");
+    assert.deepEqual(codex.record.args, ["-y", "demo", "--label", "team #1"]);
+    assert.deepEqual(codex.record.env, { GREETING: "hello # world", QUOTED: "single # quoted" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
+});
