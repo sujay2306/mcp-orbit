@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-31
+
 ### Fixed
 - Import no longer mangles string values that contain JSONC/TOML punctuation: `",}"` / `",]"` in a Zed
   (JSONC) config and `" # "` in a Codex (TOML) config are kept as data instead of being treated as a
@@ -206,6 +208,7 @@ First release.
 - Activity log with latency, errors and the calling client.
 - Dashboard (light and dark), CLI, REST API, Docker image and docs site.
 
+[1.1.1]: https://github.com/sujay2306/mcp-orbit/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/sujay2306/mcp-orbit/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/sujay2306/mcp-orbit/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/sujay2306/mcp-orbit/compare/v1.0.1...v1.0.2
