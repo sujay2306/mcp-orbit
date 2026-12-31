@@ -56,7 +56,26 @@ function stripJsonc(text: string) {
       i++;
     } else out += c;
   }
-  return out.replace(/,(\s*[}\]])/g, "$1");
+  // Drop trailing commas, but only outside strings: a value like "{a,}" or "x,]"
+  // is data, not punctuation, and a regex over the whole text would corrupt it.
+  let cleaned = "";
+  inStr = false;
+  for (let i = 0; i < out.length; i++) {
+    const c = out[i];
+    if (inStr) {
+      cleaned += c;
+      if (c === "\\") cleaned += out[++i] ?? "";
+      else if (c === '"') inStr = false;
+    } else if (c === '"') {
+      inStr = true;
+      cleaned += c;
+    } else if (c === ",") {
+      let j = i + 1;
+      while (j < out.length && /\s/.test(out[j])) j++;
+      if (out[j] !== "}" && out[j] !== "]") cleaned += c;
+    } else cleaned += c;
+  }
+  return cleaned;
 }
 
 /** Minimal TOML reader for Codex's `[mcp_servers.<name>]` tables. */
@@ -83,8 +102,24 @@ function readCodexToml(file: string): Record<string, any> | undefined {
   return servers;
 }
 
+/** Cuts a trailing `# comment`, leaving `#` inside quoted strings (env values, args) intact. */
+function stripTomlComment(v: string): string {
+  let quote: string | null = null;
+  for (let i = 0; i < v.length; i++) {
+    const c = v[i];
+    if (quote === '"') {
+      if (c === "\\") i++;
+      else if (c === '"') quote = null;
+    } else if (quote === "'") {
+      if (c === "'") quote = null;
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === "#") return v.slice(0, i);
+  }
+  return v;
+}
+
 function tomlValue(v: string): unknown {
-  v = v.replace(/\s+#.*$/, "").trim();
+  v = stripTomlComment(v).trim();
   if (v.startsWith("{")) {
     const obj: Record<string, unknown> = {};
     for (const m of v.slice(1, -1).matchAll(/("?)([A-Za-z0-9_-]+)\1\s*=\s*("(?:[^"\\]|\\.)*"|'[^']*')/g)) obj[m[2]] = tomlValue(m[3]);
@@ -132,7 +167,8 @@ function toRecord(
     url: command ? null : expand(String(url)),
     headers: command ? {} : headers,
     command: command ? expand(String(command)) : null,
-    args: command ? (args ?? []).map((a: unknown) => expand(String(a))) : [],
+    // A malformed args value in one client's config must not abort discovery of the rest.
+    args: command && Array.isArray(args) ? args.map((a: unknown) => expand(String(a))) : [],
     env: command ? expandMap(env) : {},
     cwd: command ? (c.cwd ? expand(String(c.cwd)) : cwd) : null,
   };

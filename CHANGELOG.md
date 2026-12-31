@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Import no longer mangles string values that contain JSONC/TOML punctuation: `",}"` / `",]"` in a Zed
+  (JSONC) config and `" # "` in a Codex (TOML) config are kept as data instead of being treated as a
+  trailing comma or a comment. A `#` in Codex `args` previously aborted discovery altogether.
+
 ## [1.1.0] - 2026-12-29
 
 ### Added
