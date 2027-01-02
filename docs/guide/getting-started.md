@@ -55,6 +55,9 @@ State (servers, groups, tokens, call log) is kept in `orbit.db` in the current d
 The dashboard's home page has a short checklist: add a server, connect your AI app, make the first tool call. Steps tick
 themselves off as they happen. The sections below cover the same steps.
 
+On first visit the dashboard follows your system light or dark appearance. The theme toggle in the sidebar saves
+an explicit choice for future visits.
+
 ## Add your first servers
 
 The quickest way is to [import the servers you already use](./import):

@@ -24,11 +24,11 @@ Without `--port` it uses the first free port from 8099.
 ## start
 
 ```bash
-mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover]
+mcp-orbit start [--port 8080] [--host 127.0.0.1] [--db orbit.db] [--config servers.json] [--mode full|discover] [--log-keep 10000]
 ```
 
 `--config` loads an `mcpServers` file at startup (the same format as Claude Desktop and Cursor). `--mode` sets what
-`/mcp` serves.
+`/mcp` serves. `--log-keep` sets how many calls are kept in the activity log (default `10000`).
 
 The first start in a terminal plays a second of confetti, then creates `~/.mcp-orbit/welcomed` so it does not repeat.
 It never plays in CI, Docker or piped output, or with `NO_COLOR` set.
@@ -60,10 +60,18 @@ with `start` to get the same servers. Servers that need a browser sign-in must b
 
 | Command | |
 | --- | --- |
-| `list servers\|tools\|groups\|tokens\|calls` | list things |
-| `search <words...>` | search tools the way discovery mode does |
+| `list servers\|tools\|groups\|tokens\|calls [--json]` | list things (`--json` prints JSON instead of a table) |
+| `search <words...> [--json]` | search tools the way discovery mode does (`--json` prints JSON instead of a table) |
 | `enable <tool>` / `disable <tool>` | switch a tool on or off |
 | `call <tool> ['{"json":"args"}']` | run a tool |
+
+With `--json`, `list` and `search` print the same data the REST API returns and nothing else, so the output can go
+straight into a script. Stored header and environment values are masked, as they are in the API.
+
+```bash
+mcp-orbit list tools --json | jq -r '.[].name'
+mcp-orbit search create issue --json | jq '.[0].qualified'
+```
 
 ## Groups and tokens
 

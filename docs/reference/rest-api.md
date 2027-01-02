@@ -38,7 +38,7 @@ Header and env values are never returned, only their names.
 | GET | `/tools?q=` | all tools; with `q`, ranked by search |
 | PATCH | `/tools/:name` | `{ "enabled": boolean }` |
 | POST | `/tools/:name/invoke` | `{ "arguments": {} }` → `{ durationMs, result }` |
-| GET | `/search?q=&group=&limit=` | discovery search |
+| GET | `/search?q=&group=&limit=` | discovery search over enabled tools. An unknown group returns 404. |
 | GET | `/prompts`, `/resources` | |
 
 ## Groups, tokens, calls
